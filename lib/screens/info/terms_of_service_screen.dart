@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../widgets/legal_document_template.dart';
 
 /// Terms of Service screen — legal review styled document
@@ -193,8 +193,7 @@ class TermsOfServiceScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return LegalDocumentTemplate(
       title: 'Syarat & Ketentuan',
-      subtitle:
-          'SIPELOR BEDAS · Dinas Pemuda dan Olahraga\nKabupaten Bandung',
+      subtitle: 'SIPELOR BEDAS · Dinas Pemuda dan Olahraga\nKabupaten Bandung',
       documentNumber: 'SK/SIPELOR/2026/001',
       version: 'v1.0',
       effectiveDate: '26 Januari 2026',

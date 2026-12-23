@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/models/push_notification.dart';
+import 'package:sipelorbedas2026/models/push_notification.dart';
 
 void main() {
   group('PushNotification Model', () {
     final testDateTime = DateTime(2024, 1, 1, 12, 0);
-    
+
     final testNotification = PushNotification(
       id: 'notif123',
       userId: 'user456',
@@ -128,7 +128,7 @@ void main() {
 
     test('all should contain all types', () {
       final all = NotificationType.all;
-      
+
       expect(all, contains('booking_approved'));
       expect(all, contains('booking_rejected'));
       expect(all, contains('payment_reminder'));
@@ -142,13 +142,34 @@ void main() {
     });
 
     test('getDisplayName should return correct names', () {
-      expect(NotificationType.getDisplayName('booking_approved'), 'Booking Disetujui');
-      expect(NotificationType.getDisplayName('booking_rejected'), 'Booking Ditolak');
-      expect(NotificationType.getDisplayName('payment_reminder'), 'Pengingat Pembayaran');
-      expect(NotificationType.getDisplayName('promo_available'), 'Promo Tersedia');
-      expect(NotificationType.getDisplayName('review_reminder'), 'Pengingat Review');
-      expect(NotificationType.getDisplayName('maintenance_schedule'), 'Jadwal Maintenance');
-      expect(NotificationType.getDisplayName('booking_expired'), 'Booking Expired');
+      expect(
+        NotificationType.getDisplayName('booking_approved'),
+        'Booking Disetujui',
+      );
+      expect(
+        NotificationType.getDisplayName('booking_rejected'),
+        'Booking Ditolak',
+      );
+      expect(
+        NotificationType.getDisplayName('payment_reminder'),
+        'Pengingat Pembayaran',
+      );
+      expect(
+        NotificationType.getDisplayName('promo_available'),
+        'Promo Tersedia',
+      );
+      expect(
+        NotificationType.getDisplayName('review_reminder'),
+        'Pengingat Review',
+      );
+      expect(
+        NotificationType.getDisplayName('maintenance_schedule'),
+        'Jadwal Maintenance',
+      );
+      expect(
+        NotificationType.getDisplayName('booking_expired'),
+        'Booking Expired',
+      );
       expect(NotificationType.getDisplayName('chat_message'), 'Pesan Chat');
       expect(NotificationType.getDisplayName('general'), 'Umum');
       expect(NotificationType.getDisplayName('unknown'), 'Notifikasi');

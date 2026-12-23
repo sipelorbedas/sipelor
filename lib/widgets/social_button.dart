@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../constants/app_colors.dart';
 
@@ -16,11 +16,9 @@ class SocialButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bgColor = isLightTheme
-        ? Color(0xFFF5F5F5)
-        : AppColors.googleBg;
+    final bgColor = isLightTheme ? Color(0xFFF5F5F5) : AppColors.googleBg;
     final borderColor = isLightTheme
-        ? AppColors.darkLabelText.withOpacity(0.2)
+        ? AppColors.darkLabelText.withValues(alpha: 0.2)
         : AppColors.inputBg;
 
     return GestureDetector(
@@ -31,23 +29,12 @@ class SocialButton extends StatelessWidget {
         decoration: BoxDecoration(
           color: bgColor,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: borderColor,
-            width: 1,
-          ),
+          border: Border.all(color: borderColor, width: 1),
         ),
         child: Center(
           child: iconPath.endsWith('.svg')
-              ? SvgPicture.asset(
-                  iconPath,
-                  width: 24,
-                  height: 24,
-                )
-              : Image.asset(
-                  iconPath,
-                  width: 24,
-                  height: 24,
-                ),
+              ? SvgPicture.asset(iconPath, width: 24, height: 24)
+              : Image.asset(iconPath, width: 24, height: 24),
         ),
       ),
     );

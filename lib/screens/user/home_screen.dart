@@ -1,11 +1,10 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../constants/app_colors.dart';
 import '../../models/field.dart';
-import '../../models/booking.dart';
 import '../../services/supabase_service.dart';
 import '../../services/notification_service.dart';
 import '../../services/email_verification_service.dart';
@@ -48,7 +47,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   int _bookingNotificationCount = 0;
   int _chatNotificationCount = 0;
   bool _isAdmin = false; // Whether current user is admin
-  List<Booking> _userBookings = [];
   RealtimeChannel? _bookingsSubscription;
   RealtimeChannel? _chatSubscription; // Realtime chat messages subscription
   Timer? _periodicRefreshTimer;
@@ -289,7 +287,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
       if (mounted) {
         setState(() {
-          _userBookings = bookings;
           _bookingNotificationCount = unreadCount;
         });
         if (kDebugMode) {
@@ -434,8 +431,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       // bukan apakah internet sungguhan bisa diakses (false-negative di beberapa
       // perangkat Android). Akibatnya fetch diskip → cache kosong → pesan "offline".
       // Solusi: coba fetch dulu, baru cek koneksi jika gagal untuk tentukan pesan.
-      final fields = await SupabaseService.fetchFields()
-          .timeout(const Duration(seconds: 15));
+      final fields = await SupabaseService.fetchFields().timeout(
+        const Duration(seconds: 15),
+      );
 
       // Simpan ke offline cache untuk akses berikutnya tanpa internet
       await OfflineCacheService().cacheFields(fields);
@@ -616,11 +614,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           else
             EmailVerificationBanner(
               onResendTap: () async {
+                final messenger = ScaffoldMessenger.of(context);
                 final error =
                     await EmailVerificationService.resendVerificationEmail();
                 if (mounted) {
                   if (error == null) {
-                    ScaffoldMessenger.of(context).showSnackBar(
+                    messenger.showSnackBar(
                       const SnackBar(
                         content: Text(
                           'Email verifikasi terkirim. Silakan cek inbox Anda.',
@@ -630,7 +629,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       ),
                     );
                   } else {
-                    ScaffoldMessenger.of(context).showSnackBar(
+                    messenger.showSnackBar(
                       SnackBar(
                         content: Text('Gagal mengirim email: $error'),
                         backgroundColor: Colors.red,
@@ -690,8 +689,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                   _isOffline
                                       ? Icons.wifi_off_rounded
                                       : _fetchError != null
-                                          ? Icons.cloud_off_rounded
-                                          : Icons.sports_soccer_outlined,
+                                      ? Icons.cloud_off_rounded
+                                      : Icons.sports_soccer_outlined,
                                   size: 36,
                                   color: AppColors.secondaryDark.withValues(
                                     alpha: 0.5,
@@ -714,24 +713,31 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                   const SizedBox(height: 12),
                                   OutlinedButton.icon(
                                     onPressed: _loadFields,
-                                    icon: const Icon(Icons.refresh_rounded,
-                                        size: 16),
+                                    icon: const Icon(
+                                      Icons.refresh_rounded,
+                                      size: 16,
+                                    ),
                                     label: Text(
                                       'Coba Lagi',
                                       style: GoogleFonts.mulish(
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w600),
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                      ),
                                     ),
                                     style: OutlinedButton.styleFrom(
                                       foregroundColor: AppColors.primaryDark,
                                       side: BorderSide(
-                                          color: AppColors.primaryDark
-                                              .withValues(alpha: 0.5)),
+                                        color: AppColors.primaryDark.withValues(
+                                          alpha: 0.5,
+                                        ),
+                                      ),
                                       shape: RoundedRectangleBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(20)),
+                                        borderRadius: BorderRadius.circular(20),
+                                      ),
                                       padding: const EdgeInsets.symmetric(
-                                          horizontal: 20, vertical: 8),
+                                        horizontal: 20,
+                                        vertical: 8,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -774,6 +780,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                                 reviews.length;
                                       final reviewCount = reviews.length;
 
+                                      final isSoccer = _isTrainingSoccer(field);
+                                      final displayPrice = isSoccer
+                                          ? 'Rp. 1.250.000 - 1.750.000'
+                                          : 'Rp. ${_formatPriceNumber(field.pricePerHour)}';
+
                                       return VenueCard(
                                         imagePath:
                                             imageUrl ??
@@ -782,8 +793,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                         address: field.area,
                                         rating: rating,
                                         reviewCount: reviewCount,
-                                        price:
-                                            'Rp. ${_formatPriceNumber(field.pricePerHour)}',
+                                        price: displayPrice,
                                         venueType: field.venueType,
                                         satuan: field.satuan ?? 'per jam',
                                         venue: null,
@@ -962,6 +972,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         ],
       ),
     );
+  }
+
+  bool _isTrainingSoccer(Field field) {
+    final name = '${field.venueName} ${field.venueType}'.toLowerCase();
+    return name.contains('training soccer') ||
+        name.contains('traning soccer') ||
+        name.contains('training socer');
   }
 
   String _formatPriceNumber(int price) {

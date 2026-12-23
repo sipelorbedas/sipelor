@@ -1,5 +1,5 @@
 /// Anti-Tamper Guard — SIPELOR BEDAS
-/// 
+///
 /// Detects code/binary modification, signature tampering, and hook injection.
 /// OWASP MASVS-RESILIENCE alignment: R1, R2, R3, R6
 library;
@@ -23,10 +23,10 @@ class TamperCheckResult {
   });
 
   factory TamperCheckResult.clean() => const TamperCheckResult(
-        isTampered: false,
-        violations: [],
-        severity: TamperSeverity.none,
-      );
+    isTampered: false,
+    violations: [],
+    severity: TamperSeverity.none,
+  );
 }
 
 enum TamperSeverity { none, low, medium, high, critical }
@@ -34,22 +34,27 @@ enum TamperSeverity { none, low, medium, high, critical }
 /// Guards the application against runtime tampering and binary modification.
 class AntiTamperGuard {
   /// Expected package name — tampered APK often changes this.
-  static const String _expectedPackageName = 'com.bedas.sipelor';
+  static const String _expectedPackageName = 'com.bedas.sipelorbedas2026';
 
   /// Expected app version — alert on unexpected downgrades.
   static const String _expectedVersion = '1.0.0';
 
   /// Known-good integrity token untuk memverifikasi konfigurasi internal.
-  /// FIX: Di-inject via --dart-define=APP_INTEGRITY_TOKEN=<nilai> saat build production.
+  /// FIX: Di-inject via `--dart-define=APP_INTEGRITY_TOKEN=<nilai>` saat build production.
   /// Fallback ke nilai default hanya untuk development.
   /// Build command:
-  ///   flutter build apk --release \
-  ///     --dart-define=APP_INTEGRITY_TOKEN=<your-secret-token>
+  ///   `flutter build apk --release --dart-define=APP_INTEGRITY_TOKEN=<token>`
   static String get _configIntegrityToken {
-    const envToken = String.fromEnvironment('APP_INTEGRITY_TOKEN', defaultValue: '');
+    const envToken = String.fromEnvironment(
+      'APP_INTEGRITY_TOKEN',
+      defaultValue: '',
+    );
     if (envToken.isNotEmpty) return envToken;
     // Fallback hanya untuk development — TIDAK AMAN untuk production
-    assert(!kReleaseMode, 'APP_INTEGRITY_TOKEN harus di-set via --dart-define di production!');
+    assert(
+      !kReleaseMode,
+      'APP_INTEGRITY_TOKEN harus di-set via --dart-define di production!',
+    );
     return 'sipelor-bedas-config-integrity-2026';
   }
 
@@ -126,8 +131,7 @@ class AntiTamperGuard {
     try {
       final info = await PackageInfo.fromPlatform();
 
-      if (info.packageName != _expectedPackageName &&
-          !kDebugMode) {
+      if (info.packageName != _expectedPackageName && !kDebugMode) {
         violations.add(
           'Package name mismatch: expected $_expectedPackageName, '
           'got ${info.packageName}',
@@ -175,7 +179,8 @@ class AntiTamperGuard {
       // Check for Frida via port 27042 (already in RASP, double-check here)
       try {
         final socket = await Socket.connect(
-          '127.0.0.1', 27042,
+          '127.0.0.1',
+          27042,
           timeout: const Duration(milliseconds: 200),
         );
         socket.destroy();

@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/services/file_encryption_service.dart';
+import 'package:sipelorbedas2026/services/file_encryption_service.dart';
 import 'package:path/path.dart' as path;
 
 void main() {
@@ -43,7 +43,7 @@ void main() {
       // Assert - Encrypted file should exist and be different from original
       expect(encryptedFile, isNotNull);
       expect(await encryptedFile!.exists(), true);
-      
+
       final encryptedBytes = await encryptedFile.readAsBytes();
       final originalBytes = await testFile.readAsBytes();
       expect(encryptedBytes, isNot(equals(originalBytes)));
@@ -103,16 +103,16 @@ void main() {
 
       // Act
       final encryptedFile = await service.encryptFile(testFile);
-      
+
       // Assert
       expect(encryptedFile, isNotNull);
-      
+
       // Verify that encryption is consistent (same input = same output)
       final encryptedFile2 = await service.encryptFile(testFile);
-      
+
       final bytes1 = await encryptedFile!.readAsBytes();
       final bytes2 = await encryptedFile2!.readAsBytes();
-      
+
       // Should produce same encrypted output for same input
       expect(bytes1, equals(bytes2));
     });
@@ -141,13 +141,13 @@ void main() {
       await testFile.writeAsString('Plain text file');
 
       // Act & Assert - Plain file should not be encrypted
-      expect(service.isFileEncrypted(testFile), false);
+      expect(service.isFileEncrypted(testFile.path), false);
 
       // Encrypt the file
       final encryptedFile = await service.encryptFile(testFile);
 
       // Act & Assert - Encrypted file should be detected
-      expect(service.isFileEncrypted(encryptedFile!), true);
+      expect(service.isFileEncrypted(encryptedFile!.path), true);
     });
 
     test('should handle large files efficiently', () async {
@@ -164,7 +164,7 @@ void main() {
       // Assert
       expect(encryptedFile, isNotNull);
       expect(await encryptedFile!.exists(), true);
-      
+
       // Encryption should complete in reasonable time (< 5 seconds)
       expect(stopwatch.elapsedMilliseconds, lessThan(5000));
 

@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:sipelor/main.dart' as app;
+import 'package:sipelorbedas2026/main.dart' as app;
 
 /// Integration test for real-time chat functionality
-/// 
+///
 /// This test covers:
 /// 1. User sends message to admin
 /// 2. Admin receives notification
@@ -11,7 +11,7 @@ import 'package:sipelor/main.dart' as app;
 /// 4. User receives reply
 /// 5. Image sharing
 /// 6. Message read status
-/// 
+///
 /// Run with: flutter test integration_test/chat_flow_test.dart
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -29,7 +29,7 @@ void main() {
       // 4. Verify message appears
       // 5. Test real-time updates
       // 6. Test read status
-      
+
       expect(true, true); // Placeholder
     });
 

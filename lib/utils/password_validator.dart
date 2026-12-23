@@ -201,7 +201,8 @@ class PasswordValidator {
   /// Check for repeated characters (aaa, 111, etc.)
   static bool hasRepeatedCharacters(String password) {
     for (int i = 0; i < password.length - 2; i++) {
-      if (password[i] == password[i + 1] && password[i + 1] == password[i + 2]) {
+      if (password[i] == password[i + 1] &&
+          password[i + 1] == password[i + 2]) {
         if (kDebugMode) {
           if (kDebugMode) print('⚠️ Repeated characters detected');
         }

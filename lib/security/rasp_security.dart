@@ -22,10 +22,10 @@ class RASPCheckResult {
 
 /// Security levels
 enum SecurityLevel {
-  safe,        // No threats detected
-  warning,     // Minor issues, app can continue
-  danger,      // Major issues, recommend user caution
-  critical,    // Severe threats, block app functionality
+  safe, // No threats detected
+  warning, // Minor issues, app can continue
+  danger, // Major issues, recommend user caution
+  critical, // Severe threats, block app functionality
 }
 
 /// Runtime Application Self Protection
@@ -62,8 +62,9 @@ class RASPSecurity {
 
     // Determine security level
     final securityLevel = _determineSecurityLevel(threats);
-    final isSafe = securityLevel == SecurityLevel.safe || 
-                   securityLevel == SecurityLevel.warning;
+    final isSafe =
+        securityLevel == SecurityLevel.safe ||
+        securityLevel == SecurityLevel.warning;
 
     return RASPCheckResult(
       isSafe: isSafe,
@@ -114,7 +115,6 @@ class RASPSecurity {
       } catch (e) {
         if (kDebugMode) print('Error checking build tags: $e');
       }
-
     } else if (Platform.isIOS) {
       // Check common jailbreak indicators on iOS
       final jailbreakPaths = [
@@ -167,7 +167,7 @@ class RASPSecurity {
     try {
       if (Platform.isAndroid) {
         final androidInfo = await _deviceInfo.androidInfo;
-        
+
         // Check common emulator indicators
         if (androidInfo.fingerprint.contains('generic') ||
             androidInfo.fingerprint.contains('emulator') ||
@@ -183,10 +183,9 @@ class RASPSecurity {
         if (androidInfo.isPhysicalDevice == false) {
           threats.add('Not a physical device');
         }
-
       } else if (Platform.isIOS) {
         final iosInfo = await _deviceInfo.iosInfo;
-        
+
         if (!iosInfo.isPhysicalDevice) {
           threats.add('Running on iOS simulator');
         }
@@ -223,8 +222,11 @@ class RASPSecurity {
 
         // Frida gadget library injection via open port 27042
         try {
-          final socket = await Socket.connect('127.0.0.1', 27042,
-              timeout: const Duration(milliseconds: 300));
+          final socket = await Socket.connect(
+            '127.0.0.1',
+            27042,
+            timeout: const Duration(milliseconds: 300),
+          );
           socket.destroy();
           threats.add('Frida gadget detected — port 27042 open');
         } catch (_) {
@@ -261,8 +263,11 @@ class RASPSecurity {
       } else if (Platform.isIOS) {
         // --- Frida on iOS ---
         try {
-          final socket = await Socket.connect('127.0.0.1', 27042,
-              timeout: const Duration(milliseconds: 300));
+          final socket = await Socket.connect(
+            '127.0.0.1',
+            27042,
+            timeout: const Duration(milliseconds: 300),
+          );
           socket.destroy();
           threats.add('Frida gadget detected on iOS — port 27042 open');
         } catch (_) {
@@ -303,9 +308,10 @@ class RASPSecurity {
       }
 
       if (env.containsKey('DYLD_INSERT_LIBRARIES')) {
-        threats.add('DYLD_INSERT_LIBRARIES detected - possible library injection');
+        threats.add(
+          'DYLD_INSERT_LIBRARIES detected - possible library injection',
+        );
       }
-
     } catch (e) {
       if (kDebugMode) print('Error checking environment: $e');
     }
@@ -320,12 +326,15 @@ class RASPSecurity {
     }
 
     // Count critical threats
-    final criticalCount = threats.where((t) => 
-      t.contains('root') ||
-      t.contains('jailbreak') ||
-      t.contains('Frida') ||
-      t.contains('injection')
-    ).length;
+    final criticalCount = threats
+        .where(
+          (t) =>
+              t.contains('root') ||
+              t.contains('jailbreak') ||
+              t.contains('Frida') ||
+              t.contains('injection'),
+        )
+        .length;
 
     if (criticalCount >= 2) {
       return SecurityLevel.critical;
@@ -350,7 +359,9 @@ class RASPSecurity {
     // Batalkan monitoring sebelumnya jika ada
     _monitoringTimer?.cancel();
 
-    if (kDebugMode) print('🔒 RASP monitoring started (interval: ${interval.inMinutes}m)');
+    if (kDebugMode) {
+      print('🔒 RASP monitoring started (interval: ${interval.inMinutes}m)');
+    }
 
     _monitoringTimer = Timer.periodic(interval, (_) async {
       try {
@@ -391,7 +402,7 @@ class RASPSecurity {
   /// Check if app should continue running
   static Future<bool> shouldAllowExecution() async {
     final result = await performSecurityCheck();
-    
+
     // Allow execution unless critical threats detected
     if (result.securityLevel == SecurityLevel.critical) {
       return false;
@@ -405,18 +416,18 @@ class RASPSecurity {
     switch (result.securityLevel) {
       case SecurityLevel.safe:
         return 'Aplikasi berjalan dengan aman';
-        
+
       case SecurityLevel.warning:
         return 'Terdeteksi kondisi tidak normal. '
-               'Beberapa fitur mungkin dibatasi.';
-        
+            'Beberapa fitur mungkin dibatasi.';
+
       case SecurityLevel.danger:
         return 'PERINGATAN: Perangkat Anda terdeteksi tidak aman. '
-               'Hindari melakukan transaksi sensitif.';
-        
+            'Hindari melakukan transaksi sensitif.';
+
       case SecurityLevel.critical:
         return 'BAHAYA: Perangkat Anda terdeteksi telah dimodifikasi (root/jailbreak). '
-               'Aplikasi tidak dapat berjalan untuk melindungi data Anda.';
+            'Aplikasi tidak dapat berjalan untuk melindungi data Anda.';
     }
   }
 }

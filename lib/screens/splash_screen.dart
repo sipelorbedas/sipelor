@@ -1,7 +1,11 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 import 'user/home_screen.dart';
+import '../main.dart';
 
 /// Branded splash screen yang muncul segera setelah Flutter engine siap.
 ///
@@ -24,22 +28,18 @@ class SplashScreen extends StatefulWidget {
 class _SplashScreenState extends State<SplashScreen>
     with TickerProviderStateMixin {
   // Waktu minimum splash ditampilkan agar animasi sempat terlihat
-  static const _kMinDisplayDuration = Duration(milliseconds: 2400);
+  static const _kMinDisplayDuration = Duration(seconds: 5);
 
   // Warna yang sama dengan native splash agar tidak ada flash
   static const _kBgColor = Color(0xFF1A1A2E);
-  static const _kAccent = Color(0xFF7C3AED); // deep purple
-  static const _kSubAccent = Color(0xFFE94560); // red accent
 
   late AnimationController _logoController;
   late AnimationController _textController;
   late AnimationController _dotsController;
 
   late Animation<double> _logoFade;
-  late Animation<double> _logoScale;
-  late Animation<double> _textFade;
-  late Animation<Offset> _textSlide;
-  late Animation<double> _taglineFade;
+
+  String? _remoteSplashImageUrl;
 
   @override
   void initState() {
@@ -56,7 +56,74 @@ class _SplashScreenState extends State<SplashScreen>
     );
 
     _setupAnimations();
+    _loadRemoteSplashUrl();
     _startSequence();
+  }
+
+  Future<void> _loadRemoteSplashUrl() async {
+    const cacheKey = 'splash_image_url';
+    const expiresKey = 'splash_expires_at';
+
+    bool isExpired(String? iso) {
+      if (iso == null || iso.isEmpty) return false;
+      final dt = DateTime.tryParse(iso);
+      return dt != null && DateTime.now().isAfter(dt);
+    }
+
+    // 1) Load cached value first (agar splash tetap bisa berubah meski query Supabase lambat/gagal)
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final cached = prefs.getString(cacheKey);
+      final cachedExp = prefs.getString(expiresKey);
+      if (isExpired(cachedExp)) {
+        await prefs.remove(cacheKey);
+        await prefs.remove(expiresKey);
+      } else if (mounted && cached != null && cached.isNotEmpty) {
+        setState(() => _remoteSplashImageUrl = cached);
+      }
+    } catch (_) {
+      // ignore cache errors
+    }
+
+    // 2) Try fetch remote value from Supabase, lalu update cache
+    if (!isSupabaseInitialized) {
+      debugPrint('[SplashScreen] Skipping remote config load: Supabase not initialized');
+      return;
+    }
+
+    try {
+      final rows = await Supabase.instance.client
+          .from('app_configs')
+          .select('config_key, config_value')
+          .inFilter('config_key', [cacheKey, expiresKey]);
+
+      String? value;
+      String? expiresAt;
+      for (final row in (rows as List)) {
+        if (row['config_key'] == cacheKey) value = row['config_value'] as String?;
+        if (row['config_key'] == expiresKey) expiresAt = row['config_value'] as String?;
+      }
+
+      if (!mounted) return;
+
+      final prefs = await SharedPreferences.getInstance();
+      if (value != null && value.isNotEmpty && !isExpired(expiresAt)) {
+        setState(() => _remoteSplashImageUrl = value);
+        await prefs.setString(cacheKey, value);
+        if (expiresAt != null && expiresAt.isNotEmpty) {
+          await prefs.setString(expiresKey, expiresAt);
+        } else {
+          await prefs.remove(expiresKey);
+        }
+      } else {
+        // Kosong / direset admin / sudah kedaluwarsa -> kembali ke X-Banner default
+        setState(() => _remoteSplashImageUrl = null);
+        await prefs.remove(cacheKey);
+        await prefs.remove(expiresKey);
+      }
+    } catch (error) {
+      debugPrint('[SplashScreen] load remote splash config failed: $error');
+    }
   }
 
   void _setupAnimations() {
@@ -66,24 +133,11 @@ class _SplashScreenState extends State<SplashScreen>
       duration: const Duration(milliseconds: 800),
     );
     _logoFade = CurvedAnimation(parent: _logoController, curve: Curves.easeOut);
-    _logoScale = Tween<double>(begin: 0.65, end: 1.0).animate(
-      CurvedAnimation(parent: _logoController, curve: Curves.easeOutBack),
-    );
 
     // Nama + tagline: slide-up + fade-in
     _textController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 600),
-    );
-    _textFade = CurvedAnimation(parent: _textController, curve: Curves.easeOut);
-    _textSlide = Tween<Offset>(begin: const Offset(0, 0.4), end: Offset.zero)
-        .animate(
-          CurvedAnimation(parent: _textController, curve: Curves.easeOutCubic),
-        );
-
-    _taglineFade = CurvedAnimation(
-      parent: _textController,
-      curve: const Interval(0.4, 1.0, curve: Curves.easeOut),
     );
 
     // Dots: repeat animasi loading
@@ -110,15 +164,19 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   void _navigateNext() {
-    // Always navigate to HomeScreen first after splash
-    _pushReplacement(const HomeScreen());
+    if (!isSupabaseInitialized) {
+      _pushReplacement(const SupabaseErrorScreen());
+    } else {
+      // Always navigate to HomeScreen first after splash
+      _pushReplacement(const HomeScreen());
+    }
   }
 
   void _pushReplacement(Widget screen) {
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
-        pageBuilder: (_, __, ___) => screen,
-        transitionsBuilder: (_, animation, __, child) {
+        pageBuilder: (_, _, _) => screen,
+        transitionsBuilder: (_, animation, _, child) {
           return FadeTransition(
             opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
             child: child,
@@ -139,184 +197,53 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
+    // Jika ada image dari admin, tampilkan sebagai full-screen splash
+    if (_remoteSplashImageUrl != null) {
+      return Scaffold(
+        backgroundColor: _kBgColor,
+        body: _buildFullScreenAdminSplash(),
+      );
+    }
+
+    // Default Splash Screen: X-Banner SIPELOR BEDAS v2
     return Scaffold(
-      backgroundColor: _kBgColor,
-      body: Stack(
-        children: [
-          // Background gradient halus
-          _buildBackground(),
-
-          // Konten utama
-          SafeArea(
-            child: Column(
-              children: [
-                const Spacer(flex: 3),
-
-                // Logo
-                _buildLogo(),
-
-                const SizedBox(height: 28),
-
-                // Nama app + tagline
-                _buildAppName(),
-
-                const Spacer(flex: 3),
-
-                // Loading dots
-                _buildLoadingDots(),
-
-                const SizedBox(height: 48),
-              ],
-            ),
-          ),
-        ],
-      ),
+      backgroundColor: const Color(0xFF0A2550),
+      body: _buildDefaultXBannerSplash(),
     );
   }
 
-  Widget _buildBackground() {
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: RadialGradient(
-          center: Alignment(0, -0.2),
-          radius: 1.2,
-          colors: [
-            Color(0xFF2D1B69), // ungu tua di tengah
-            Color(0xFF1A1A2E), // gelap di tepi
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildLogo() {
+  Widget _buildDefaultXBannerSplash() {
     return FadeTransition(
       opacity: _logoFade,
-      child: ScaleTransition(
-        scale: _logoScale,
-        child: Container(
-          width: 140,
-          height: 140,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: _kAccent.withOpacity(0.4),
-                blurRadius: 40,
-                spreadRadius: 8,
-              ),
-              BoxShadow(
-                color: _kSubAccent.withOpacity(0.2),
-                blurRadius: 60,
-                spreadRadius: 2,
-              ),
-            ],
-          ),
-          padding: const EdgeInsets.all(16),
-          child: Image.asset('assets/images/sipelor.png', fit: BoxFit.contain),
-        ),
+      child: Image.asset(
+        'assets/images/splash_default.jpg',
+        fit: BoxFit.cover,
+        width: double.infinity,
+        height: double.infinity,
       ),
     );
   }
 
-  Widget _buildAppName() {
-    return SlideTransition(
-      position: _textSlide,
-      child: FadeTransition(
-        opacity: _textFade,
-        child: Column(
-          children: [
-            // Nama utama
-            ShaderMask(
-              shaderCallback: (bounds) => const LinearGradient(
-                colors: [Color(0xFFFFFFFF), Color(0xFFBBB0FF)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ).createShader(bounds),
-              child: const Text(
-                'SIPELOR BEDAS',
-                style: TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.w900,
-                  color: Colors.white,
-                  letterSpacing: 3,
-                ),
-              ),
-            ),
+  Widget _buildFullScreenAdminSplash() {
+    // Cache-busting: tambahkan querystring unik agar refresh splash benar-benar terlihat
+    final url = _remoteSplashImageUrl!;
+    final sep = url.contains('?') ? '&' : '?';
+    final bustUrl = '$url${sep}v=${DateTime.now().millisecondsSinceEpoch}';
 
-            const SizedBox(height: 8),
-
-            // Divider tipis berwarna
-            Container(
-              width: 60,
-              height: 2,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(colors: [_kAccent, _kSubAccent]),
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-
-            const SizedBox(height: 10),
-
-            // Tagline
-            FadeTransition(
-              opacity: _taglineFade,
-              child: const Text(
-                'Sistem Penyewaan Lapangan Olahraga\nDISPORA Kabupaten Bandung',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.white54,
-                  height: 1.5,
-                  letterSpacing: 0.3,
-                ),
-              ),
-            ),
-          ],
-        ),
+    return FadeTransition(
+      opacity: _logoFade,
+      child: Image.network(
+        bustUrl,
+        fit: BoxFit.cover,
+        width: double.infinity,
+        height: double.infinity,
+        loadingBuilder: (context, child, loadingProgress) {
+          // Hilangkan spinner muter: cukup tampilkan background sampai image selesai.
+          if (loadingProgress == null) return child;
+          return Container(color: _kBgColor);
+        },
+        errorBuilder: (_, _, _) => _buildDefaultXBannerSplash(),
       ),
     );
-  }
-
-  Widget _buildLoadingDots() {
-    return AnimatedBuilder(
-      animation: _dotsController,
-      builder: (_, __) {
-        return Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: List.generate(3, (i) {
-            // Setiap dot punya phase berbeda (0, 1/3, 2/3)
-            final phase = ((_dotsController.value + i / 3) % 1.0);
-            final scale = 0.5 + 0.5 * _dotCurve(phase);
-            final opacity = 0.3 + 0.7 * _dotCurve(phase);
-
-            return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 5),
-              child: Transform.scale(
-                scale: scale,
-                child: Opacity(
-                  opacity: opacity,
-                  child: Container(
-                    width: 8,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      color: i == 1 ? _kSubAccent : _kAccent,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                ),
-              ),
-            );
-          }),
-        );
-      },
-    );
-  }
-
-  /// Kurva sinus untuk animasi bouncing dots
-  double _dotCurve(double t) {
-    // Puncak di t=0, menurun ke tepi
-    return (1.0 - (2 * t - 1).abs()).clamp(0.0, 1.0);
   }
 }

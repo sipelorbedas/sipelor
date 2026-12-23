@@ -1,20 +1,6 @@
-enum PaymentStatus {
-  pending,
-  uploaded,
-  verified,
-  failed
-}
+enum PaymentStatus { pending, uploaded, verified, failed }
 
-enum PaymentMethod {
-  bjb,
-  mandiri,
-  bri,
-  gopay,
-  ovo,
-  dana,
-  linkaja,
-  qris
-}
+enum PaymentMethod { bjb, mandiri, bri, gopay, ovo, dana, linkaja, qris }
 
 class PaymentConfirmationData {
   final String venueName;
@@ -29,10 +15,10 @@ class PaymentConfirmationData {
   final String? venueType; // Jenis Venue (Futsal, Badminton, dll)
 
   // OPD fields
-  final bool isOpdFreeBooking;   // true jika OPD dengan diskon 100%
-  final int discountPercentage;  // 0–100, diskon OPD yang diterapkan
-  final double originalPrice;    // Harga sebelum diskon
-  final String? opdName;         // Nama OPD (untuk ditampilkan)
+  final bool isOpdFreeBooking; // true jika OPD dengan diskon 100%
+  final int discountPercentage; // 0–100, diskon OPD yang diterapkan
+  final double originalPrice; // Harga sebelum diskon
+  final String? opdName; // Nama OPD (untuk ditampilkan)
 
   PaymentConfirmationData({
     required this.venueName,

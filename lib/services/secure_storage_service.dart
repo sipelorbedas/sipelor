@@ -5,12 +5,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 /// Uses platform-specific secure storage (Keychain on iOS, KeyStore on Android)
 class SecureStorageService {
   static const _storage = FlutterSecureStorage(
-    aOptions: AndroidOptions(
-      encryptedSharedPreferences: true,
-    ),
-    iOptions: IOSOptions(
-      accessibility: KeychainAccessibility.first_unlock,
-    ),
+    aOptions: AndroidOptions(),
+    iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock),
   );
 
   // Keys for stored values
@@ -117,10 +113,7 @@ class SecureStorageService {
       final password = await read(key: _biometricPasswordKey);
 
       if (username != null && password != null) {
-        return {
-          'username': username,
-          'password': password,
-        };
+        return {'username': username, 'password': password};
       }
       return null;
     } catch (e) {

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intro_slider/intro_slider.dart';
 import '../../constants/app_colors.dart';
@@ -224,7 +224,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ),
           ),
           onDonePress: _onDonePressed,
-          
+
           // Behavior
           isShowSkipBtn: true,
           isShowPrevBtn: false,

@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/screens/auth/sign_up_screen.dart';
+import 'package:sipelorbedas2026/screens/auth/sign_up_screen.dart';
 
 void main() {
   group('SignUpScreen Widget Tests', () {
-    testWidgets('renders all required input fields', (WidgetTester tester) async {
+    testWidgets('renders all required input fields', (
+      WidgetTester tester,
+    ) async {
       // TODO: Build widget
       await tester.pumpWidget(const MaterialApp(home: SignUpScreen()));
-      
+
       expect(find.byType(TextField), findsWidgets);
       expect(find.text('Daftar'), findsOneWidget);
     });
@@ -22,7 +24,9 @@ void main() {
       expect(true, true);
     });
 
-    testWidgets('validates password confirmation match', (WidgetTester tester) async {
+    testWidgets('validates password confirmation match', (
+      WidgetTester tester,
+    ) async {
       // TODO: Test password confirmation
       expect(true, true);
     });
@@ -37,7 +41,9 @@ void main() {
       expect(true, true);
     });
 
-    testWidgets('shows terms and privacy policy links', (WidgetTester tester) async {
+    testWidgets('shows terms and privacy policy links', (
+      WidgetTester tester,
+    ) async {
       // TODO: Test legal links
       expect(true, true);
     });

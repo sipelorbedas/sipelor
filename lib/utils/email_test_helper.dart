@@ -1,10 +1,10 @@
 /// Email Testing Helper for SIPELOR BEDAS
-/// 
+///
 /// Helper class untuk test email functionality:
 /// - Verification emails
 /// - Password reset emails
 /// - Custom email notifications
-/// 
+///
 /// Usage:
 /// ```dart
 /// await EmailTestHelper.testVerificationEmail('test@example.com');
@@ -19,20 +19,19 @@ class EmailTestHelper {
   static SupabaseClient get supabase => Supabase.instance.client;
 
   /// Test verification email (resend)
-  /// 
+  ///
   /// Sends a verification email to the specified email address.
   /// User must already exist in the system.
-  /// 
+  ///
   /// Example:
   /// ```dart
   /// await EmailTestHelper.testVerificationEmail('test@example.com');
   /// ```
-  static Future<Map<String, dynamic>> testVerificationEmail(String email) async {
+  static Future<Map<String, dynamic>> testVerificationEmail(
+    String email,
+  ) async {
     try {
-      await supabase.auth.resend(
-        type: OtpType.signup,
-        email: email,
-      );
+      await supabase.auth.resend(type: OtpType.signup, email: email);
 
       return {
         'success': true,
@@ -48,9 +47,9 @@ class EmailTestHelper {
   }
 
   /// Test signup (triggers automatic verification email)
-  /// 
+  ///
   /// Creates a new user and automatically sends verification email.
-  /// 
+  ///
   /// Example:
   /// ```dart
   /// await EmailTestHelper.testSignupWithVerification(
@@ -71,16 +70,14 @@ class EmailTestHelper {
       if (response.user != null) {
         return {
           'success': true,
-          'message': '✅ User created: ${response.user!.id}\n'
+          'message':
+              '✅ User created: ${response.user!.id}\n'
               '📧 Verification email sent automatically to: $email\n'
               '📬 Check your inbox and click verification link',
           'userId': response.user!.id,
         };
       } else {
-        return {
-          'success': false,
-          'message': '❌ Failed to create user',
-        };
+        return {'success': false, 'message': '❌ Failed to create user'};
       }
     } catch (e) {
       return {
@@ -92,9 +89,9 @@ class EmailTestHelper {
   }
 
   /// Test password reset email
-  /// 
+  ///
   /// Sends password reset email with deep link to app.
-  /// 
+  ///
   /// Example:
   /// ```dart
   /// await EmailTestHelper.testPasswordResetEmail('test@example.com');
@@ -111,7 +108,8 @@ class EmailTestHelper {
 
       return {
         'success': true,
-        'message': '✅ Password reset email sent to: $email\n'
+        'message':
+            '✅ Password reset email sent to: $email\n'
             '📧 Check your inbox!\n'
             '🔗 Link will redirect to: ${redirectTo ?? 'sipelor://reset-password'}',
       };
@@ -125,7 +123,7 @@ class EmailTestHelper {
   }
 
   /// Check if user exists and their verification status
-  /// 
+  ///
   /// Example:
   /// ```dart
   /// final status = await EmailTestHelper.checkUserStatus('test@example.com');
@@ -133,9 +131,10 @@ class EmailTestHelper {
   /// ```
   static Future<Map<String, dynamic>> checkUserStatus(String email) async {
     try {
-      final response = await supabase.rpc('check_user_for_test_email', params: {
-        'test_email': email,
-      });
+      final response = await supabase.rpc(
+        'check_user_for_test_email',
+        params: {'test_email': email},
+      );
 
       return {
         'success': true,
@@ -152,7 +151,7 @@ class EmailTestHelper {
   }
 
   /// View recent email notifications from custom triggers
-  /// 
+  ///
   /// Example:
   /// ```dart
   /// final logs = await EmailTestHelper.getEmailNotificationLogs(limit: 10);
@@ -183,9 +182,9 @@ class EmailTestHelper {
   }
 
   /// Test all email types at once
-  /// 
+  ///
   /// Useful for comprehensive testing.
-  /// 
+  ///
   /// Example:
   /// ```dart
   /// await EmailTestHelper.testAllEmails('test@example.com');

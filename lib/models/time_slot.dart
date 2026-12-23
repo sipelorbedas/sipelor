@@ -6,11 +6,11 @@ class TimeSlot {
   final String endTime; // Format: "HH:mm"
   final int pricePerHour;
   bool isAvailable;
-  
+
   // Special pricing untuk user tertentu (pimpinan)
   final String? specialUsername; // Username yang dapat harga khusus
   final int? specialPrice; // Harga khusus (bisa 0 untuk gratis)
-  
+
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -67,8 +67,8 @@ class TimeSlot {
   /// Jika username cocok dengan specialUsername, return specialPrice
   /// Jika tidak, return pricePerHour normal
   int getPriceForUser(String? username) {
-    if (username != null && 
-        specialUsername != null && 
+    if (username != null &&
+        specialUsername != null &&
         username.toLowerCase() == specialUsername!.toLowerCase() &&
         specialPrice != null) {
       return specialPrice!;

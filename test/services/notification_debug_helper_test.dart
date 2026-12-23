@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/services/notification_debug_helper.dart';
+import 'package:sipelorbedas2026/services/notification_debug_helper.dart';
 
 void main() {
   group('NotificationDebugHelper Tests', () {

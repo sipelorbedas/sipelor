@@ -51,7 +51,9 @@ class OfflineCacheService {
       }
     }
     if (kDebugMode) {
-      if (kDebugMode) print('✅ [OfflineCache] Initialized — dir: ${_cacheDir?.path}');
+      if (kDebugMode) {
+        print('✅ [OfflineCache] Initialized — dir: ${_cacheDir?.path}');
+      }
     }
   }
 
@@ -64,7 +66,9 @@ class OfflineCacheService {
       await _writeJsonFile('fields.json', jsonList);
       await _setTimestamp('fields');
       if (kDebugMode) {
-        if (kDebugMode) print('💾 [OfflineCache] Cached ${fields.length} fields');
+        if (kDebugMode) {
+          print('💾 [OfflineCache] Cached ${fields.length} fields');
+        }
       }
     } catch (e) {
       if (kDebugMode) print('⚠️  [OfflineCache] Gagal cache fields: $e');
@@ -77,13 +81,19 @@ class OfflineCacheService {
     try {
       final data = await _readJsonFile('fields.json');
       if (data == null) return null;
-      final list = (data as List).map((e) => Field.fromJson(e as Map<String, dynamic>)).toList();
+      final list = (data as List)
+          .map((e) => Field.fromJson(e as Map<String, dynamic>))
+          .toList();
       if (kDebugMode) {
-        if (kDebugMode) print('💾 [OfflineCache] Loaded ${list.length} cached fields');
+        if (kDebugMode) {
+          print('💾 [OfflineCache] Loaded ${list.length} cached fields');
+        }
       }
       return list;
     } catch (e) {
-      if (kDebugMode) print('⚠️  [OfflineCache] Error membaca cached fields: $e');
+      if (kDebugMode) {
+        print('⚠️  [OfflineCache] Error membaca cached fields: $e');
+      }
       return null;
     }
   }
@@ -97,7 +107,9 @@ class OfflineCacheService {
       await _writeJsonFile('bookings.json', jsonList);
       await _setTimestamp('bookings');
       if (kDebugMode) {
-        if (kDebugMode) print('💾 [OfflineCache] Cached ${bookings.length} bookings');
+        if (kDebugMode) {
+          print('💾 [OfflineCache] Cached ${bookings.length} bookings');
+        }
       }
     } catch (e) {
       if (kDebugMode) print('⚠️  [OfflineCache] Gagal cache bookings: $e');
@@ -110,13 +122,19 @@ class OfflineCacheService {
     try {
       final data = await _readJsonFile('bookings.json');
       if (data == null) return null;
-      final list = (data as List).map((e) => Booking.fromJson(e as Map<String, dynamic>)).toList();
+      final list = (data as List)
+          .map((e) => Booking.fromJson(e as Map<String, dynamic>))
+          .toList();
       if (kDebugMode) {
-        if (kDebugMode) print('💾 [OfflineCache] Loaded ${list.length} cached bookings');
+        if (kDebugMode) {
+          print('💾 [OfflineCache] Loaded ${list.length} cached bookings');
+        }
       }
       return list;
     } catch (e) {
-      if (kDebugMode) print('⚠️  [OfflineCache] Error membaca cached bookings: $e');
+      if (kDebugMode) {
+        print('⚠️  [OfflineCache] Error membaca cached bookings: $e');
+      }
       return null;
     }
   }
@@ -143,7 +161,9 @@ class OfflineCacheService {
       if (kDebugMode) print('💾 [OfflineCache] Loaded cached user profile');
       return Map<String, dynamic>.from(data as Map);
     } catch (e) {
-      if (kDebugMode) print('⚠️  [OfflineCache] Error membaca cached profile: $e');
+      if (kDebugMode) {
+        print('⚠️  [OfflineCache] Error membaca cached profile: $e');
+      }
       return null;
     }
   }
@@ -160,7 +180,11 @@ class OfflineCacheService {
       await _writeJsonFile('reviews_$venueId.json', reviews);
       await _setTimestamp('reviews_$venueId');
       if (kDebugMode) {
-        if (kDebugMode) print('💾 [OfflineCache] Cached ${reviews.length} reviews for venue $venueId');
+        if (kDebugMode) {
+          print(
+            '💾 [OfflineCache] Cached ${reviews.length} reviews for venue $venueId',
+          );
+        }
       }
     } catch (e) {
       if (kDebugMode) print('⚠️  [OfflineCache] Gagal cache reviews: $e');
@@ -178,11 +202,17 @@ class OfflineCacheService {
           .map((e) => Map<String, dynamic>.from(e as Map))
           .toList();
       if (kDebugMode) {
-        if (kDebugMode) print('💾 [OfflineCache] Loaded ${list.length} cached reviews for venue $venueId');
+        if (kDebugMode) {
+          print(
+            '💾 [OfflineCache] Loaded ${list.length} cached reviews for venue $venueId',
+          );
+        }
       }
       return list;
     } catch (e) {
-      if (kDebugMode) print('⚠️  [OfflineCache] Error membaca cached reviews: $e');
+      if (kDebugMode) {
+        print('⚠️  [OfflineCache] Error membaca cached reviews: $e');
+      }
       return null;
     }
   }
@@ -216,7 +246,9 @@ class OfflineCacheService {
       }
       final prefs = _prefs;
       if (prefs != null) {
-        final keys = prefs.getKeys().where((k) => k.startsWith(_prefixTimestamp));
+        final keys = prefs.getKeys().where(
+          (k) => k.startsWith(_prefixTimestamp),
+        );
         for (final k in keys) {
           await prefs.remove(k);
         }

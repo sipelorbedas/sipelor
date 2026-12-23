@@ -48,11 +48,11 @@ class DependencyMonitorService {
       if (kDebugMode) print('║  📦 DEPENDENCY HEALTH CHECK           ║');
       if (kDebugMode) print('╠════════════════════════════════════════╣');
       if (kDebugMode) print('║ Critical Dependencies:');
-      
+
       for (final entry in _criticalDependencies.entries) {
         if (kDebugMode) print('║   ✓ ${entry.key}: ${entry.value}');
       }
-      
+
       if (kDebugMode) print('╠════════════════════════════════════════╣');
       if (kDebugMode) print('║ Recommendation:');
       if (kDebugMode) print('║   Run: flutter pub outdated');
@@ -89,7 +89,7 @@ class DependencyMonitorService {
   Future<Map<String, String>> getAppVersionInfo() async {
     try {
       final packageInfo = await PackageInfo.fromPlatform();
-      
+
       return {
         'app_name': packageInfo.appName,
         'package_name': packageInfo.packageName,
@@ -117,35 +117,41 @@ class DependencyMonitorService {
     if (kDebugMode) print('=' * 60);
     if (kDebugMode) print('\nApp Information:');
     if (kDebugMode) print('  Name: ${appInfo['app_name']}');
-    if (kDebugMode) print('  Version: ${appInfo['version']} (${appInfo['build_number']})');
+    if (kDebugMode) {
+      print('  Version: ${appInfo['version']} (${appInfo['build_number']})');
+    }
     if (kDebugMode) print('  Package: ${appInfo['package_name']}');
-    
+
     if (kDebugMode) print('\nDependency Status:');
-    if (kDebugMode) print('  Critical Dependencies: ${_criticalDependencies.length}');
+    if (kDebugMode) {
+      print('  Critical Dependencies: ${_criticalDependencies.length}');
+    }
     if (kDebugMode) print('  Outdated Warnings: ${outdated.length}');
-    if (kDebugMode) print('  Security Vulnerabilities: ${vulnerabilities.length}');
-    
+    if (kDebugMode) {
+      print('  Security Vulnerabilities: ${vulnerabilities.length}');
+    }
+
     if (outdated.isNotEmpty) {
       if (kDebugMode) print('\nOutdated Dependencies:');
       for (final warning in outdated) {
         if (kDebugMode) print('  ⚠️  $warning');
       }
     }
-    
+
     if (vulnerabilities.isNotEmpty) {
       if (kDebugMode) print('\nSecurity Vulnerabilities:');
       for (final vuln in vulnerabilities) {
         if (kDebugMode) print('  🔴 $vuln');
       }
     }
-    
+
     if (kDebugMode) print('\nRecommendations:');
     if (kDebugMode) print('  1. Run: flutter pub outdated');
     if (kDebugMode) print('  2. Update critical dependencies regularly');
-    print('  3. Monitor: https://pub.dev/security-advisories');
+    if (kDebugMode) print('  3. Monitor: https://pub.dev/security-advisories');
     if (kDebugMode) print('  4. Use: dart pub global activate pana');
-    print('  5. Check: https://snyk.io/ for vulnerabilities');
-    
+    if (kDebugMode) print('  5. Check: https://snyk.io/ for vulnerabilities');
+
     if (kDebugMode) print('\n${'=' * 60}\n');
   }
 

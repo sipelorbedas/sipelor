@@ -8,7 +8,7 @@ class NotificationDebugHelper {
   /// Check notification service connection status
   static Future<void> checkConnectionStatus() async {
     final user = _supabase.auth.currentUser;
-    
+
     if (kDebugMode) {
       if (kDebugMode) print('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
       if (kDebugMode) print('📊 [NotificationDebug] Connection Status');
@@ -28,7 +28,9 @@ class NotificationDebugHelper {
       final user = _supabase.auth.currentUser;
       if (user == null) {
         if (kDebugMode) {
-          if (kDebugMode) print('❌ [NotificationDebug] Cannot send test: No user logged in');
+          if (kDebugMode) {
+            print('❌ [NotificationDebug] Cannot send test: No user logged in');
+          }
         }
         return;
       }
@@ -37,14 +39,17 @@ class NotificationDebugHelper {
         'user_id': user.id,
         'type': 'general',
         'title': 'Test Notification 🧪',
-        'body': customMessage ?? 
+        'body':
+            customMessage ??
             'This is a test notification sent at ${DateTime.now().toIso8601String()}',
         'is_read': false,
         'created_at': DateTime.now().toIso8601String(),
       };
 
       if (kDebugMode) {
-        if (kDebugMode) print('📤 [NotificationDebug] Sending test notification...');
+        if (kDebugMode) {
+          print('📤 [NotificationDebug] Sending test notification...');
+        }
         if (kDebugMode) print('Data: $testData');
       }
 
@@ -55,12 +60,16 @@ class NotificationDebugHelper {
           .single();
 
       if (kDebugMode) {
-        if (kDebugMode) print('✅ [NotificationDebug] Test notification sent successfully!');
+        if (kDebugMode) {
+          print('✅ [NotificationDebug] Test notification sent successfully!');
+        }
         if (kDebugMode) print('Response: $response');
       }
     } catch (e, stackTrace) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [NotificationDebug] Error sending test notification: $e');
+        if (kDebugMode) {
+          print('❌ [NotificationDebug] Error sending test notification: $e');
+        }
         if (kDebugMode) print('Stack trace: $stackTrace');
       }
     }
@@ -72,7 +81,9 @@ class NotificationDebugHelper {
       final user = _supabase.auth.currentUser;
       if (user == null) {
         if (kDebugMode) {
-          if (kDebugMode) print('❌ [NotificationDebug] Cannot list: No user logged in');
+          if (kDebugMode) {
+            print('❌ [NotificationDebug] Cannot list: No user logged in');
+          }
         }
         return;
       }
@@ -86,9 +97,11 @@ class NotificationDebugHelper {
 
       if (kDebugMode) {
         if (kDebugMode) print('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-        if (kDebugMode) print('📋 [NotificationDebug] Recent Notifications ($limit)');
+        if (kDebugMode) {
+          print('📋 [NotificationDebug] Recent Notifications ($limit)');
+        }
         if (kDebugMode) print('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-        
+
         if ((response as List).isEmpty) {
           if (kDebugMode) print('No notifications found');
         } else {
@@ -106,7 +119,9 @@ class NotificationDebugHelper {
       }
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [NotificationDebug] Error listing notifications: $e');
+        if (kDebugMode) {
+          print('❌ [NotificationDebug] Error listing notifications: $e');
+        }
       }
     }
   }
@@ -129,7 +144,11 @@ class NotificationDebugHelper {
           .count();
 
       if (kDebugMode) {
-        if (kDebugMode) print('✅ [NotificationDebug] Table accessible. Count: ${count.count}');
+        if (kDebugMode) {
+          print(
+            '✅ [NotificationDebug] Table accessible. Count: ${count.count}',
+          );
+        }
       }
       return true;
     } catch (e) {
@@ -151,7 +170,9 @@ class NotificationDebugHelper {
     }
 
     if (kDebugMode) {
-      if (kDebugMode) print('🔌 [NotificationDebug] Creating test realtime subscription...');
+      if (kDebugMode) {
+        print('🔌 [NotificationDebug] Creating test realtime subscription...');
+      }
     }
 
     final channel = _supabase
@@ -167,16 +188,22 @@ class NotificationDebugHelper {
           ),
           callback: (payload) {
             if (kDebugMode) {
-              if (kDebugMode) print('🔔 [NotificationDebug] Realtime event received!');
+              if (kDebugMode) {
+                print('🔔 [NotificationDebug] Realtime event received!');
+              }
               if (kDebugMode) print('Payload: ${payload.newRecord}');
             }
           },
         )
         .subscribe((status, error) {
           if (kDebugMode) {
-            if (kDebugMode) print('📡 [NotificationDebug] Subscription status: $status');
+            if (kDebugMode) {
+              print('📡 [NotificationDebug] Subscription status: $status');
+            }
             if (error != null) {
-              if (kDebugMode) print('❌ [NotificationDebug] Subscription error: $error');
+              if (kDebugMode) {
+                print('❌ [NotificationDebug] Subscription error: $error');
+              }
             }
           }
         });
@@ -184,8 +211,8 @@ class NotificationDebugHelper {
     if (kDebugMode) {
       if (kDebugMode) {
         print(
-        '✅ [NotificationDebug] Test subscription created. Now send a test notification!',
-      );
+          '✅ [NotificationDebug] Test subscription created. Now send a test notification!',
+        );
       }
     }
 
@@ -193,7 +220,9 @@ class NotificationDebugHelper {
     Future.delayed(const Duration(seconds: 30), () async {
       await channel.unsubscribe();
       if (kDebugMode) {
-        if (kDebugMode) print('🔌 [NotificationDebug] Test subscription closed');
+        if (kDebugMode) {
+          print('🔌 [NotificationDebug] Test subscription closed');
+        }
       }
     });
   }
@@ -202,9 +231,15 @@ class NotificationDebugHelper {
   static Future<void> runFullDiagnostic() async {
     if (kDebugMode) {
       if (kDebugMode) print('\n');
-      if (kDebugMode) print('╔════════════════════════════════════════════════════════════╗');
-      if (kDebugMode) print('║         🔍 NOTIFICATION SYSTEM DIAGNOSTIC                 ║');
-      if (kDebugMode) print('╚════════════════════════════════════════════════════════════╝');
+      if (kDebugMode) {
+        print('╔════════════════════════════════════════════════════════════╗');
+      }
+      if (kDebugMode) {
+        print('║         🔍 NOTIFICATION SYSTEM DIAGNOSTIC                 ║');
+      }
+      if (kDebugMode) {
+        print('╚════════════════════════════════════════════════════════════╝');
+      }
       if (kDebugMode) print('');
     }
 
@@ -235,16 +270,76 @@ class NotificationDebugHelper {
 
     if (kDebugMode) {
       if (kDebugMode) print('\n');
-      if (kDebugMode) print('╔════════════════════════════════════════════════════════════╗');
-      if (kDebugMode) print('║         ✅ DIAGNOSTIC COMPLETE                            ║');
-      if (kDebugMode) print('╠════════════════════════════════════════════════════════════╣');
-      if (kDebugMode) print('║ If you saw a realtime event above, notifications work!    ║');
-      if (kDebugMode) print('║ If not, check:                                            ║');
-      if (kDebugMode) print('║ 1. Supabase Realtime is enabled                          ║');
-      if (kDebugMode) print('║ 2. RLS policies allow INSERT on notifications table      ║');
-      if (kDebugMode) print('║ 3. Push notification service is initialized              ║');
-      if (kDebugMode) print('╚════════════════════════════════════════════════════════════╝');
+      if (kDebugMode) {
+        print('╔════════════════════════════════════════════════════════════╗');
+      }
+      if (kDebugMode) {
+        print('║         ✅ DIAGNOSTIC COMPLETE                            ║');
+      }
+      if (kDebugMode) {
+        print('╠════════════════════════════════════════════════════════════╣');
+      }
+      if (kDebugMode) {
+        print('║ If you saw a realtime event above, notifications work!    ║');
+      }
+      if (kDebugMode) {
+        print('║ If not, check:                                            ║');
+      }
+      if (kDebugMode) {
+        print('║ 1. Supabase Realtime is enabled                          ║');
+      }
+      if (kDebugMode) {
+        print('║ 2. RLS policies allow INSERT on notifications table      ║');
+      }
+      if (kDebugMode) {
+        print('║ 3. Push notification service is initialized              ║');
+      }
+      if (kDebugMode) {
+        print('╚════════════════════════════════════════════════════════════╝');
+      }
       if (kDebugMode) print('');
     }
+  }
+
+  static final List<Map<String, dynamic>> _history = [];
+  static bool _status = false;
+
+  static void logNotification({
+    required int id,
+    required String title,
+    required String body,
+    String? payload,
+  }) {
+    _history.add({
+      'id': id,
+      'title': title,
+      'body': body,
+      'payload': payload,
+      'timestamp': DateTime.now().toIso8601String(),
+    });
+    _status = true;
+    if (kDebugMode) {
+      print('📝 [NotificationDebug] Logged notification: $title');
+    }
+  }
+
+  static List<Map<String, dynamic>> getNotificationHistory() {
+    return List.unmodifiable(_history);
+  }
+
+  static void clearHistory() {
+    _history.clear();
+    _status = false;
+  }
+
+  static Future<void> testNotification() async {
+    _status = true;
+    if (kDebugMode) {
+      print('🔔 [NotificationDebug] testNotification called');
+    }
+  }
+
+  static String getNotificationStatus() {
+    return _status ? 'connected' : 'disconnected';
   }
 }

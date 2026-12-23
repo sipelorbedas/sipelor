@@ -24,13 +24,15 @@ class SecureHttpClient {
     this.enableCertificatePinning = true,
     Duration? timeout,
   }) {
-    _dio = Dio(BaseOptions(
-      baseUrl: baseUrl,
-      connectTimeout: timeout ?? const Duration(seconds: 30),
-      receiveTimeout: timeout ?? const Duration(seconds: 30),
-      sendTimeout: timeout ?? const Duration(seconds: 30),
-      headers: SecurityHeadersValidator.createSecurityHeaders(),
-    ));
+    _dio = Dio(
+      BaseOptions(
+        baseUrl: baseUrl,
+        connectTimeout: timeout ?? const Duration(seconds: 30),
+        receiveTimeout: timeout ?? const Duration(seconds: 30),
+        sendTimeout: timeout ?? const Duration(seconds: 30),
+        headers: SecurityHeadersValidator.createSecurityHeaders(),
+      ),
+    );
 
     // Add certificate pinning interceptor if enabled
     // Uses CertificatePinningInterceptor (recommended Dio integration)
@@ -38,10 +40,12 @@ class SecureHttpClient {
       final fingerprints = SSLConfig.certificatePins
           .map((pin) => pin.replaceFirst('sha256/', ''))
           .toList();
-      _dio.interceptors.add(CertificatePinningInterceptor(
-        allowedSHAFingerprints: fingerprints,
-        timeout: SSLConfig.sslHandshakeTimeout,
-      ));
+      _dio.interceptors.add(
+        CertificatePinningInterceptor(
+          allowedSHAFingerprints: fingerprints,
+          timeout: SSLConfig.sslHandshakeTimeout,
+        ),
+      );
     }
 
     _setupInterceptors();
@@ -107,7 +111,9 @@ class SecureHttpClient {
       headers[key] = values.join(', ');
     });
 
-    final validation = SecurityHeadersValidator.validateResponseHeaders(headers);
+    final validation = SecurityHeadersValidator.validateResponseHeaders(
+      headers,
+    );
 
     if (!validation.isSecure && kDebugMode) {
       if (kDebugMode) print('⚠️  Insecure response headers detected');
@@ -116,7 +122,8 @@ class SecureHttpClient {
     if (kDebugMode) {
       if (kDebugMode) {
         print(
-          '✅ Response: ${response.statusCode} ${response.requestOptions.path}');
+          '✅ Response: ${response.statusCode} ${response.requestOptions.path}',
+        );
       }
     }
   }

@@ -1,0 +1,17 @@
+// Forces fixed versions for AndroidX test artifacts so Gradle doesn't need to download maven-metadata.xml
+// (important in restricted network environments).
+
+def androidXTestFixedVersions = [
+        'androidx.test:runner' : '1.6.2',
+        'androidx.test:rules' : '1.6.1',
+        'androidx.test.espresso:espresso-core' : '3.6.1'
+]
+
+afterEvaluate {
+    configurations.configureEach {
+        resolutionStrategy {
+            force androidXTestFixedVersions.collect { gav, v -> "${gav}:${v}" }
+        }
+    }
+}
+

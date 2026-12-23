@@ -25,18 +25,15 @@ class TestFixtures {
   static const String testBookingId = 'test-booking-123';
   static const String testVenueId = 'test-venue-123';
   static const String testFieldId = 'test-field-123';
-  
+
   static Map<String, dynamic> mockUser() => {
     'id': testUserId,
     'email': testEmail,
     'email_confirmed_at': DateTime.now().toIso8601String(),
     'created_at': DateTime.now().toIso8601String(),
-    'user_metadata': {
-      'full_name': 'Test User',
-      'phone': '08123456789',
-    },
+    'user_metadata': {'full_name': 'Test User', 'phone': '08123456789'},
   };
-  
+
   static Map<String, dynamic> mockBooking() => {
     'id': testBookingId,
     'venue_id': testVenueId,
@@ -50,7 +47,7 @@ class TestFixtures {
     'total_price': 150000,
     'created_at': DateTime.now().toIso8601String(),
   };
-  
+
   static Map<String, dynamic> mockVenue() => {
     'id': testVenueId,
     'name': 'Test Venue',
@@ -60,7 +57,7 @@ class TestFixtures {
     'rating': 4.5,
     'created_at': DateTime.now().toIso8601String(),
   };
-  
+
   static Map<String, dynamic> mockField() => {
     'id': testFieldId,
     'venue_id': testVenueId,
@@ -70,7 +67,7 @@ class TestFixtures {
     'is_available': true,
     'created_at': DateTime.now().toIso8601String(),
   };
-  
+
   static Map<String, dynamic> mockReview() => {
     'id': 'test-review-123',
     'booking_id': testBookingId,
@@ -80,7 +77,7 @@ class TestFixtures {
     'comment': 'Great venue!',
     'created_at': DateTime.now().toIso8601String(),
   };
-  
+
   static Map<String, dynamic> mockChatMessage() => {
     'id': 'test-message-123',
     'booking_id': testBookingId,
@@ -111,9 +108,8 @@ Future<void> pumpWidgetWithMaterial(
 /// Utility to find text containing a substring
 Finder findTextContaining(String text) {
   return find.byWidgetPredicate(
-    (widget) => widget is Text && 
-                widget.data != null && 
-                widget.data!.contains(text),
+    (widget) =>
+        widget is Text && widget.data != null && widget.data!.contains(text),
   );
 }
 

@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Sipelor</string>
+	<string>Sipelor BEDAS 2026</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -13,7 +13,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>sipelor</string>
+	<string>sipelorbedas2026</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -65,11 +65,11 @@
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>CFBundleURLName</key>
-			<string>com.sipelor.app</string>
+			<string>com.sipelorbedas2026.app</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>sipelor</string>
-				<string>io.supabase.sipelor</string>
+				<string>sipelorbedas2026</string>
+				<string>io.supabase.sipelorbedas2026</string>
 			</array>
 		</dict>
 	</array>

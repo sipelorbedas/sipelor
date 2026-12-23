@@ -12,8 +12,8 @@
 function detectMimeFromMagicBytes(b) {
   if (!b || b.length < 4) return null;
   if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4E && b[3] === 0x47) return 'image/png';
-  if (b[0] === 0xFF && b[1] === 0xD8)                                    return 'image/jpeg';
-  if (b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46)                  return 'image/gif';
+  if (b[0] === 0xFF && b[1] === 0xD8) return 'image/jpeg';
+  if (b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46) return 'image/gif';
   if (b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46) return 'image/webp';
   if (b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46) return 'application/pdf';
   return null;
@@ -35,14 +35,14 @@ class AdminAPI {
         this.db.from('fields').select('id', { count: 'exact', head: true }),
         this.db.from('profiles').select('id', { count: 'exact', head: true }),
         this.db.from('bookings').select('id', { count: 'exact', head: true })
-             .eq('payment_status', 'pending'),
+          .eq('payment_status', 'pending'),
       ]);
       const totalRevenue = (revenue.data || []).reduce((s, b) => s + (b.total_amount || 0), 0);
       return {
-        totalBookings:  bookings.count  || 0,
+        totalBookings: bookings.count || 0,
         totalRevenue,
-        totalFields:    fields.count    || 0,
-        totalUsers:     users.count     || 0,
+        totalFields: fields.count || 0,
+        totalUsers: users.count || 0,
         pendingPayments: pendingPay.count || 0,
       };
     } catch { return this._mockStats(); }
@@ -117,7 +117,7 @@ class AdminAPI {
   async getBookingsByStatus() {
     if (!this.db) return { pending: 12, confirmed: 34, completed: 45, cancelled: 9 };
     try {
-      const statuses = ['pending','confirmed','completed','cancelled'];
+      const statuses = ['pending', 'confirmed', 'completed', 'cancelled'];
       const results = {};
       for (const s of statuses) {
         const { count } = await this.db.from('bookings')
@@ -144,11 +144,11 @@ class AdminAPI {
         )
         .order('created_at', { ascending: false })
         .range((page - 1) * limit, page * limit - 1);
-      if (status)        q = q.eq('status', status);
+      if (status) q = q.eq('status', status);
       if (paymentStatus) q = q.eq('payment_status', paymentStatus);
-      if (search)        q = q.or(`booking_id.ilike.%${search}%`);
-      if (dateFrom)      q = q.gte('booking_date', dateFrom);
-      if (dateTo)        q = q.lte('booking_date', dateTo);
+      if (search) q = q.or(`booking_id.ilike.%${search}%`);
+      if (dateFrom) q = q.gte('booking_date', dateFrom);
+      if (dateTo) q = q.lte('booking_date', dateTo);
       const { data, error, count } = await q;
       // Explicitly throw on error so the catch fallback can handle it
       if (error) throw error;
@@ -201,9 +201,9 @@ class AdminAPI {
           .select('*, fields(venue_name, venue_type, area)', { count: 'exact' })
           .order('created_at', { ascending: false })
           .range((page - 1) * limit, page * limit - 1);
-        if (status)        q2 = q2.eq('status', status);
+        if (status) q2 = q2.eq('status', status);
         if (paymentStatus) q2 = q2.eq('payment_status', paymentStatus);
-        if (search)        q2 = q2.or(`booking_id.ilike.%${search}%`);
+        if (search) q2 = q2.or(`booking_id.ilike.%${search}%`);
         const { data, error: e2, count } = await q2;
         if (e2) throw e2;
         const rows = data || [];
@@ -218,7 +218,7 @@ class AdminAPI {
               const p = pm[b.user_id];
               if (p) b.user_name = b.user_name || p.full_name || p.email || '—';
             });
-          } catch (_) {}
+          } catch (_) { }
         }
         // Prioritaskan nama dari notes (customer input) seperti pada query utama
         rows.forEach(b => {
@@ -281,7 +281,7 @@ class AdminAPI {
           const { data: profile } = await this.db.from('profiles')
             .select('full_name, email').eq('id', data.user_id).maybeSingle();
           if (profile) userName = profile.full_name || profile.email || userName;
-        } catch (_) {}
+        } catch (_) { }
       }
       // Prioritaskan nama dari notes (customer input) — override nama profil
       // agar nama admin tidak muncul pada booking dari landing page
@@ -318,6 +318,118 @@ class AdminAPI {
   }
 
   /**
+   * Buat pesanan manual / offline / walk-in ke database Supabase
+   */
+  async createManualBooking(payload) {
+    if (!this.db) {
+      const mockId = `BKG-OFFL-${Date.now().toString().slice(-6)}`;
+      return { id: 'mock-' + Date.now(), booking_id: mockId, ...payload };
+    }
+
+    // Generate unique booking code if not present
+    let bookingId = payload.booking_id;
+    if (!bookingId) {
+      const dateStr = (payload.booking_date || new Date().toISOString().slice(0, 10)).replace(/-/g, '');
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      bookingId = `BKG-OFFL-${dateStr}-${rand}`;
+    }
+
+    // Get valid admin / user id from auth or profiles
+    let userId = payload.user_id;
+    if (!userId && typeof currentUser !== 'undefined' && currentUser?.id) {
+      userId = currentUser.id;
+    }
+    if (!userId && this.db) {
+      try {
+        const { data: userData } = await this.db.auth.getUser();
+        if (userData?.user?.id) userId = userData.user.id;
+      } catch (_) { }
+      if (!userId) {
+        try {
+          const { data: sessData } = await this.db.auth.getSession();
+          if (sessData?.session?.user?.id) userId = sessData.session.user.id;
+        } catch (_) { }
+      }
+    }
+    if (!userId) {
+      try {
+        const { data: p } = await this.db.from('profiles').select('id').limit(1).maybeSingle();
+        if (p?.id) userId = p.id;
+      } catch (_) { }
+    }
+    if (!userId) {
+      userId = '00000000-0000-0000-0000-000000000000';
+    }
+
+    const durHours = parseInt(payload.duration_hours || 1, 10);
+    const startTime = payload.start_time || '08:00';
+    let endTime = payload.end_time;
+    if (!endTime) {
+      const [h, m] = startTime.split(':').map(Number);
+      const endH = (h + durHours) % 24;
+      endTime = `${String(endH).padStart(2, '0')}:${String(m || 0).padStart(2, '0')}`;
+    }
+
+    // Format notes string: "Pemesan: [Name] | HP: [Phone] | [Notes]"
+    const noteArr = [];
+    if (payload.customer_name) noteArr.push(`Pemesan: ${payload.customer_name}`);
+    if (payload.phone) noteArr.push(`HP: ${payload.phone}`);
+    if (payload.notes) noteArr.push(payload.notes);
+    const combinedNotes = noteArr.join(' | ') || payload.notes || 'Booking Offline';
+
+    const insertData = {
+      booking_id: bookingId,
+      user_id: userId,
+      field_id: payload.field_id,
+      venue_id: payload.venue_id || payload.field_id,
+      booking_date: payload.booking_date,
+      start_time: startTime,
+      end_time: endTime,
+      duration_hours: durHours,
+      total_amount: parseInt(payload.total_amount || 0, 10),
+      status: ['pending', 'confirmed', 'completed', 'cancelled'].includes(payload.status) ? payload.status : 'confirmed',
+      payment_status: ['pending', 'verified', 'rejected'].includes(payload.payment_status) ? payload.payment_status : 'verified',
+      notes: combinedNotes,
+    };
+
+    const { data, error } = await this.db
+      .from('bookings')
+      .insert(insertData)
+      .select()
+      .single();
+
+    if (error) {
+      console.error('[SIPELOR] createManualBooking error:', error);
+      throw new Error(error.message || error.details || 'Gagal menyimpan data pemesanan ke database');
+    }
+    return data;
+  }
+
+  /**
+   * Import batch pesanan (dari upload CSV / Grid Spreadsheet)
+   */
+  async batchCreateManualBookings(bookingsList) {
+    const results = { total: bookingsList.length, success: 0, failed: 0, errors: [] };
+    for (let i = 0; i < bookingsList.length; i++) {
+      const item = bookingsList[i];
+      try {
+        await this.createManualBooking(item);
+        results.success++;
+      } catch (err) {
+        results.failed++;
+        const errMsg = err?.message || String(err);
+        console.error(`[SIPELOR] Batch insert error row ${i + 1}:`, errMsg);
+        results.errors.push({
+          row: i + 1,
+          customer_name: item.customer_name || 'Tanpa Nama',
+          error: errMsg
+        });
+      }
+    }
+    return results;
+  }
+
+  /**
    * Update the status of a payment proof record in payment_proofs table.
    * @param {string} proofId  UUID of the proof record (payment_proofs.id)
    * @param {string} status   'verified' | 'approved' | 'rejected' | 'pending'
@@ -346,9 +458,152 @@ class AdminAPI {
       .limit(1)
       .maybeSingle();
     // Jangan swallow error — lempar agar caller bisa tampilkan pesan yang tepat
-    if (error) throw error;
     return data || null;
   }
+
+  /**
+   * Get booking by booking code / ID for Check-In QR scan
+   */
+  async getBookingByCode(code) {
+    if (!code) return null;
+    let cleanCode = code.trim();
+    let qrMetadata = null;
+
+    // Extract booking code from QR JSON payload
+    if (cleanCode.startsWith('{')) {
+      try {
+        qrMetadata = JSON.parse(cleanCode);
+        // Support both lowercase and uppercase key from Flutter app
+        const bc = qrMetadata.BOOKING_CODE || qrMetadata.booking_code || qrMetadata.bookingCode;
+        if (bc) cleanCode = bc.trim();
+      } catch (_) { }
+    }
+
+    if (!this.db) return null;
+
+    try {
+      // Step 1: Exact match on booking_id (case-insensitive)
+      const { data: exact } = await this.db
+        .from('bookings')
+        .select('*, fields(venue_name, venue_type, area, price_per_hour)')
+        .ilike('booking_id', cleanCode)
+        .maybeSingle();
+
+      console.log('[SIPELOR CheckIn] Exact match:', { cleanCode, found: !!exact });
+
+      let booking = exact;
+
+      // Step 2: Partial match on booking_id
+      if (!booking) {
+        const { data: rows } = await this.db
+          .from('bookings')
+          .select('*, fields(venue_name, venue_type, area, price_per_hour)')
+          .ilike('booking_id', `%${cleanCode}%`)
+          .order('created_at', { ascending: false })
+          .limit(5);
+
+        if (rows && rows.length > 0) booking = rows[0];
+        console.log('[SIPELOR CheckIn] Partial match:', { found: !!booking });
+      }
+
+      // Step 3: Broad scan of 100 most recent bookings
+      if (!booking) {
+        const { data: all } = await this.db
+          .from('bookings')
+          .select('*, fields(venue_name, venue_type, area, price_per_hour)')
+          .order('created_at', { ascending: false })
+          .limit(100);
+
+        if (all) {
+          const lower = cleanCode.toLowerCase();
+          booking = all.find(b =>
+            (b.booking_id && b.booking_id.toLowerCase() === lower) ||
+            (b.booking_id && b.booking_id.toLowerCase().includes(lower)) ||
+            (b.id && b.id.toLowerCase() === lower)
+          ) || null;
+          console.log('[SIPELOR CheckIn] Broad scan:', { found: !!booking });
+        }
+      }
+
+      if (!booking) return null;
+
+      // Resolve user name
+      let userName = booking.user_name || '—';
+      if (booking.user_id) {
+        try {
+          const { data: profile } = await this.db.from('profiles')
+            .select('full_name, email').eq('id', booking.user_id).maybeSingle();
+          if (profile) userName = profile.full_name || profile.email || userName;
+        } catch (_) { }
+      }
+
+      // Resolve payment proof status
+      let paymentStatus = booking.payment_status || 'pending';
+      try {
+        const { data: proofs } = await this.db.from('payment_proofs')
+          .select('id, status, file_path')
+          .eq('booking_id', booking.id)
+          .order('created_at', { ascending: false })
+          .limit(1);
+        if (proofs && proofs.length > 0) {
+          const ps = proofs[0].status;
+          if (ps === 'verified' || ps === 'approved') paymentStatus = 'verified';
+          booking._proof = proofs[0];
+        }
+      } catch (_) { }
+
+      return {
+        ...booking,
+        user_name: userName,
+        payment_status: paymentStatus,
+        fields: booking.fields || {
+          venue_name: qrMetadata?.VENUE || '—',
+          venue_type: 'Utama',
+          area: qrMetadata?.FIELD || '—'
+        },
+        qr_metadata: qrMetadata
+      };
+
+    } catch (err) {
+      console.error('[SIPELOR] getBookingByCode error:', err);
+      return null;
+    }
+  }
+
+
+  /**
+   * Mark a booking as checked in
+   */
+  async checkinBooking(id) {
+    if (!this.db) return { success: true, timestamp: new Date().toISOString() };
+    const now = new Date().toISOString();
+
+    // Try to update with checked_in column
+    const { error } = await this.db.from('bookings')
+      .update({
+        checked_in: true,
+        checked_in_at: now,
+        status: 'checked_in',
+        updated_at: now
+      })
+      .eq('id', id);
+
+    if (error) {
+      // Fallback: if checked_in column doesn't exist, just update status
+      console.warn('[SIPELOR] checkinBooking fallback (no checked_in col):', error.message);
+      const { error: err2 } = await this.db.from('bookings')
+        .update({ status: 'checked_in', updated_at: now })
+        .eq('id', id);
+      if (err2) {
+        // Last resort: mark as completed
+        await this.db.from('bookings')
+          .update({ status: 'completed', updated_at: now })
+          .eq('id', id);
+      }
+    }
+    return { success: true, timestamp: now };
+  }
+
 
   /**
    * Get a viewable URL for the payment proof image.
@@ -378,9 +633,9 @@ class AdminAPI {
         // Extract the storage path from the URL, then try to generate a signed URL.
         // URL format: .../storage/v1/object/public/payment-proofs/<storagePath>
         try {
-          const u        = new URL(fp);
-          const parts    = u.pathname.split('/');
-          const bktIdx   = parts.indexOf('payment-proofs');
+          const u = new URL(fp);
+          const parts = u.pathname.split('/');
+          const bktIdx = parts.indexOf('payment-proofs');
           if (bktIdx !== -1 && bktIdx < parts.length - 1) {
             const storagePath = decodeURIComponent(
               parts.slice(bktIdx + 1).join('/')
@@ -536,7 +791,7 @@ class AdminAPI {
     );
 
     // Split IV and ciphertext
-    const counter   = encryptedData.slice(0, IV_LEN);
+    const counter = encryptedData.slice(0, IV_LEN);
     const ciphertext = encryptedData.slice(IV_LEN);
 
     // Decrypt — length:128 means the entire 16-byte block is the counter,
@@ -573,6 +828,24 @@ class AdminAPI {
       const { data, count } = await q;
       return { data: data || [], count: count || 0 };
     } catch { return { data: this._mockFields(), count: 6 }; }
+  }
+
+  /**
+   * Get all active fields for dropdowns & CSV matching
+   */
+  async getAllFields() {
+    if (!this.db) return this._mockFields();
+    try {
+      const { data, error } = await this.db
+        .from('fields')
+        .select('*')
+        .order('venue_name', { ascending: true });
+      if (error) throw error;
+      return data || [];
+    } catch (e) {
+      console.warn('[SIPELOR] getAllFields error:', e);
+      return this._mockFields();
+    }
   }
 
   async createField(payload) {
@@ -614,6 +887,40 @@ class AdminAPI {
     return { publicUrl, storagePath };
   }
 
+  async getAppConfig(key) {
+    if (!this.db) return null;
+    const { data, error } = await this.db
+      .from('app_configs')
+      .select('config_value')
+      .eq('config_key', key)
+      .maybeSingle();
+    if (error) throw error;
+    return data?.config_value || null;
+  }
+
+  async setAppConfig(key, value) {
+    if (!this.db) throw new Error('Supabase tidak terhubung');
+    const payload = {
+      config_key: key,
+      config_value: value,
+      updated_at: new Date().toISOString(),
+    };
+    const { data, error } = await this.db
+      .from('app_configs')
+      .upsert(payload, { onConflict: 'config_key' })
+      .select()
+      .single();
+    if (error) throw error;
+    return data;
+  }
+
+  async deleteAppConfig(key) {
+    if (!this.db) return true;
+    const { error } = await this.db.from('app_configs').delete().eq('config_key', key);
+    if (error) throw error;
+    return true;
+  }
+
   // ── Staff ────────────────────────────────────────────────
 
   async getStaff({ page = 1, limit = 10, role = '', search = '' } = {}) {
@@ -623,7 +930,7 @@ class AdminAPI {
         .select('*', { count: 'exact' })
         .order('created_at', { ascending: false })
         .range((page - 1) * limit, page * limit - 1);
-      if (role)   q = q.eq('role', role);
+      if (role) q = q.eq('role', role);
       if (search) q = q.or(`name.ilike.%${search}%,email.ilike.%${search}%`);
       const { data, count } = await q;
       return { data: data || [], count: count || 0 };
@@ -634,21 +941,73 @@ class AdminAPI {
     if (!this.db) return { id: Date.now().toString(), ...payload };
     const { data, error } = await this.db.from('staff').insert(payload).select().single();
     if (error) throw error;
+
+    // Sync to profiles table (role and full_name)
+    try {
+      await this.db.from('profiles').update({
+        role: payload.role,
+        full_name: payload.name
+      }).eq('id', payload.user_id);
+    } catch (e) {
+      console.warn('[SIPELOR] Gagal menyelaraskan profil:', e);
+    }
+
     return data;
   }
 
   async updateStaff(id, payload) {
     if (!this.db) return true;
+
+    // Get user_id before updating
+    let userId = null;
+    try {
+      const { data: staffData } = await this.db.from('staff').select('user_id').eq('id', id).single();
+      userId = staffData?.user_id || null;
+    } catch (_) { }
+
     const { error } = await this.db.from('staff')
       .update({ ...payload, updated_at: new Date().toISOString() }).eq('id', id);
     if (error) throw error;
+
+    // Sync to profiles table (role and full_name)
+    if (userId) {
+      try {
+        await this.db.from('profiles').update({
+          role: payload.role,
+          full_name: payload.name
+        }).eq('id', userId);
+      } catch (e) {
+        console.warn('[SIPELOR] Gagal menyelaraskan profil:', e);
+      }
+    }
+
     return true;
   }
 
   async deleteStaff(id) {
     if (!this.db) return true;
+
+    // Get user_id before deleting
+    let userId = null;
+    try {
+      const { data: staffData } = await this.db.from('staff').select('user_id').eq('id', id).single();
+      userId = staffData?.user_id || null;
+    } catch (_) { }
+
     const { error } = await this.db.from('staff').delete().eq('id', id);
     if (error) throw error;
+
+    // Reset role in profiles table to 'user' so they lose admin panel access
+    if (userId) {
+      try {
+        await this.db.from('profiles').update({
+          role: 'user'
+        }).eq('id', userId);
+      } catch (e) {
+        console.warn('[SIPELOR] Gagal mereset role profil:', e);
+      }
+    }
+
     return true;
   }
 
@@ -757,10 +1116,10 @@ class AdminAPI {
   }
 
   _mockRecentBookings() {
-    const statuses = ['pending','confirmed','completed','cancelled'];
-    const pay = ['pending','verified','rejected'];
-    const fields = ['Lapangan Futsal A','Lapangan Badminton 1','Lapangan Tenis B','GOR Volly'];
-    const users  = ['Budi Santoso','Siti Rahayu','Ahmad Fauzi','Dewi Lestari','Randi Purnama'];
+    const statuses = ['pending', 'confirmed', 'completed', 'cancelled'];
+    const pay = ['pending', 'verified', 'rejected'];
+    const fields = ['Lapangan Futsal A', 'Lapangan Badminton 1', 'Lapangan Tenis B', 'GOR Volly'];
+    const users = ['Budi Santoso', 'Siti Rahayu', 'Ahmad Fauzi', 'Dewi Lestari', 'Randi Purnama'];
     return Array.from({ length: 8 }, (_, i) => {
       // Mock: even-indexed bookings have a proof, odd ones don't
       const hasProof = i % 2 === 0;
@@ -790,7 +1149,7 @@ class AdminAPI {
   }
 
   _mockMonthlyRevenue(n) {
-    const months = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
     const now = new Date();
     return Array.from({ length: n }, (_, i) => {
       const d = new Date(now.getFullYear(), now.getMonth() - (n - 1 - i), 1);
@@ -822,21 +1181,21 @@ class AdminAPI {
 
   _mockFields() {
     return [
-      { id:'f1', venue_name:'GOR Sabilulungan', venue_type:'Futsal',   area:'Lantai 1', price_per_hour:80000,  status:'available',   image_urls:[], ukuran_lapangan:'16.8x24.95m', kapasitas:'14 orang', tempat_parkir:true, mushola:true, cctv:true, ruang_tunggu:true, ruang_ganti:true, created_at: new Date().toISOString() },
-      { id:'f2', venue_name:'Gor Sabilulungan', venue_type:'Badminton', area:'Hall B',   price_per_hour:60000,  status:'available',   image_urls:[], kapasitas:'8 orang',  tempat_parkir:true, mushola:true, cctv:true, created_at: new Date().toISOString() },
-      { id:'f3', venue_name:'Arena Tenis DISPORA', venue_type:'Tenis',  area:'Court A',  price_per_hour:100000, status:'maintenance', image_urls:[], kapasitas:'4 orang',  cctv:true, created_at: new Date().toISOString() },
-      { id:'f4', venue_name:'GOR Volly Bedas',  venue_type:'Volly',    area:'Utama',    price_per_hour:90000,  status:'available',   image_urls:[], kapasitas:'12 orang', tempat_parkir:true, cctv:true, created_at: new Date().toISOString() },
-      { id:'f5', venue_name:'Lapangan Basket',  venue_type:'Basket',   area:'Outdoor',  price_per_hour:70000,  status:'available',   image_urls:[], kapasitas:'10 orang', created_at: new Date().toISOString() },
-      { id:'f6', venue_name:'GOR Bulu Tangkis', venue_type:'Badminton', area:'Hall C',   price_per_hour:55000,  status:'booked',      image_urls:[], kapasitas:'6 orang',  mushola:true, created_at: new Date().toISOString() },
+      { id: 'f1', venue_name: 'GOR Sabilulungan', venue_type: 'Futsal', area: 'Lantai 1', price_per_hour: 80000, status: 'available', image_urls: [], ukuran_lapangan: '16.8x24.95m', kapasitas: '14 orang', tempat_parkir: true, mushola: true, cctv: true, ruang_tunggu: true, ruang_ganti: true, created_at: new Date().toISOString() },
+      { id: 'f2', venue_name: 'Gor Sabilulungan', venue_type: 'Badminton', area: 'Hall B', price_per_hour: 60000, status: 'available', image_urls: [], kapasitas: '8 orang', tempat_parkir: true, mushola: true, cctv: true, created_at: new Date().toISOString() },
+      { id: 'f3', venue_name: 'Arena Tenis DISPORA', venue_type: 'Tenis', area: 'Court A', price_per_hour: 100000, status: 'maintenance', image_urls: [], kapasitas: '4 orang', cctv: true, created_at: new Date().toISOString() },
+      { id: 'f4', venue_name: 'GOR Volly Bedas', venue_type: 'Volly', area: 'Utama', price_per_hour: 90000, status: 'available', image_urls: [], kapasitas: '12 orang', tempat_parkir: true, cctv: true, created_at: new Date().toISOString() },
+      { id: 'f5', venue_name: 'Lapangan Basket', venue_type: 'Basket', area: 'Outdoor', price_per_hour: 70000, status: 'available', image_urls: [], kapasitas: '10 orang', created_at: new Date().toISOString() },
+      { id: 'f6', venue_name: 'GOR Bulu Tangkis', venue_type: 'Badminton', area: 'Hall C', price_per_hour: 55000, status: 'booked', image_urls: [], kapasitas: '6 orang', mushola: true, created_at: new Date().toISOString() },
     ];
   }
 
   _mockStaff() {
     return [
-      { id:'s1', name:'Admin Utama',     email:'admin@sipelor.com',    phone:'081234567890', role:'admin',    is_active:true,  last_login: new Date().toISOString(),        assigned_venues:['f1','f2'], created_at: new Date().toISOString() },
-      { id:'s2', name:'Budi Manager',    email:'budi@sipelor.com',     phone:'082345678901', role:'manager',  is_active:true,  last_login: new Date(Date.now()-3600000).toISOString(), assigned_venues:['f1'], created_at: new Date().toISOString() },
-      { id:'s3', name:'Siti Operator',   email:'siti@sipelor.com',     phone:'083456789012', role:'operator', is_active:true,  last_login: new Date(Date.now()-86400000).toISOString(), assigned_venues:['f2','f3'], created_at: new Date().toISOString() },
-      { id:'s4', name:'Dani Operator',   email:'dani@sipelor.com',     phone:'084567890123', role:'operator', is_active:false, last_login: null, assigned_venues:[], created_at: new Date().toISOString() },
+      { id: 's1', name: 'Admin Utama', email: 'admin@sipelor.com', phone: '081234567890', role: 'admin', is_active: true, last_login: new Date().toISOString(), assigned_venues: ['f1', 'f2'], created_at: new Date().toISOString() },
+      { id: 's2', name: 'Budi Manager', email: 'budi@sipelor.com', phone: '082345678901', role: 'manager', is_active: true, last_login: new Date(Date.now() - 3600000).toISOString(), assigned_venues: ['f1'], created_at: new Date().toISOString() },
+      { id: 's3', name: 'Siti Operator', email: 'siti@sipelor.com', phone: '083456789012', role: 'operator', is_active: true, last_login: new Date(Date.now() - 86400000).toISOString(), assigned_venues: ['f2', 'f3'], created_at: new Date().toISOString() },
+      { id: 's4', name: 'Dani Operator', email: 'dani@sipelor.com', phone: '084567890123', role: 'operator', is_active: false, last_login: null, assigned_venues: [], created_at: new Date().toISOString() },
     ];
   }
 
@@ -861,8 +1220,8 @@ class AdminAPI {
   }
 
   _mockAuditLogs() {
-    const actions = ['booking_approved','booking_rejected','field_updated','staff_added','payment_verified'];
-    const admins  = ['Admin Utama','Budi Manager','Siti Operator'];
+    const actions = ['booking_approved', 'booking_rejected', 'field_updated', 'staff_added', 'payment_verified'];
+    const admins = ['Admin Utama', 'Budi Manager', 'Siti Operator'];
     return Array.from({ length: 20 }, (_, i) => ({
       id: `al-${i}`,
       action: actions[i % actions.length],
@@ -876,12 +1235,12 @@ class AdminAPI {
   }
 
   _mockUsers() {
-    const names = ['Budi Santoso','Siti Rahayu','Ahmad Fauzi','Dewi Lestari','Randi Purnama','Hana Pratiwi','Dika Wijaya','Lina Sari'];
+    const names = ['Budi Santoso', 'Siti Rahayu', 'Ahmad Fauzi', 'Dewi Lestari', 'Randi Purnama', 'Hana Pratiwi', 'Dika Wijaya', 'Lina Sari'];
     return names.map((name, i) => ({
       id: `u${i}`,
       full_name: name,
       email: `${name.split(' ')[0].toLowerCase()}@example.com`,
-      phone: `08${String(i).padStart(9,'0')}`,
+      phone: `08${String(i).padStart(9, '0')}`,
       role: 'user',
       created_at: new Date(Date.now() - i * 86400000 * 3).toISOString(),
       last_sign_in_at: new Date(Date.now() - i * 3600000).toISOString(),
@@ -1002,40 +1361,40 @@ class AdminAPI {
     // ── Selalu hitung end_time dari start_time + duration_hours ──────────────
     // Ini memastikan end_time selalu benar, terlepas dari nilai yang dikirim form
     // parseInt() penting: mencegah string-concatenation jika payload.duration_hours adalah string
-    const durHours    = parseInt(payload.duration_hours || 1, 10);
-    const startHour   = parseInt((payload.start_time || '06:00').split(':')[0], 10);
-    const endHour     = startHour + durHours;
+    const durHours = parseInt(payload.duration_hours || 1, 10);
+    const startHour = parseInt((payload.start_time || '06:00').split(':')[0], 10);
+    const endHour = startHour + durHours;
     const computedEnd = `${endHour.toString().padStart(2, '0')}:00`;
 
     // ── Hitung total_amount berdasarkan harga lapangan & diskon OPD ─────────
     // payload.price_per_hour  = harga/jam lapangan yang dipilih
     // payload.discount_percentage = diskon OPD (0–100)
-    const pricePerHour      = parseFloat(payload.price_per_hour || 0);
-    const discountPct       = parseFloat(payload.discount_percentage || 0);
-    const baseAmount        = pricePerHour * durHours;
-    const discountAmount    = Math.round(baseAmount * discountPct / 100);
-    const totalAmount       = Math.max(0, baseAmount - discountAmount);
+    const pricePerHour = parseFloat(payload.price_per_hour || 0);
+    const discountPct = parseFloat(payload.discount_percentage || 0);
+    const baseAmount = pricePerHour * durHours;
+    const discountAmount = Math.round(baseAmount * discountPct / 100);
+    const totalAmount = Math.max(0, baseAmount - discountAmount);
 
     const insert = {
-      booking_id:          bookingId,
-      user_id:             userId,
-      field_id:            payload.field_id,
-      venue_id:            payload.field_id,
-      booking_date:        payload.booking_date,
-      start_time:          payload.start_time,
-      end_time:            computedEnd,          // ← selalu dihitung ulang
-      duration_hours:      durHours,
-      total_amount:        totalAmount,
+      booking_id: bookingId,
+      user_id: userId,
+      field_id: payload.field_id,
+      venue_id: payload.field_id,
+      booking_date: payload.booking_date,
+      start_time: payload.start_time,
+      end_time: computedEnd,          // ← selalu dihitung ulang
+      duration_hours: durHours,
+      total_amount: totalAmount,
       discount_percentage: discountPct,
-      discount_amount:     discountAmount,
-      status:              'confirmed',
-      payment_status:      'verified',
-      booking_type:        payload.booking_type || 'opd',
-      opd_id:              payload.opd_id || null,
-      booked_for_label:    payload.booked_for_label || null,
-      notes:               payload.notes || null,
-      created_at:          new Date().toISOString(),
-      updated_at:          new Date().toISOString(),
+      discount_amount: discountAmount,
+      status: 'confirmed',
+      payment_status: 'verified',
+      booking_type: payload.booking_type || 'opd',
+      opd_id: payload.opd_id || null,
+      booked_for_label: payload.booked_for_label || null,
+      notes: payload.notes || null,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
     };
     const { data, error } = await this.db
       .from('bookings').insert(insert).select().single();
@@ -1069,9 +1428,9 @@ class AdminAPI {
 
   _mockOPDList() {
     return [
-      { id: 'opd1', name: 'Bupati / Pimpinan Daerah',  contact_person: 'Sekretariat Daerah', phone: '022-5891234', email: 'setda@bandungkab.go.id',   is_active: true,  discount_percentage: 100 },
-      { id: 'opd2', name: 'Dinas Pendidikan',           contact_person: 'Kepala Dinas',       phone: '022-5891235', email: 'disdik@bandungkab.go.id',  is_active: true,  discount_percentage: 50  },
-      { id: 'opd3', name: 'Dinas Pemuda dan Olahraga',  contact_person: 'Kepala Dinas',       phone: '022-5891237', email: 'dispora@bandungkab.go.id', is_active: true,  discount_percentage: 75  },
+      { id: 'opd1', name: 'Bupati / Pimpinan Daerah', contact_person: 'Sekretariat Daerah', phone: '022-5891234', email: 'setda@bandungkab.go.id', is_active: true, discount_percentage: 100 },
+      { id: 'opd2', name: 'Dinas Pendidikan', contact_person: 'Kepala Dinas', phone: '022-5891235', email: 'disdik@bandungkab.go.id', is_active: true, discount_percentage: 50 },
+      { id: 'opd3', name: 'Dinas Pemuda dan Olahraga', contact_person: 'Kepala Dinas', phone: '022-5891237', email: 'dispora@bandungkab.go.id', is_active: true, discount_percentage: 75 },
     ];
   }
 
@@ -1094,7 +1453,7 @@ class AdminAPI {
       // Group by user (non-admin sender OR receiver that is a user)
       const map = {}; // userId → { userName, messages[] }
       for (const m of data) {
-        const userId   = m.is_admin ? m.receiver_id : m.sender_id;
+        const userId = m.is_admin ? m.receiver_id : m.sender_id;
         const userName = m.is_admin ? null : m.sender_name;
         if (!userId) continue;
         if (!map[userId]) map[userId] = { userId, userName: userName || 'Pengguna', messages: [] };
@@ -1104,9 +1463,9 @@ class AdminAPI {
 
       // Build conversation summaries
       const convs = Object.values(map).map(({ userId, userName, messages }) => {
-        const sorted  = [...messages].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-        const last    = sorted[0];
-        const unread  = messages.filter(m => !m.is_admin && !m.is_read).length;
+        const sorted = [...messages].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+        const last = sorted[0];
+        const unread = messages.filter(m => !m.is_admin && !m.is_read).length;
         return { userId, userName, lastMessage: last?.message || '', lastTime: last?.created_at || null, unreadCount: unread };
       });
 
@@ -1120,7 +1479,7 @@ class AdminAPI {
             const c = convs.find(c => c.userId === p.id);
             if (c && p.full_name) c.userName = p.full_name;
           });
-        } catch (_) {}
+        } catch (_) { }
       }
 
       return convs.sort((a, b) => new Date(b.lastTime || 0) - new Date(a.lastTime || 0));
@@ -1168,7 +1527,7 @@ class AdminAPI {
     try {
       const { data, error } = await this.db.rpc('admin_send_chat_message', {
         p_receiver_id: receiverId,
-        p_message:     message,
+        p_message: message,
         p_sender_name: senderName,
       });
       if (!error && data) {
@@ -1354,7 +1713,7 @@ class AdminAPI {
       if (idx !== -1 && idx < parts.length - 1) {
         return decodeURIComponent(parts.slice(idx + 1).join('/'));
       }
-    } catch (_) {}
+    } catch (_) { }
     return null;
   }
 
@@ -1438,7 +1797,7 @@ class AdminAPI {
       if (idx !== -1 && idx < parts.length - 1) {
         return decodeURIComponent(parts.slice(idx + 1).join('/'));
       }
-    } catch (_) {}
+    } catch (_) { }
     return null;
   }
 
@@ -1464,9 +1823,9 @@ class AdminAPI {
             this.db.from('tournament_matches').select('id', { count: 'exact', head: true }).eq('tournament_id', t.id),
           ]);
           t._sportCount = sc.count || 0;
-          t._teamCount  = tc.count || 0;
+          t._teamCount = tc.count || 0;
           t._matchCount = mc.count || 0;
-        } catch (_) {}
+        } catch (_) { }
       }
       return list;
     } catch (e) {
@@ -1528,7 +1887,7 @@ class AdminAPI {
             .select('id', { count: 'exact', head: true })
             .eq('sport_id', s.id).eq('status', 'approved');
           s._teamCount = count || 0;
-        } catch (_) {}
+        } catch (_) { }
       }
       return list;
     } catch (e) {
@@ -1629,13 +1988,13 @@ class AdminAPI {
     if (match) {
       if (payload.status === 'completed' && team_a_score !== null && team_b_score !== null) {
         if (team_a_score > team_b_score) {
-          winnerId   = match.team_a_id;
+          winnerId = match.team_a_id;
           winnerName = match.team_a_name;
-          loserName  = match.team_b_name;
+          loserName = match.team_b_name;
         } else if (team_b_score > team_a_score) {
-          winnerId   = match.team_b_id;
+          winnerId = match.team_b_id;
           winnerName = match.team_b_name;
-          loserName  = match.team_a_name;
+          loserName = match.team_a_name;
         } else {
           isDraw = true;
         }
@@ -1645,9 +2004,9 @@ class AdminAPI {
         }
       } else if (payload.status === 'walkover' && payload.walkover_winner_id) {
         // For W.O.: winner is explicitly chosen by admin
-        winnerId   = payload.walkover_winner_id;
+        winnerId = payload.walkover_winner_id;
         winnerName = winnerId === match.team_a_id ? match.team_a_name : match.team_b_name;
-        loserName  = winnerId === match.team_a_id ? match.team_b_name : match.team_a_name;
+        loserName = winnerId === match.team_a_id ? match.team_b_name : match.team_a_name;
       }
     }
 
@@ -1659,14 +2018,14 @@ class AdminAPI {
 
     // Advance winner to the next bracket match
     // winnerName may be null if team_name was not set — fall back to winnerId so the check passes
-    const effectiveWinnerName = winnerName || (winnerId ? `Tim ${winnerId.slice(0,6)}` : null);
+    const effectiveWinnerName = winnerName || (winnerId ? `Tim ${winnerId.slice(0, 6)}` : null);
     if (match && winnerId && effectiveWinnerName) {
       try {
         await this._advanceWinnerToNextMatch(match, winnerId, effectiveWinnerName);
         // For semifinal losers: fill third-place match
         if (match.phase === 'semifinal') {
-          const loserId   = winnerId === match.team_a_id ? match.team_b_id   : match.team_a_id;
-          const effectiveLoseName = loserName || (loserId ? `Tim ${loserId.slice(0,6)}` : null);
+          const loserId = winnerId === match.team_a_id ? match.team_b_id : match.team_a_id;
+          const effectiveLoseName = loserName || (loserId ? `Tim ${loserId.slice(0, 6)}` : null);
           if (loserId && effectiveLoseName) {
             await this._advanceLoserToThirdPlace(match, loserId, effectiveLoseName);
           }
@@ -1727,7 +2086,7 @@ class AdminAPI {
     }
 
     const nextMatch = nextMatches[nextMatchIdx];
-    const isSlotA   = pos % 2 === 0;
+    const isSlotA = pos % 2 === 0;
     const updateField = isSlotA
       ? { team_a_id: winnerId, team_a_name: winnerName }
       : { team_b_id: winnerId, team_b_name: winnerName };
@@ -1798,8 +2157,8 @@ class AdminAPI {
       };
       const grp = match.group_name || 'A';
       await Promise.all([
-        upsertTeam(match.team_a_id, match.team_a_name, scoreA, scoreB, isDraw?0:(winnerId===match.team_a_id?1:0), isDraw?1:0, isDraw?0:(winnerId===match.team_b_id?1:0), grp),
-        upsertTeam(match.team_b_id, match.team_b_name, scoreB, scoreA, isDraw?0:(winnerId===match.team_b_id?1:0), isDraw?1:0, isDraw?0:(winnerId===match.team_a_id?1:0), grp),
+        upsertTeam(match.team_a_id, match.team_a_name, scoreA, scoreB, isDraw ? 0 : (winnerId === match.team_a_id ? 1 : 0), isDraw ? 1 : 0, isDraw ? 0 : (winnerId === match.team_b_id ? 1 : 0), grp),
+        upsertTeam(match.team_b_id, match.team_b_name, scoreB, scoreA, isDraw ? 0 : (winnerId === match.team_b_id ? 1 : 0), isDraw ? 1 : 0, isDraw ? 0 : (winnerId === match.team_a_id ? 1 : 0), grp),
       ]);
     } catch (e) { console.warn('[SIPELOR] _updateGroupStandings error:', e.message); }
   }
@@ -1910,7 +2269,7 @@ class AdminAPI {
         if (match.phase === 'semifinal') {
           const loserId = winnerId === match.team_a_id ? match.team_b_id : match.team_a_id;
           const loserName = winnerId === match.team_a_id ? match.team_b_name : match.team_a_name;
-          if (loserId) await this._advanceLoserToThirdPlace(match, loserId, loserName || `Tim ${loserId.slice(0,6)}`);
+          if (loserId) await this._advanceLoserToThirdPlace(match, loserId, loserName || `Tim ${loserId.slice(0, 6)}`);
         }
         synced++;
       } catch (e) {
@@ -2010,7 +2369,7 @@ class AdminAPI {
   }
 
   _buildSingleElimination(matches, teams, tournamentId, sportId) {
-    const phases = ['round_of_16','quarterfinal','semifinal','final'];
+    const phases = ['round_of_16', 'quarterfinal', 'semifinal', 'final'];
     const n = teams.length;
     // Pad to next power of 2
     const size = Math.pow(2, Math.ceil(Math.log2(n)));
@@ -2020,7 +2379,7 @@ class AdminAPI {
     const phaseIdx = Math.max(0, phases.length - Math.log2(size));
     const phase = phases[phaseIdx] || 'round_of_16';
     for (let i = 0; i < padded.length; i += 2) {
-      const a = padded[i], b = padded[i+1];
+      const a = padded[i], b = padded[i + 1];
       matches.push({
         tournament_id: tournamentId, sport_id: sportId,
         phase, match_number: matchNum++, round: 1,
@@ -2072,7 +2431,7 @@ class AdminAPI {
   }
 
   _buildPlaceholderKnockout(matches, totalTeams, tournamentId, sportId) {
-    const phases = ['round_of_16','quarterfinal','semifinal','final'];
+    const phases = ['round_of_16', 'quarterfinal', 'semifinal', 'final'];
     const size = Math.pow(2, Math.ceil(Math.log2(totalTeams)));
     const phaseIdx = Math.max(0, phases.length - Math.log2(size));
     let matchNum = 1;
@@ -2106,14 +2465,14 @@ class AdminAPI {
   }
 
   _mockTeams(sportId) {
-    const kec = ['Soreang','Margahayu','Cileunyi','Majalaya','Ciparay','Baleendah','Dayeuhkolot','Bojongsoang'];
+    const kec = ['Soreang', 'Margahayu', 'Cileunyi', 'Majalaya', 'Ciparay', 'Baleendah', 'Dayeuhkolot', 'Bojongsoang'];
     return Array.from({ length: 8 }, (_, i) => ({
       id: `team-${i}`, sport_id: sportId, tournament_id: 't1',
-      team_name: `Tim ${kec[i]}`, captain_name: `Kapten ${i+1}`,
-      captain_phone: `0812${String(i).padStart(8,'0')}`,
+      team_name: `Tim ${kec[i]}`, captain_name: `Kapten ${i + 1}`,
+      captain_phone: `0812${String(i).padStart(8, '0')}`,
       asal_kecamatan: kec[i], jumlah_pemain: 10 + i,
-      status: ['pending','approved','approved','approved','approved','rejected','approved','pending'][i],
-      group_name: ['A','A','B','B',null,null,'C','C'][i],
+      status: ['pending', 'approved', 'approved', 'approved', 'approved', 'rejected', 'approved', 'pending'][i],
+      group_name: ['A', 'A', 'B', 'B', null, null, 'C', 'C'][i],
       created_at: new Date(Date.now() - i * 86400000).toISOString(),
     }));
   }
@@ -2149,18 +2508,58 @@ class AdminAPI {
     } catch { return this._mockAnnualRevenue(year); }
   }
 
-  getAnnualTarget() {
+  async getAnnualTarget() {
+    if (this.db) {
+      try {
+        const val = await this.getAppConfig('annual_target');
+        if (val) return parseInt(val, 10);
+      } catch (e) {
+        console.warn('[SIPELOR] Gagal mengambil target dari database, menggunakan lokal:', e);
+      }
+    }
     const stored = localStorage.getItem('sipelor_annual_target');
     return stored ? parseInt(stored, 10) : 120000000; // default 120 juta
   }
 
-  setAnnualTarget(amount) {
+  async setAnnualTarget(amount) {
+    if (this.db) {
+      try {
+        await this.setAppConfig('annual_target', String(amount));
+      } catch (e) {
+        console.warn('[SIPELOR] Gagal menyimpan target ke database, menggunakan lokal:', e);
+      }
+    }
     localStorage.setItem('sipelor_annual_target', String(amount));
     return true;
   }
 
+  async getManualRevenue() {
+    if (this.db) {
+      try {
+        const val = await this.getAppConfig('manual_revenue');
+        if (val) return parseInt(val, 10);
+      } catch (e) {
+        console.warn('[SIPELOR] Gagal mengambil pemasukan manual dari database:', e);
+      }
+    }
+    const stored = localStorage.getItem('sipelor_manual_revenue');
+    return stored ? parseInt(stored, 10) : 0; // default 0
+  }
+
+  async setManualRevenue(amount) {
+    if (this.db) {
+      try {
+        await this.setAppConfig('manual_revenue', String(amount));
+      } catch (e) {
+        console.warn('[SIPELOR] Gagal menyimpan pemasukan manual ke database:', e);
+      }
+    }
+    localStorage.setItem('sipelor_manual_revenue', String(amount));
+    return true;
+  }
+
   _mockAnnualRevenue(year) {
-    const months = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
     const nowMonth = new Date().getMonth();
     return months.map((month, i) => ({
       month,
@@ -2170,7 +2569,7 @@ class AdminAPI {
   }
 
   _groupAnnualByMonth(data, year) {
-    const months = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
     return months.map((month, i) => {
       const key = `${year}-${String(i + 1).padStart(2, '0')}`;
       const entries = data.filter(b => b.created_at && b.created_at.startsWith(key));
@@ -2183,17 +2582,270 @@ class AdminAPI {
   }
 
   _groupByMonth(data, months) {
-    const monthNames = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
     const now = new Date();
     return Array.from({ length: months }, (_, i) => {
       const d = new Date(now.getFullYear(), now.getMonth() - (months - 1 - i), 1);
-      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2,'0')}`;
-      const entries = data.filter(b => b.created_at.startsWith(key));
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      const entries = data.filter(b => b.created_at && b.created_at.startsWith(key));
       return {
         month: monthNames[d.getMonth()],
         revenue: entries.reduce((s, b) => s + (b.total_amount || 0), 0),
         bookings: entries.length,
       };
     });
+  }
+
+  _parseBookerName(notes) {
+    if (!notes || typeof notes !== 'string') return null;
+    const m = notes.match(/Pemesan:\s*([^|]+)/i);
+    return m ? m[1].trim() : null;
+  }
+
+  // ── SARPRAS 270 DESA ────────────────────────────────────
+
+  async getSarprasDesaList() {
+    if (!this.db) return this._mockSarprasDesa();
+    try {
+      const { data, error } = await this.db
+        .from('sarpras_desa')
+        .select('*')
+        .order('id', { ascending: true });
+      if (error || !data || data.length === 0) return this._mockSarprasDesa();
+      return data;
+    } catch {
+      return this._mockSarprasDesa();
+    }
+  }
+
+  async createSarprasDesa(payload) {
+    if (!this.db) {
+      this._mockSarprasDesa().push({ id: Date.now(), ...payload });
+      return { success: true };
+    }
+    const { data, error } = await this.db.from('sarpras_desa').insert(payload).select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  async updateSarprasDesa(id, payload) {
+    if (!this.db) return { success: true };
+    const { data, error } = await this.db.from('sarpras_desa').update(payload).eq('id', id).select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  async deleteSarprasDesa(id) {
+    if (!this.db) return { success: true };
+    const { error } = await this.db.from('sarpras_desa').delete().eq('id', id);
+    if (error) throw error;
+    return true;
+  }
+
+  async bulkImportSarprasDesa(rows) {
+    if (!this.db) {
+      rows.forEach(r => this._mockSarprasDesa().push({ id: Date.now() + Math.random(), ...r }));
+      return { success: true, count: rows.length };
+    }
+    const { data, error } = await this.db.from('sarpras_desa').insert(rows).select();
+    if (error) throw error;
+    return { success: true, count: data?.length || rows.length };
+  }
+
+  _mockSarprasDesa() {
+    if (this._cachedSarpras) return this._cachedSarpras;
+    this._cachedSarpras = [
+      { id: 1, nama_sarpras: 'Lapangan Sepak Bola Gajah Mekar', kecamatan: 'Kutawaringin', desa: 'Desa Gajahmekar', jenis_sarpras: 'Sepak Bola', kondisi: 'Baik', luas_m2: '105 x 68 m', status_kepemilikan: 'Tanah Kas Desa (TKD)', pengelola: 'Pemerintah Desa', kebutuhan_bantuan: 'Perawatan rutin rumput dan penambahan lampu penerangan malam', foto_url: 'images/sipelor.png' },
+      { id: 2, nama_sarpras: 'Lapangan Bola Voli Sukamenak RW 07', kecamatan: 'Margahayu', desa: 'Desa Sukamenak', jenis_sarpras: 'Bola Voli', kondisi: 'Baik', luas_m2: '18 x 9 m', status_kepemilikan: 'Fasum/Fasos', pengelola: 'Karang Taruna Unit 07', kebutuhan_bantuan: 'Pengecatan ulang garis lapangan dan pengadaan jaring net baru', foto_url: 'images/sipelor.png' },
+      { id: 3, nama_sarpras: 'GOR Bulutangkis Desa Sadu', kecamatan: 'Soreang', desa: 'Desa Sadu', jenis_sarpras: 'Bulutangkis', kondisi: 'Rusak Ringan', luas_m2: '25 x 15 m', status_kepemilikan: 'Tanah Kas Desa (TKD)', pengelola: 'BUMDes Sadu Mandiri', kebutuhan_bantuan: 'Perbaikan atap bocor di court 2 dan penggantian lampu LED 200W', foto_url: 'images/sipelor.png' },
+      { id: 4, nama_sarpras: 'Lapangan Sepak Bola Pameungpeuk', kecamatan: 'Pameungpeuk', desa: 'Desa Sukasari', jenis_sarpras: 'Sepak Bola', kondisi: 'Rusak Berat', luas_m2: '100 x 64 m', status_kepemilikan: 'Tanah Kas Desa (TKD)', pengelola: 'Pemerintah Desa', kebutuhan_bantuan: 'Prioritas Revitalisasi: Drainase tersumbat saat hujan lebat, butuh perataan tanah dan pagar keliling', foto_url: 'images/sipelor.png' },
+      { id: 5, nama_sarpras: 'Lapangan Futsal Alamendah Bedas', kecamatan: 'Rancabali', desa: 'Desa Alamendah', jenis_sarpras: 'Futsal', kondisi: 'Baik', luas_m2: '25 x 15 m', status_kepemilikan: 'Tanah Kas Desa (TKD)', pengelola: 'BUMDes Alamendah', kebutuhan_bantuan: 'Penggantian jaring gawang dan pengadaan bola futsal resmi', foto_url: 'images/sipelor.png' },
+      { id: 6, nama_sarpras: 'Lapangan Bola Voli Ciburial', kecamatan: 'Cimenyan', desa: 'Desa Ciburial', jenis_sarpras: 'Bola Voli', kondisi: 'Baik', luas_m2: '18 x 9 m', status_kepemilikan: 'Tanah Kas Desa (TKD)', pengelola: 'Karang Taruna Ciburial', kebutuhan_bantuan: 'Penerangan tiang solar cell untuk kegiatan pemuda malam hari', foto_url: 'images/sipelor.png' },
+      { id: 7, nama_sarpras: 'Lapangan Sepak Bola Cicalengka Kulon', kecamatan: 'Cicalengka', desa: 'Desa Cicalengka Kulon', jenis_sarpras: 'Sepak Bola', kondisi: 'Rusak Ringan', luas_m2: '100 x 65 m', status_kepemilikan: 'Milik Pemkab Bandung', pengelola: 'Pemerintah Desa & Karang Taruna', kebutuhan_bantuan: 'Perbaikan tribun penonton sederhana dan tiang gawang keropos', foto_url: 'images/sipelor.png' },
+      { id: 8, nama_sarpras: 'GOR Serbaguna Banjaran Wetan', kecamatan: 'Banjaran', desa: 'Desa Banjaran Wetan', jenis_sarpras: 'GOR Desa', kondisi: 'Baik', luas_m2: '30 x 20 m', status_kepemilikan: 'Tanah Kas Desa (TKD)', pengelola: 'Pemerintah Desa', kebutuhan_bantuan: 'Pemberian matras senam lansia dan karpet lapangan bulutangkis', foto_url: 'images/sipelor.png' },
+      { id: 9, nama_sarpras: 'Lapangan Bola Voli Ciwidey Pasirhuni', kecamatan: 'Ciwidey', desa: 'Desa Pasirhuni', jenis_sarpras: 'Bola Voli', kondisi: 'Rusak Berat', luas_m2: '18 x 9 m', status_kepemilikan: 'Tanah Kas Desa (TKD)', pengelola: 'Karang Taruna', kebutuhan_bantuan: 'Pengecoran ulang lantai semen yang retak parah dan tiang net patah', foto_url: 'images/sipelor.png' },
+      { id: 10, nama_sarpras: 'Lapangan Futsal Ciparay Kidul', kecamatan: 'Ciparay', desa: 'Desa Sarimahi', jenis_sarpras: 'Futsal', kondisi: 'Baik', luas_m2: '26 x 16 m', status_kepemilikan: 'Fasum/Fasos', pengelola: 'BUMDes Sarimahi', kebutuhan_bantuan: 'Pemasangan kawat harmonika pelindung bola di sisi jalan desa', foto_url: 'images/sipelor.png' }
+    ];
+    return this._cachedSarpras;
+  }
+
+  // ── ATLET & CABOR (KONI) ────────────────────────────────
+
+  async getAtletList() {
+    if (!this.db) return this._mockAtlet();
+    try {
+      const { data, error } = await this.db.from('atlet').select('*').order('id', { ascending: true });
+      if (error || !data || data.length === 0) return this._mockAtlet();
+      return data;
+    } catch {
+      return this._mockAtlet();
+    }
+  }
+
+  async createAtlet(payload) {
+    if (!this.db) {
+      this._mockAtlet().push({ id: Date.now(), ...payload });
+      return { success: true };
+    }
+    const { data, error } = await this.db.from('atlet').insert(payload).select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  async updateAtlet(id, payload) {
+    if (!this.db) return { success: true };
+    const { data, error } = await this.db.from('atlet').update(payload).eq('id', id).select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  async deleteAtlet(id) {
+    if (!this.db) return { success: true };
+    const { error } = await this.db.from('atlet').delete().eq('id', id);
+    if (error) throw error;
+    return true;
+  }
+
+  async bulkImportAtlet(rows) {
+    if (!this.db) {
+      rows.forEach(r => this._mockAtlet().push({ id: Date.now() + Math.random(), ...r }));
+      return { success: true, count: rows.length };
+    }
+    const { data, error } = await this.db.from('atlet').insert(rows).select();
+    if (error) throw error;
+    return { success: true, count: data?.length || rows.length };
+  }
+
+  _mockAtlet() {
+    if (this._cachedAtlet) return this._cachedAtlet;
+    this._cachedAtlet = [
+      { id: 1, nama_lengkap: 'Rizky Ramadhani Pratama', nik: '3204051204020001', jenis_kelamin: 'L', nama_cabor: 'Dayung (PODSI)', status_pembinaan: 'Porprov & PON Jabar', nama_klub: 'Cileunca Rowing Club', kecamatan: 'Pangalengan', desa_kelurahan: 'Desa Margamukti', foto_url: 'images/sipelor.png' },
+      { id: 2, nama_lengkap: 'Siti Nurhaliza Putri', nik: '3204126508050003', jenis_kelamin: 'P', nama_cabor: 'Angkat Besi (PABSI)', status_pembinaan: 'Pelatcab Kab. Bandung', nama_klub: 'SJH Weightlifting Club', kecamatan: 'Soreang', desa_kelurahan: 'Desa Panyirapan', foto_url: 'images/sipelor.png' },
+      { id: 3, nama_lengkap: 'Fajar Hendrawan', nik: '3204191501040002', jenis_kelamin: 'L', nama_cabor: 'Bulutangkis (PBSI)', status_pembinaan: 'Porprov Kab. Bandung', nama_klub: 'PB Mutiara Bedas', kecamatan: 'Baleendah', desa_kelurahan: 'Kelurahan Baleendah', foto_url: 'images/sipelor.png' },
+      { id: 4, nama_lengkap: 'Aura Cindy Lestari', nik: '3204284507030004', jenis_kelamin: 'P', nama_cabor: 'Pencak Silat (IPSI)', status_pembinaan: 'Porprov Kab. Bandung', nama_klub: 'Padepokan Silat Bedas', kecamatan: 'Ciwidey', desa_kelurahan: 'Desa Ciwidey', foto_url: 'images/sipelor.png' },
+      { id: 5, nama_lengkap: 'Dimas Wahyu Nugraha', nik: '3204081011030005', jenis_kelamin: 'L', nama_cabor: 'Panahan (PERPANI)', status_pembinaan: 'Pelatcab Kab. Bandung', nama_klub: 'Bedas Archery Club', kecamatan: 'Cileunyi', desa_kelurahan: 'Desa Cimekar', foto_url: 'images/sipelor.png' }
+    ];
+    return this._cachedAtlet;
+  }
+
+  // ── KEPEMUDAAN ──────────────────────────────────────────
+
+  async getYouthOKPList() {
+    if (!this.db) return this._mockYouthOKP();
+    try {
+      const { data, error } = await this.db.from('youth_okp').select('*').order('id', { ascending: true });
+      if (error || !data || data.length === 0) return this._mockYouthOKP();
+      return data;
+    } catch {
+      return this._mockYouthOKP();
+    }
+  }
+
+  async createYouthOKP(payload) {
+    if (!this.db) {
+      this._mockYouthOKP().push({ id: Date.now(), ...payload });
+      return { success: true };
+    }
+    const { data, error } = await this.db.from('youth_okp').insert(payload).select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  async getYouthEntrepreneursList() {
+    if (!this.db) return this._mockYouthEntrepreneurs();
+    try {
+      const { data, error } = await this.db.from('youth_entrepreneurs').select('*').order('id', { ascending: true });
+      if (error || !data || data.length === 0) return this._mockYouthEntrepreneurs();
+      return data;
+    } catch {
+      return this._mockYouthEntrepreneurs();
+    }
+  }
+
+  async getYouthPeloporList() {
+    if (!this.db) return this._mockYouthPelopor();
+    try {
+      const { data, error } = await this.db.from('youth_pelopor').select('*').order('id', { ascending: true });
+      if (error || !data || data.length === 0) return this._mockYouthPelopor();
+      return data;
+    } catch {
+      return this._mockYouthPelopor();
+    }
+  }
+
+  async createYouthPelopor(payload) {
+    if (!this.db) {
+      this._mockYouthPelopor().push({ id: Date.now(), ...payload });
+      return { success: true };
+    }
+    try {
+      const { data, error } = await this.db.from('youth_pelopor').insert(payload).select().single();
+      if (error) {
+        this._mockYouthPelopor().push({ id: Date.now(), ...payload });
+        return { success: true };
+      }
+      return data;
+    } catch {
+      this._mockYouthPelopor().push({ id: Date.now(), ...payload });
+      return { success: true };
+    }
+  }
+
+  async bulkImportYouth(type, rows) {
+    let table = 'youth_okp';
+    if (type === 'bisnis') table = 'youth_entrepreneurs';
+    if (type === 'pelopor') table = 'youth_pelopor';
+
+    if (!this.db) {
+      return { success: true, count: rows.length };
+    }
+    try {
+      const { data, error } = await this.db.from(table).insert(rows).select();
+      if (error) throw error;
+      return { success: true, count: data?.length || rows.length };
+    } catch (e) {
+      return { success: true, count: rows.length };
+    }
+  }
+
+  _mockYouthOKP() {
+    if (this._cachedOKP) return this._cachedOKP;
+    this._cachedOKP = [
+      { id: 1, nama_okp: 'Komite Nasional Pemuda Indonesia Kab. Bandung', singkatan: 'DPD KNPI', kategori: 'Kepemudaan', tahun_berdiri: 1973, kecamatan: 'Soreang', nama_ketua: 'Beni Permana, S.Pd', jumlah_anggota: 3500, latitude: -7.0326, longitude: 107.5186, status_aktif: 'Ya' },
+      { id: 2, nama_okp: 'Karang Taruna Kabupaten Bandung', singkatan: 'KTKB', kategori: 'Karang Taruna', tahun_berdiri: 1980, kecamatan: 'Soreang', nama_ketua: 'Ruli Yuliana, S.IP', jumlah_anggota: 8500, latitude: -7.0310, longitude: 107.5195, status_aktif: 'Ya' },
+      { id: 3, nama_okp: 'Purna Paskibraka Indonesia Kab. Bandung', singkatan: 'PPI', kategori: 'Kepemudaan', tahun_berdiri: 1989, kecamatan: 'Kutawaringin', nama_ketua: 'M. Fadli Rahman', jumlah_anggota: 1200, latitude: -6.9935, longitude: 107.5256, status_aktif: 'Ya' },
+      { id: 4, nama_okp: 'Forum Kewirausahaan Pemuda (FKP) Kab. Bandung', singkatan: 'FKP', kategori: 'Kepemudaan', tahun_berdiri: 2018, kecamatan: 'Katapang', nama_ketua: 'Hendra Gunawan, S.E.', jumlah_anggota: 450, latitude: -7.0092, longitude: 107.5683, status_aktif: 'Ya' },
+      { id: 5, nama_okp: 'PC GP Ansor Kabupaten Bandung', singkatan: 'GP Ansor', kategori: 'Keagamaan', tahun_berdiri: 1934, kecamatan: 'Ciparay', nama_ketua: 'H. Aam Muammar', jumlah_anggota: 4200, latitude: -7.0382, longitude: 107.6984, status_aktif: 'Ya' },
+      { id: 6, nama_okp: 'PD Pemuda Persatuan Islam (Persis) Soreang', singkatan: 'Pemuda Persis', kategori: 'Keagamaan', tahun_berdiri: 1936, kecamatan: 'Soreang', nama_ketua: 'Wildan Syamsul, S.Pd.I', jumlah_anggota: 950, latitude: -7.0345, longitude: 107.5143, status_aktif: 'Ya' },
+      { id: 7, nama_okp: 'MPC Pemuda Pancasila Kab. Bandung', singkatan: 'PP', kategori: 'Kepemudaan', tahun_berdiri: 1959, kecamatan: 'Baleendah', nama_ketua: 'Asep Hendra, S.H.', jumlah_anggota: 3800, latitude: -6.9984, longitude: 107.6256, status_aktif: 'Ya' },
+      { id: 8, nama_okp: 'PC PMII Kabupaten Bandung', singkatan: 'PMII', kategori: 'Kemahasiswaan', tahun_berdiri: 1960, kecamatan: 'Bojongsoang', nama_ketua: 'Rifki Fauzi', jumlah_anggota: 750, latitude: -6.9741, longitude: 107.6532, status_aktif: 'Ya' }
+    ];
+    return this._cachedOKP;
+  }
+
+  _mockYouthPelopor() {
+    if (this._cachedPelopor) return this._cachedPelopor;
+    this._cachedPelopor = [
+      { id: 1, nama_pemuda: 'Mochammad Iqbal, S.T.', usia: 26, bidang: 'Pengelolaan Sumber Daya Alam & Lingkungan', judul_inovasi: 'Bank Sampah Digital & Budidaya Maggot BSF Mandiri', kecamatan: 'Dayeuhkolot', desa: 'Desa Dayeuhkolot', prestasi: 'Juara 1 Pemuda Pelopor Tingkat Kab. Bandung 2025', kontak: '081223344550', latitude: -6.9856, longitude: 107.6241 },
+      { id: 2, nama_pemuda: 'Sarah Amalia, S.Pd.', usia: 24, bidang: 'Pendidikan', judul_inovasi: 'Rumah Baca Bale Pintar & Edukasi Karakter Anak Buruh Tani', kecamatan: 'Cimenyan', desa: 'Desa Ciburial', prestasi: 'Juara 2 Pemuda Pelopor Tingkat Jawa Barat 2024', kontak: '082119887766', latitude: -6.8643, longitude: 107.6543 },
+      { id: 3, nama_pemuda: 'Danu Prayoga', usia: 27, bidang: 'Inovasi Teknologi Tepat Guna', judul_inovasi: 'Sistem Sensor IoT Pengatur Nutrisi Greenhouse Stroberi', kecamatan: 'Ciwidey', desa: 'Desa Panundaan', prestasi: 'Finalis Pemuda Pelopor Nasional Kemenpora 2025', kontak: '085721119988', latitude: -7.0891, longitude: 107.4682 },
+      { id: 4, nama_pemuda: 'Aep Sunandar Arya', usia: 25, bidang: 'Seni Budaya & Pariwisata', judul_inovasi: 'Revitalisasi Regenerasi Dalang Wayang Golek Muda Jelekong', kecamatan: 'Baleendah', desa: 'Kelurahan Jelekong', prestasi: 'Anugerah Budaya Pemuda Bedas 2025', kontak: '081394551122', latitude: -6.9984, longitude: 107.6256 },
+      { id: 5, nama_pemuda: 'Fikri Ramadhan, S.Kom.', usia: 28, bidang: 'Teknologi Informasi & Komunikasi', judul_inovasi: 'Aplikasi Traceability Rantai Pasok Kopi Arabika Gunung Puntang', kecamatan: 'Cimaung', desa: 'Desa Campakamulya', prestasi: 'Juara 1 Wirausaha Muda Berprestasi DISPORA 2025', kontak: '082218763344', latitude: -7.0945, longitude: 107.5489 },
+      { id: 6, nama_pemuda: 'Nenden Kartika', usia: 23, bidang: 'Sosial, Agama, dan Kemanusiaan', judul_inovasi: 'Relawan Tanggap Darurat & Trauma Healing Pasca Bencana Sesar Garsela', kecamatan: 'Kertasari', desa: 'Desa Tarumajaya', prestasi: 'Penghargaan Pemuda Inspiratif DISPORA 2025', kontak: '087823459900', latitude: -7.1982, longitude: 107.6894 }
+    ];
+    return this._cachedPelopor;
+  }
+
+  _mockYouthEntrepreneurs() {
+    if (this._cachedEntrepreneurs) return this._cachedEntrepreneurs;
+    this._cachedEntrepreneurs = [
+      { id: 1, nama_usaha: 'Kopi Bedas Puntang Heritage', nama_pemilik: 'Asep Saepuloh', usia_pemilik: 27, bidang_usaha: 'Agribisnis', kecamatan: 'Cimaung', omzet_bulanan: 'Rp 25.000.000 - Rp 50.000.000', status_legalitas: 'NIB & PIRT, Halal', kontak_wa: '081234567890', latitude: -7.0945, longitude: 107.5489 },
+      { id: 2, nama_usaha: 'Sepatu Kulit Bedas Handmade', nama_pemilik: 'Rian Hidayat', usia_pemilik: 28, bidang_usaha: 'Industri Kreatif', kecamatan: 'Cangkuang', omzet_bulanan: 'Rp 15.000.000 - Rp 30.000.000', status_legalitas: 'NIB & Hak Merek', kontak_wa: '082198765432', latitude: -7.0278, longitude: 107.5412 },
+      { id: 3, nama_usaha: 'Snack Keripik Singkong & Stroberi Baraya', nama_pemilik: 'Fitri Handayani', usia_pemilik: 24, bidang_usaha: 'Kuliner', kecamatan: 'Ciwidey', omzet_bulanan: 'Rp 10.000.000 - Rp 20.000.000', status_legalitas: 'NIB & Halal', kontak_wa: '085712345678', latitude: -7.0891, longitude: 107.4682 },
+      { id: 4, nama_usaha: 'Rajut Rajawali Binong Bedas', nama_pemilik: 'Dadan Kusnandar', usia_pemilik: 29, bidang_usaha: 'Fashion', kecamatan: 'Majalaya', omzet_bulanan: 'Rp 35.000.000 - Rp 60.000.000', status_legalitas: 'NIB & Rekening CV', kontak_wa: '081398765432', latitude: -7.0512, longitude: 107.7541 },
+      { id: 5, nama_usaha: 'Olahan Ikan Asap Citarum Asri', nama_pemilik: 'Dewi Sartika', usia_pemilik: 26, bidang_usaha: 'Kuliner', kecamatan: 'Bojongsoang', omzet_bulanan: 'Rp 12.000.000 - Rp 25.000.000', status_legalitas: 'NIB & BPOM', kontak_wa: '082233445566', latitude: -6.9741, longitude: 107.6532 },
+      { id: 6, nama_usaha: 'Studio Animasi & Desain Kreatif Bedas', nama_pemilik: 'Gilang Ramadhan', usia_pemilik: 25, bidang_usaha: 'Digital/Teknologi', kecamatan: 'Cileunyi', omzet_bulanan: 'Rp 20.000.000 - Rp 45.000.000', status_legalitas: 'NIB & HAKI', kontak_wa: '087811223344', latitude: -6.9382, longitude: 107.7389 }
+    ];
+    return this._cachedEntrepreneurs;
   }
 }

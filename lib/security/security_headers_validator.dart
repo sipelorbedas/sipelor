@@ -40,7 +40,7 @@ class SecurityHeadersValidator {
     // 1. Check Strict-Transport-Security (HSTS)
     if (!lowerHeaders.containsKey('strict-transport-security')) {
       warnings.add('Missing Strict-Transport-Security header');
-      missingHeaders['Strict-Transport-Security'] = 
+      missingHeaders['Strict-Transport-Security'] =
           'max-age=31536000; includeSubDomains';
     } else {
       final hsts = lowerHeaders['strict-transport-security']!;
@@ -55,7 +55,7 @@ class SecurityHeadersValidator {
     // 2. Check Content-Security-Policy (CSP)
     if (!lowerHeaders.containsKey('content-security-policy')) {
       warnings.add('Missing Content-Security-Policy header');
-      missingHeaders['Content-Security-Policy'] = 
+      missingHeaders['Content-Security-Policy'] =
           "default-src 'self'; script-src 'self'";
     }
 
@@ -93,7 +93,7 @@ class SecurityHeadersValidator {
     // 7. Check Permissions-Policy (formerly Feature-Policy)
     if (!lowerHeaders.containsKey('permissions-policy')) {
       warnings.add('Missing Permissions-Policy header');
-      missingHeaders['Permissions-Policy'] = 
+      missingHeaders['Permissions-Policy'] =
           'geolocation=(), microphone=(), camera=()';
     }
 
@@ -108,7 +108,7 @@ class SecurityHeadersValidator {
     // 9. Check Cache-Control for sensitive data
     if (lowerHeaders.containsKey('cache-control')) {
       final cacheControl = lowerHeaders['cache-control']!.toLowerCase();
-      if (!cacheControl.contains('no-store') && 
+      if (!cacheControl.contains('no-store') &&
           !cacheControl.contains('private')) {
         warnings.add('Sensitive data should use Cache-Control: no-store');
       }
@@ -145,13 +145,13 @@ class SecurityHeadersValidator {
   }
 
   /// Validate SSL/TLS connection
-  static bool validateConnection({
-    required Uri uri,
-  }) {
+  static bool validateConnection({required Uri uri}) {
     // Ensure HTTPS is used
     if (uri.scheme != 'https') {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ Insecure connection: Using ${uri.scheme} instead of HTTPS');
+        if (kDebugMode) {
+          print('❌ Insecure connection: Using ${uri.scheme} instead of HTTPS');
+        }
       }
       return false;
     }
@@ -170,7 +170,7 @@ class SecurityHeadersValidator {
   static List<String> checkSensitiveDataInUrl(Uri uri) {
     final issues = <String>[];
     final query = uri.query.toLowerCase();
-    
+
     final sensitivePatterns = {
       'password': 'Password in URL',
       'token': 'Token in URL',

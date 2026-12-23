@@ -21,7 +21,9 @@ class AutomatedReportsService {
           .toList();
 
       if (kDebugMode) {
-        if (kDebugMode) print('✅ Fetched ${configs.length} report configurations');
+        if (kDebugMode) {
+          print('✅ Fetched ${configs.length} report configurations');
+        }
       }
 
       return configs;
@@ -42,19 +44,27 @@ class AutomatedReportsService {
     try {
       final nextScheduled = _calculateNextScheduled(frequency);
 
-      final response = await _client.from('report_configs').insert({
-        'type': type.value,
-        'frequency': frequency.value,
-        'recipients': recipients,
-        'is_active': true,
-        'next_scheduled': nextScheduled.toIso8601String(),
-        'created_at': DateTime.now().toIso8601String(),
-      }).select().single();
+      final response = await _client
+          .from('report_configs')
+          .insert({
+            'type': type.value,
+            'frequency': frequency.value,
+            'recipients': recipients,
+            'is_active': true,
+            'next_scheduled': nextScheduled.toIso8601String(),
+            'created_at': DateTime.now().toIso8601String(),
+          })
+          .select()
+          .single();
 
       final config = ReportConfig.fromJson(response);
 
       if (kDebugMode) {
-        if (kDebugMode) print('✅ Created report config: ${config.type.displayName} - ${config.frequency.displayName}');
+        if (kDebugMode) {
+          print(
+            '✅ Created report config: ${config.type.displayName} - ${config.frequency.displayName}',
+          );
+        }
       }
 
       return config;
@@ -78,7 +88,9 @@ class AutomatedReportsService {
 
       if (frequency != null) {
         updateData['frequency'] = frequency.value;
-        updateData['next_scheduled'] = _calculateNextScheduled(frequency).toIso8601String();
+        updateData['next_scheduled'] = _calculateNextScheduled(
+          frequency,
+        ).toIso8601String();
       }
       if (recipients != null) updateData['recipients'] = recipients;
       if (isActive != null) updateData['is_active'] = isActive;
@@ -125,14 +137,20 @@ class AutomatedReportsService {
         if (!config.isActive) continue;
 
         // Check if report is due
-        if (config.nextScheduled != null && config.nextScheduled!.isBefore(now)) {
+        if (config.nextScheduled != null &&
+            config.nextScheduled!.isBefore(now)) {
           await _generateAndSendReport(config);
 
           // Update last sent and calculate next scheduled
-          await _client.from('report_configs').update({
-            'last_sent': now.toIso8601String(),
-            'next_scheduled': _calculateNextScheduled(config.frequency).toIso8601String(),
-          }).eq('id', config.type.value); // Assuming type is used as ID
+          await _client
+              .from('report_configs')
+              .update({
+                'last_sent': now.toIso8601String(),
+                'next_scheduled': _calculateNextScheduled(
+                  config.frequency,
+                ).toIso8601String(),
+              })
+              .eq('id', config.type.value); // Assuming type is used as ID
         }
       }
 
@@ -172,10 +190,12 @@ class AutomatedReportsService {
       endDate: endDate,
     );
 
-    final periodStr = '${DateFormat('dd MMM yyyy').format(startDate)} - ${DateFormat('dd MMM yyyy').format(endDate)}';
+    final periodStr =
+        '${DateFormat('dd MMM yyyy').format(startDate)} - ${DateFormat('dd MMM yyyy').format(endDate)}';
 
     // Generate HTML report
-    final html = '''
+    final html =
+        '''
 <!DOCTYPE html>
 <html>
 <head>
@@ -252,20 +272,28 @@ class AutomatedReportsService {
   /// Send report via Supabase Edge Function (which handles email sending)
   static Future<void> _generateAndSendReport(ReportConfig config) async {
     try {
-      final reportContent = await _generateReportContent(config.type, config.frequency);
+      final reportContent = await _generateReportContent(
+        config.type,
+        config.frequency,
+      );
 
       // Call Supabase Edge Function to send email
       await _client.functions.invoke(
         'send-report-email',
         body: {
           'recipients': config.recipients,
-          'subject': '${config.type.displayName} - ${DateFormat('dd MMM yyyy').format(DateTime.now())}',
+          'subject':
+              '${config.type.displayName} - ${DateFormat('dd MMM yyyy').format(DateTime.now())}',
           'html_content': reportContent,
         },
       );
 
       if (kDebugMode) {
-        if (kDebugMode) print('✅ Sent ${config.type.displayName} to ${config.recipients.length} recipients');
+        if (kDebugMode) {
+          print(
+            '✅ Sent ${config.type.displayName} to ${config.recipients.length} recipients',
+          );
+        }
       }
     } catch (e) {
       if (kDebugMode) {
@@ -286,8 +314,16 @@ class AutomatedReportsService {
       case ReportFrequency.weekly:
         // Next Monday at 8 AM
         final daysUntilMonday = (DateTime.monday - now.weekday + 7) % 7;
-        final nextMonday = now.add(Duration(days: daysUntilMonday == 0 ? 7 : daysUntilMonday));
-        return DateTime(nextMonday.year, nextMonday.month, nextMonday.day, 8, 0);
+        final nextMonday = now.add(
+          Duration(days: daysUntilMonday == 0 ? 7 : daysUntilMonday),
+        );
+        return DateTime(
+          nextMonday.year,
+          nextMonday.month,
+          nextMonday.day,
+          8,
+          0,
+        );
       case ReportFrequency.monthly:
         // First day of next month at 8 AM
         final nextMonth = now.month == 12 ? 1 : now.month + 1;

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../constants/app_colors.dart';
 import '../../models/payment_success_data.dart';
@@ -8,10 +8,7 @@ import 'e_ticket_screen.dart';
 class PaymentSuccessScreen extends StatelessWidget {
   final PaymentSuccessData successData;
 
-  const PaymentSuccessScreen({
-    super.key,
-    required this.successData,
-  });
+  const PaymentSuccessScreen({super.key, required this.successData});
 
   void _handleViewTicket(BuildContext context) {
     // Navigate to e-ticket screen
@@ -114,7 +111,7 @@ class PaymentSuccessScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -137,15 +134,11 @@ class PaymentSuccessScreen extends StatelessWidget {
               ),
               shape: BoxShape.circle,
             ),
-            child: const Icon(
-              Icons.check,
-              size: 30,
-              color: Colors.white,
-            ),
+            child: const Icon(Icons.check, size: 30, color: Colors.white),
           ),
-          
+
           const SizedBox(height: 15),
-          
+
           // Title
           Text(
             'Pembayaran Venue Berhasil',
@@ -156,9 +149,9 @@ class PaymentSuccessScreen extends StatelessWidget {
             ),
             textAlign: TextAlign.center,
           ),
-          
+
           const SizedBox(height: 15),
-          
+
           // Booking details section
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -172,9 +165,9 @@ class PaymentSuccessScreen extends StatelessWidget {
                   color: const Color(0xFF3F414E),
                 ),
               ),
-              
+
               const SizedBox(height: 8),
-              
+
               // Details rows
               _buildDetailRow('Kode Booking', successData.bookingCode),
               const SizedBox(height: 8),
@@ -185,30 +178,24 @@ class PaymentSuccessScreen extends StatelessWidget {
               _buildDetailRow('Nama Venue', successData.venueName),
             ],
           ),
-          
+
           const SizedBox(height: 15),
-          
+
           // Divider
-          Container(
-            height: 1,
-            color: const Color(0xFFDFDFDF),
-          ),
-          
+          Container(height: 1, color: const Color(0xFFDFDFDF)),
+
           const SizedBox(height: 15),
-          
+
           // Payment method
           _buildDetailRow('Metode Pembayaran', successData.paymentMethod),
-          
+
           const SizedBox(height: 15),
-          
+
           // Divider
-          Container(
-            height: 1,
-            color: const Color(0xFFDFDFDF),
-          ),
-          
+          Container(height: 1, color: const Color(0xFFDFDFDF)),
+
           const SizedBox(height: 15),
-          
+
           // Total amount section with gradient background
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -285,7 +272,7 @@ class PaymentSuccessScreen extends StatelessWidget {
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
+            color: Colors.black.withValues(alpha: 0.08),
             offset: const Offset(0, -4),
             blurRadius: 12,
           ),
@@ -312,7 +299,12 @@ class PaymentSuccessScreen extends StatelessWidget {
                 borderRadius: BorderRadius.circular(24),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color.fromARGB(255, 0, 113, 72).withOpacity(0.3),
+                    color: const Color.fromARGB(
+                      255,
+                      0,
+                      113,
+                      72,
+                    ).withValues(alpha: 0.3),
                     offset: const Offset(0, 4),
                     blurRadius: 12,
                   ),

@@ -1,10 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/config/build_config.dart';
+import 'package:sipelorbedas2026/config/build_config.dart';
 
 void main() {
   group('BuildConfig', () {
     test('environment should have default value', () {
-      expect(BuildConfig.environment, isIn(['development', 'staging', 'production']));
+      expect(
+        BuildConfig.environment,
+        isIn(['development', 'staging', 'production']),
+      );
     });
 
     test('isDevelopment should return true by default in debug mode', () {
@@ -21,13 +24,16 @@ void main() {
       expect(BuildConfig.isStaging, BuildConfig.environment == 'staging');
     });
 
-    test('sslPinningEnabled should return false in development without flag', () {
-      // In non-production without ENABLE_SSL_PINNING flag
-      if (!BuildConfig.isProduction) {
-        // Should be false unless ENABLE_SSL_PINNING is set to 'true'
-        expect(BuildConfig.sslPinningEnabled, isA<bool>());
-      }
-    });
+    test(
+      'sslPinningEnabled should return false in development without flag',
+      () {
+        // In non-production without ENABLE_SSL_PINNING flag
+        if (!BuildConfig.isProduction) {
+          // Should be false unless ENABLE_SSL_PINNING is set to 'true'
+          expect(BuildConfig.sslPinningEnabled, isA<bool>());
+        }
+      },
+    );
 
     test('errorTrackingEnabled should return true', () {
       // Should always be enabled

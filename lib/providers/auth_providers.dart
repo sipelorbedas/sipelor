@@ -1,5 +1,5 @@
 /// Riverpod providers for authentication
-/// 
+///
 /// This file contains all providers for authentication state and operations
 library;
 

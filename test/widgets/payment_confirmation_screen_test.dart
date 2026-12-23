@@ -17,12 +17,16 @@ void main() {
       expect(true, true);
     });
 
-    testWidgets('allows file picker for payment proof', (WidgetTester tester) async {
+    testWidgets('allows file picker for payment proof', (
+      WidgetTester tester,
+    ) async {
       // TODO: Test file picker
       expect(true, true);
     });
 
-    testWidgets('validates file type for payment proof', (WidgetTester tester) async {
+    testWidgets('validates file type for payment proof', (
+      WidgetTester tester,
+    ) async {
       // TODO: Test file validation
       expect(true, true);
     });
@@ -37,7 +41,9 @@ void main() {
       expect(true, true);
     });
 
-    testWidgets('navigates to success screen after upload', (WidgetTester tester) async {
+    testWidgets('navigates to success screen after upload', (
+      WidgetTester tester,
+    ) async {
       // TODO: Test navigation
       expect(true, true);
     });

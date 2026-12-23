@@ -1,12 +1,12 @@
 /// Review Service — SIPELOR BEDAS
-/// 
+///
 /// Dedicated service for review and rating operations.
 /// Extracted from SupabaseService as part of service architecture refactoring.
 library;
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../utils/secure_logger.dart';
-import '../security/input_sanitizer.dart';
+import '../utils/input_sanitizer.dart';
 
 /// Service for review and rating operations.
 class ReviewService {
@@ -55,7 +55,9 @@ class ReviewService {
         throw Exception('Booking tidak ditemukan');
       }
       if (booking['status'] != 'completed') {
-        throw Exception('Review hanya bisa diberikan untuk booking yang sudah selesai');
+        throw Exception(
+          'Review hanya bisa diberikan untuk booking yang sudah selesai',
+        );
       }
 
       // Insert review
@@ -67,7 +69,9 @@ class ReviewService {
         'created_at': DateTime.now().toIso8601String(),
       });
 
-      SecureLogger.success('[ReviewService] Review submitted for booking: $bookingId');
+      SecureLogger.success(
+        '[ReviewService] Review submitted for booking: $bookingId',
+      );
     } catch (e) {
       SecureLogger.error('[ReviewService] createReview error', e);
       rethrow;
@@ -83,6 +87,24 @@ class ReviewService {
   }) async {
     try {
       if (venueId.trim().isEmpty) return [];
+
+      // STEP 0: Gunakan RPC publik (aman melewati RLS bookings untuk Guest & User)
+      try {
+        final rpcRes = await _client.rpc(
+          'get_public_reviews_for_venue',
+          params: {'p_venue_id': venueId},
+        );
+        if (rpcRes is List) {
+          return rpcRes
+              .map((row) => Map<String, dynamic>.from(row as Map))
+              .toList();
+        }
+      } catch (rpcErr) {
+        SecureLogger.error(
+          '[ReviewService] RPC get_public_reviews_for_venue fallback',
+          rpcErr,
+        );
+      }
 
       // STEP 1: Batch fetch all reviews for this venue via join on bookings
       final allReviews = await _client
@@ -167,20 +189,27 @@ class ReviewService {
     }
 
     try {
-      await for (final _ in _client
-          .from('reviews')
-          .stream(primaryKey: ['id'])
-          .order('created_at', ascending: false)) {
+      await for (final _
+          in _client
+              .from('reviews')
+              .stream(primaryKey: ['id'])
+              .order('created_at', ascending: false)) {
         try {
           final reviews = await fetchReviewsByVenueId(venueId: venueId);
           yield reviews;
         } catch (e) {
-          SecureLogger.error('[ReviewService] streamReviewsByVenueId processing error', e);
+          SecureLogger.error(
+            '[ReviewService] streamReviewsByVenueId processing error',
+            e,
+          );
           yield [];
         }
       }
     } catch (e) {
-      SecureLogger.error('[ReviewService] streamReviewsByVenueId stream error', e);
+      SecureLogger.error(
+        '[ReviewService] streamReviewsByVenueId stream error',
+        e,
+      );
       yield [];
     }
   }
@@ -226,7 +255,8 @@ class ReviewService {
 
       final updates = <String, dynamic>{
         'rating': ?rating,
-        if (comment != null) 'comment': InputSanitizer.sanitizeForDisplay(comment),
+        if (comment != null)
+          'comment': InputSanitizer.sanitizeForDisplay(comment),
         'updated_at': DateTime.now().toIso8601String(),
       };
 
@@ -278,7 +308,9 @@ class ReviewService {
   }
 
   /// Get rating distribution (1-5 star counts).
-  static Map<int, int> getRatingDistribution(List<Map<String, dynamic>> reviews) {
+  static Map<int, int> getRatingDistribution(
+    List<Map<String, dynamic>> reviews,
+  ) {
     final dist = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0};
     for (final r in reviews) {
       final rating = (r['rating'] as num?)?.toInt() ?? 0;

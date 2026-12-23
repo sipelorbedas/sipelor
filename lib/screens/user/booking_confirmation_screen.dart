@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../constants/app_colors.dart';
 import '../../models/field.dart';
@@ -37,6 +37,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
   final _notesController = TextEditingController();
   bool _isProcessing = false;
   bool _isLoadingProfile = true;
+  bool _agreedToTerms = false; // Checkbox untuk agreement terms
 
   // User profile data
   String _userName = '';
@@ -162,9 +163,36 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
     return _durationHours > 0 ? _durationHours : 1;
   }
 
+  bool get _isTrainingSoccer {
+    final name =
+        '${widget.field.venueName} ${widget.venueName} ${widget.field.venueType}'
+            .toLowerCase();
+    return name.contains('training soccer') ||
+        name.contains('traning soccer') ||
+        name.contains('training socer');
+  }
+
+  bool get _isNightShift {
+    if (_selectedTimeSlot == null) return false;
+    final parts = _selectedTimeSlot!.split(' - ');
+    if (parts.isEmpty) return false;
+    final startHour = int.tryParse(parts[0].split(':')[0]) ?? 0;
+    return startHour >= 18;
+  }
+
+  int get _effectiveUnitPrice {
+    if (_isTrainingSoccer) {
+      return _isNightShift ? 1750000 : 1250000;
+    }
+    return widget.field.pricePerHour;
+  }
+
   int get _baseAmount {
-    final price = widget.field.pricePerHour;
+    final price = _effectiveUnitPrice;
     final hours = _durationHours > 0 ? _durationHours : 1;
+    if (_isTrainingSoccer) {
+      return price * hours * _durationDays;
+    }
     switch (_bookingMode) {
       case BookingMode.perSesi:
       case BookingMode.harian:
@@ -285,7 +313,18 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
   }
 
   Future<void> _processBooking() async {
-    // Check email verification first
+    // Check terms agreement first
+    if (!_agreedToTerms) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Anda harus setuju dengan ketentuan aplikasi untuk melanjutkan'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    // Check email verification
     final verificationError = EmailVerificationService.checkActionAllowed(
       'booking',
     );
@@ -493,6 +532,10 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                   _buildNotesSection(),
                   const SizedBox(height: 20),
 
+                  // Terms Agreement Section
+                  _buildTermsAgreementSection(),
+                  const SizedBox(height: 20),
+
                   // Price Summary
                   _buildPriceSummary(),
 
@@ -529,7 +572,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
+            color: Colors.black.withValues(alpha: 0.1),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -567,7 +610,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
+              color: Colors.white.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(6),
             ),
             child: Text(
@@ -592,7 +635,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -689,7 +732,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -774,7 +817,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -909,7 +952,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -960,6 +1003,147 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
     );
   }
 
+  Widget _buildTermsAgreementSection() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Checkbox(
+            value: _agreedToTerms,
+            onChanged: (bool? value) {
+              if (value == true) {
+                _showTermsWarningDialog();
+              }
+              setState(() {
+                _agreedToTerms = value ?? false;
+              });
+            },
+            activeColor: const Color.fromARGB(255, 0, 113, 72),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(4),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Text(
+                'Pemesan telah setuju dengan ketentuan aplikasi ini',
+                style: GoogleFonts.mulish(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.primaryDark,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showTermsWarningDialog() {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          title: Column(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.orange.shade100,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.warning_amber_rounded,
+                  size: 40,
+                  color: Colors.orange.shade700,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'PERHATIAN',
+                style: GoogleFonts.mulish(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.orange.shade700,
+                ),
+              ),
+            ],
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'Venue yang sudah di Pesan / Booking Tidak Bisa di Refund, Terima Kasih',
+                style: GoogleFonts.mulish(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.primaryDark,
+                  height: 1.5,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'Management SIPELOR',
+                style: GoogleFonts.mulish(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: const Color.fromARGB(255, 0, 113, 72),
+                  fontStyle: FontStyle.italic,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+          actions: [
+            SizedBox(
+              width: double.infinity,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                child: ElevatedButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color.fromARGB(255, 0, 113, 72),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                  ),
+                  child: Text(
+                    'Saya Mengerti',
+                    style: GoogleFonts.mulish(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   Widget _buildPriceSummary() {
     return Container(
       padding: const EdgeInsets.all(10),
@@ -981,9 +1165,9 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               margin: const EdgeInsets.only(bottom: 10),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.15),
+                color: Colors.white.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.white.withOpacity(0.4)),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.4)),
               ),
               child: Row(
                 children: [
@@ -1004,7 +1188,9 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
             ),
           ],
           _buildPriceRow(
-            _bookingMode == BookingMode.harian
+            _isTrainingSoccer
+                ? (_isNightShift ? 'Harga/Jam (Malam)' : 'Harga/Jam (Siang)')
+                : _bookingMode == BookingMode.harian
                 ? (_isFixedHourHarian ? 'Harga/Sesi' : 'Harga/Hari')
                 : _bookingMode == BookingMode.perSesi
                 ? 'Harga/Sesi'
@@ -1012,11 +1198,27 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                 ? 'Harga/Orang/Jam'
                 : 'Harga/Jam',
             PaymentFormatters.formatCurrency(
-              widget.field.pricePerHour.toDouble(),
+              _effectiveUnitPrice.toDouble(),
             ),
           ),
           // Mode-specific detail rows
-          if (_bookingMode == BookingMode.perOrang) ...[
+          if (_isTrainingSoccer) ...[
+            const SizedBox(height: 8),
+            _buildPriceRow(
+              'Shift Waktu',
+              _isNightShift
+                  ? '🌙 Malam (18.00 - 22.00)'
+                  : '☀️ Siang (06.00 - 18.00)',
+            ),
+            if (_durationHours > 0) ...[
+              const SizedBox(height: 8),
+              _buildPriceRow('Durasi', '$_durationHours jam'),
+            ],
+            if (_durationDays > 1) ...[
+              const SizedBox(height: 8),
+              _buildPriceRow('Jumlah Hari', '$_durationDays hari'),
+            ],
+          ] else if (_bookingMode == BookingMode.perOrang) ...[
             const SizedBox(height: 8),
             _buildPriceRow('Jumlah Orang', '$_peopleCount orang'),
             if (_durationHours > 0) ...[
@@ -1101,7 +1303,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
           style: GoogleFonts.poppins(
             fontSize: 14,
             fontWeight: FontWeight.w400,
-            color: Colors.white.withOpacity(0.9),
+            color: Colors.white.withValues(alpha: 0.9),
           ),
         ),
         Text(
@@ -1123,7 +1325,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
+            color: Colors.black.withValues(alpha: 0.08),
             offset: const Offset(0, -4),
             blurRadius: 12,
           ),
@@ -1210,11 +1412,12 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
             ),
             ElevatedButton(
               onPressed: () async {
+                final messenger = ScaffoldMessenger.of(context);
                 Navigator.of(context).pop();
                 final error =
                     await EmailVerificationService.resendVerificationEmail();
                 if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
+                  messenger.showSnackBar(
                     SnackBar(
                       content: Text(
                         error ??

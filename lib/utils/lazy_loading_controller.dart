@@ -1,14 +1,14 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Lazy Loading Controller for efficient list pagination
-/// 
+///
 /// Features:
 /// - Automatic pagination when reaching bottom
 /// - Loading state management
 /// - Error handling
 /// - Pull to refresh support
 /// - Customizable threshold
-/// 
+///
 /// Usage:
 /// ```dart
 /// final controller = LazyLoadingController<MyItem>(
@@ -17,7 +17,7 @@ import 'package:flutter/material.dart';
 ///   },
 ///   pageSize: 20,
 /// );
-/// 
+///
 /// LazyLoadingListView(
 ///   controller: controller,
 ///   itemBuilder: (context, item) => MyItemWidget(item),
@@ -123,8 +123,7 @@ class LazyLoadingListView<T> extends StatefulWidget {
   });
 
   @override
-  State<LazyLoadingListView<T>> createState() =>
-      _LazyLoadingListViewState<T>();
+  State<LazyLoadingListView<T>> createState() => _LazyLoadingListViewState<T>();
 }
 
 class _LazyLoadingListViewState<T> extends State<LazyLoadingListView<T>> {
@@ -216,7 +215,8 @@ class _LazyLoadingListViewState<T> extends State<LazyLoadingListView<T>> {
         padding: widget.padding,
         shrinkWrap: widget.shrinkWrap,
         physics: widget.physics,
-        itemCount: widget.controller.items.length +
+        itemCount:
+            widget.controller.items.length +
             (widget.controller.hasMore ? 1 : 0),
         separatorBuilder: (context, index) =>
             widget.separator ?? const SizedBox.shrink(),
@@ -231,10 +231,7 @@ class _LazyLoadingListViewState<T> extends State<LazyLoadingListView<T>> {
             );
           }
 
-          return widget.itemBuilder(
-            context,
-            widget.controller.items[index],
-          );
+          return widget.itemBuilder(context, widget.controller.items[index]);
         },
       ),
     );
@@ -267,8 +264,7 @@ class LazyLoadingGridView<T> extends StatefulWidget {
   });
 
   @override
-  State<LazyLoadingGridView<T>> createState() =>
-      _LazyLoadingGridViewState<T>();
+  State<LazyLoadingGridView<T>> createState() => _LazyLoadingGridViewState<T>();
 }
 
 class _LazyLoadingGridViewState<T> extends State<LazyLoadingGridView<T>> {
@@ -364,20 +360,16 @@ class _LazyLoadingGridViewState<T> extends State<LazyLoadingGridView<T>> {
           mainAxisSpacing: widget.mainAxisSpacing,
           childAspectRatio: widget.childAspectRatio,
         ),
-        itemCount: widget.controller.items.length +
+        itemCount:
+            widget.controller.items.length +
             (widget.controller.hasMore ? 1 : 0),
         itemBuilder: (context, index) {
           // Show loading indicator at bottom
           if (index >= widget.controller.items.length) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            return const Center(child: CircularProgressIndicator());
           }
 
-          return widget.itemBuilder(
-            context,
-            widget.controller.items[index],
-          );
+          return widget.itemBuilder(context, widget.controller.items[index]);
         },
       ),
     );

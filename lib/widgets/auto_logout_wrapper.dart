@@ -1,14 +1,11 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../services/auto_logout_service.dart';
 
 class AutoLogoutWrapper extends StatefulWidget {
   final Widget child;
 
-  const AutoLogoutWrapper({
-    super.key,
-    required this.child,
-  });
+  const AutoLogoutWrapper({super.key, required this.child});
 
   @override
   State<AutoLogoutWrapper> createState() => _AutoLogoutWrapperState();
@@ -25,7 +22,7 @@ class _AutoLogoutWrapperState extends State<AutoLogoutWrapper>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    
+
     // Initialize auto logout service after first frame
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _autoLogoutService.initialize(context);

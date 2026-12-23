@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 import '../services/supabase_service.dart';
@@ -60,7 +60,7 @@ class _ReviewDialogState extends State<ReviewDialog> {
       if (mounted) {
         Navigator.pop(context);
         widget.onReviewSubmitted();
-        
+
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
@@ -73,28 +73,26 @@ class _ReviewDialogState extends State<ReviewDialog> {
       }
     } catch (e) {
       setState(() => _isSubmitting = false);
-      
+
       if (mounted) {
         // Show user-friendly error message
         String errorMessage = 'Gagal mengirim review';
-        
+
         final errorString = e.toString();
-        if (errorString.contains('RLS policy') || 
+        if (errorString.contains('RLS policy') ||
             errorString.contains('permission') ||
             errorString.contains('contact administrator')) {
-          errorMessage = 'Sistem review belum dikonfigurasi. Silakan hubungi administrator.';
+          errorMessage =
+              'Sistem review belum dikonfigurasi. Silakan hubungi administrator.';
         } else if (errorString.contains('already reviewed')) {
           errorMessage = 'Anda sudah memberikan review untuk booking ini.';
         } else if (errorString.contains('completed bookings')) {
           errorMessage = 'Hanya booking yang selesai yang bisa di-review.';
         }
-        
+
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-              errorMessage,
-              style: GoogleFonts.mulish(),
-            ),
+            content: Text(errorMessage, style: GoogleFonts.mulish()),
             backgroundColor: Colors.red,
             duration: const Duration(seconds: 5),
           ),
@@ -106,9 +104,7 @@ class _ReviewDialogState extends State<ReviewDialog> {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Container(
         constraints: const BoxConstraints(maxWidth: 400),
         padding: const EdgeInsets.all(24),
@@ -122,7 +118,12 @@ class _ReviewDialogState extends State<ReviewDialog> {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: const Color.fromARGB(255, 0, 113, 72).withOpacity(0.1),
+                    color: const Color.fromARGB(
+                      255,
+                      0,
+                      113,
+                      72,
+                    ).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: const Icon(
@@ -268,7 +269,9 @@ class _ReviewDialogState extends State<ReviewDialog> {
                         width: 20,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            Colors.white,
+                          ),
                         ),
                       )
                     : Text(

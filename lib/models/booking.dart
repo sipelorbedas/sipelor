@@ -1,6 +1,9 @@
 // Sentinel object for copyWith — lets callers explicitly pass null to clear nullable fields
 const _unset = _Unset();
-class _Unset { const _Unset(); }
+
+class _Unset {
+  const _Unset();
+}
 
 /// Booking model for sports field bookings
 class Booking {
@@ -27,9 +30,10 @@ class Booking {
   final bool hasPaymentProof;
   // OPD / Pimpinan booking fields
   final BookingType bookingType;
-  final String? opdId;          // FK to opd_organizations
+  final String? opdId; // FK to opd_organizations
   final String? bookedForLabel; // Display label, e.g. "Acara Bupati Cup 2026"
-  final String? opdName;        // Nama OPD dari opd_organizations.name (diisi saat fetch)
+  final String?
+  opdName; // Nama OPD dari opd_organizations.name (diisi saat fetch)
 
   Booking({
     required this.id,
@@ -62,7 +66,7 @@ class Booking {
     String? venueName;
     String? fieldArea;
     String? venueType;
-    
+
     // Try different possible field names for the joined data
     if (json['fields'] != null && json['fields'] is Map) {
       final fieldsData = json['fields'] as Map<String, dynamic>;
@@ -70,12 +74,14 @@ class Booking {
       fieldArea = fieldsData['area'] as String?;
       venueType = fieldsData['venue_type'] as String?;
     }
-    
+
     // IMPORTANT: venue_id might reference field_id since venue table doesn't exist
     // All venue data is stored in fields table
     final fieldId = json['field_id'] as String;
-    final venueId = json['venue_id'] as String? ?? fieldId; // Use field_id if venue_id is null
-    
+    final venueId =
+        json['venue_id'] as String? ??
+        fieldId; // Use field_id if venue_id is null
+
     return Booking(
       id: json['id'] as String,
       bookingId: json['booking_id'] as String,
@@ -96,12 +102,16 @@ class Booking {
       fieldArea: fieldArea,
       venueType: venueType,
       hasPaymentProof: json['has_payment_proof'] as bool? ?? true,
-      bookingType: BookingType.fromString(json['booking_type'] as String? ?? 'regular'),
+      bookingType: BookingType.fromString(
+        json['booking_type'] as String? ?? 'regular',
+      ),
       opdId: json['opd_id'] as String?,
       bookedForLabel: json['booked_for_label'] as String?,
-      opdName: json['opd_name'] as String? ??
+      opdName:
+          json['opd_name'] as String? ??
           (json['opd_organizations'] is Map
-              ? (json['opd_organizations'] as Map<String, dynamic>)['name'] as String?
+              ? (json['opd_organizations'] as Map<String, dynamic>)['name']
+                    as String?
               : null),
     );
   }
@@ -113,7 +123,9 @@ class Booking {
       'user_id': userId,
       'field_id': fieldId,
       'venue_id': venueId,
-      'booking_date': bookingDate.toIso8601String().split('T')[0], // Format as date only
+      'booking_date': bookingDate.toIso8601String().split(
+        'T',
+      )[0], // Format as date only
       'start_time': startTime,
       'end_time': endTime,
       'duration_hours': durationHours,
@@ -181,7 +193,9 @@ class Booking {
       hasPaymentProof: hasPaymentProof ?? this.hasPaymentProof,
       bookingType: bookingType ?? this.bookingType,
       opdId: opdId == _unset ? this.opdId : opdId as String?,
-      bookedForLabel: bookedForLabel == _unset ? this.bookedForLabel : bookedForLabel as String?,
+      bookedForLabel: bookedForLabel == _unset
+          ? this.bookedForLabel
+          : bookedForLabel as String?,
       opdName: opdName == _unset ? this.opdName : opdName as String?,
     );
   }

@@ -1,18 +1,18 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/services/certificate_rotation_service.dart';
+import 'package:sipelorbedas2026/services/certificate_rotation_service.dart';
 
 void main() {
   group('CertificateRotationService Tests', () {
     test('getPrimaryPins returns configured primary pins', () {
       final pins = CertificateRotationService.getPrimaryPins();
-      
+
       expect(pins, isNotNull);
       expect(pins, isNotEmpty);
     });
 
     test('getBackupPins returns configured backup pins', () {
       final pins = CertificateRotationService.getBackupPins();
-      
+
       expect(pins, isNotNull);
       expect(pins, isNotEmpty);
     });
@@ -21,7 +21,7 @@ void main() {
       final allPins = CertificateRotationService.getAllPins();
       final primaryPins = CertificateRotationService.getPrimaryPins();
       final backupPins = CertificateRotationService.getBackupPins();
-      
+
       expect(allPins.length, primaryPins.length + backupPins.length);
     });
 
@@ -42,7 +42,7 @@ void main() {
 
     test('getRotationStatusReport generates status report', () {
       final report = CertificateRotationService.getRotationStatusReport();
-      
+
       expect(report, isNotNull);
       expect(report, contains('Certificate Rotation Status'));
     });

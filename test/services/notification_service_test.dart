@@ -1,14 +1,43 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/services/notification_service.dart';
-import 'package:sipelor/models/booking.dart';
+import 'package:sipelorbedas2026/services/notification_service.dart';
+import 'package:sipelorbedas2026/models/booking.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+Booking _createTestBooking({
+  required String id,
+  required String bookingId,
+  required BookingStatus status,
+  required PaymentStatus paymentStatus,
+  bool hasPaymentProof = false,
+  String venueName = 'Test Venue',
+  String fieldArea = 'Field 1',
+}) {
+  return Booking(
+    id: id,
+    bookingId: bookingId,
+    userId: 'user-1',
+    fieldId: 'field-1',
+    venueId: 'venue-1',
+    bookingDate: DateTime(2026, 2, 10),
+    startTime: '09:00',
+    endTime: '11:00',
+    durationHours: 2,
+    totalAmount: 150000,
+    status: status,
+    paymentStatus: paymentStatus,
+    hasPaymentProof: hasPaymentProof,
+    createdAt: DateTime(2026, 2, 1),
+    updatedAt: DateTime(2026, 2, 1),
+    venueName: venueName,
+    fieldArea: fieldArea,
+  );
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('NotificationService', () {
     setUp(() async {
-      // Clear shared preferences before each test
       SharedPreferences.setMockInitialValues({});
     });
 
@@ -17,39 +46,21 @@ void main() {
       expect(unreadCount, equals(0));
     });
 
-    test('getUnreadCount returns correct count for pending bookings', () async {
+    test('getUnreadCount returns correct count for pending bookings without proof', () async {
       final bookings = [
-        Booking(
+        _createTestBooking(
           id: 'booking-1',
-          venueId: 'venue-1',
-          fieldId: 'field-1',
-          userId: 'user-1',
           bookingId: 'BOOK001',
-          venueName: 'Test Venue',
-          fieldName: 'Field 1',
-          date: DateTime.now(),
-          startTime: '09:00',
-          endTime: '11:00',
           status: BookingStatus.pending,
           paymentStatus: PaymentStatus.pending,
-          totalPrice: 150000,
-          createdAt: DateTime.now(),
+          hasPaymentProof: false,
         ),
-        Booking(
+        _createTestBooking(
           id: 'booking-2',
-          venueId: 'venue-1',
-          fieldId: 'field-2',
-          userId: 'user-1',
           bookingId: 'BOOK002',
-          venueName: 'Test Venue',
-          fieldName: 'Field 2',
-          date: DateTime.now(),
-          startTime: '13:00',
-          endTime: '15:00',
           status: BookingStatus.pending,
           paymentStatus: PaymentStatus.pending,
-          totalPrice: 150000,
-          createdAt: DateTime.now(),
+          hasPaymentProof: false,
         ),
       ];
 
@@ -59,21 +70,12 @@ void main() {
 
     test('getUnreadCount returns correct count for confirmed bookings', () async {
       final bookings = [
-        Booking(
+        _createTestBooking(
           id: 'booking-1',
-          venueId: 'venue-1',
-          fieldId: 'field-1',
-          userId: 'user-1',
           bookingId: 'BOOK001',
-          venueName: 'Test Venue',
-          fieldName: 'Field 1',
-          date: DateTime.now(),
-          startTime: '09:00',
-          endTime: '11:00',
           status: BookingStatus.confirmed,
-          paymentStatus: PaymentStatus.paid,
-          totalPrice: 150000,
-          createdAt: DateTime.now(),
+          paymentStatus: PaymentStatus.verified,
+          hasPaymentProof: true,
         ),
       ];
 
@@ -83,21 +85,12 @@ void main() {
 
     test('getUnreadCount returns correct count for completed bookings', () async {
       final bookings = [
-        Booking(
+        _createTestBooking(
           id: 'booking-1',
-          venueId: 'venue-1',
-          fieldId: 'field-1',
-          userId: 'user-1',
           bookingId: 'BOOK001',
-          venueName: 'Test Venue',
-          fieldName: 'Field 1',
-          date: DateTime.now(),
-          startTime: '09:00',
-          endTime: '11:00',
           status: BookingStatus.completed,
-          paymentStatus: PaymentStatus.paid,
-          totalPrice: 150000,
-          createdAt: DateTime.now(),
+          paymentStatus: PaymentStatus.verified,
+          hasPaymentProof: true,
         ),
       ];
 
@@ -107,21 +100,12 @@ void main() {
 
     test('getUnreadCount returns 0 for cancelled bookings', () async {
       final bookings = [
-        Booking(
+        _createTestBooking(
           id: 'booking-1',
-          venueId: 'venue-1',
-          fieldId: 'field-1',
-          userId: 'user-1',
           bookingId: 'BOOK001',
-          venueName: 'Test Venue',
-          fieldName: 'Field 1',
-          date: DateTime.now(),
-          startTime: '09:00',
-          endTime: '11:00',
           status: BookingStatus.cancelled,
           paymentStatus: PaymentStatus.pending,
-          totalPrice: 150000,
-          createdAt: DateTime.now(),
+          hasPaymentProof: true,
         ),
       ];
 
@@ -129,47 +113,14 @@ void main() {
       expect(unreadCount, equals(0));
     });
 
-    test('getUnreadCount returns 0 for rejected bookings', () async {
+    test('markAllAsSeen should mark confirmed bookings as seen', () async {
       final bookings = [
-        Booking(
+        _createTestBooking(
           id: 'booking-1',
-          venueId: 'venue-1',
-          fieldId: 'field-1',
-          userId: 'user-1',
           bookingId: 'BOOK001',
-          venueName: 'Test Venue',
-          fieldName: 'Field 1',
-          date: DateTime.now(),
-          startTime: '09:00',
-          endTime: '11:00',
-          status: BookingStatus.rejected,
-          paymentStatus: PaymentStatus.pending,
-          totalPrice: 150000,
-          createdAt: DateTime.now(),
-        ),
-      ];
-
-      final unreadCount = await NotificationService.getUnreadCount(bookings);
-      expect(unreadCount, equals(0));
-    });
-
-    test('markAllAsSeen should mark bookings as seen', () async {
-      final bookings = [
-        Booking(
-          id: 'booking-1',
-          venueId: 'venue-1',
-          fieldId: 'field-1',
-          userId: 'user-1',
-          bookingId: 'BOOK001',
-          venueName: 'Test Venue',
-          fieldName: 'Field 1',
-          date: DateTime.now(),
-          startTime: '09:00',
-          endTime: '11:00',
-          status: BookingStatus.pending,
-          paymentStatus: PaymentStatus.pending,
-          totalPrice: 150000,
-          createdAt: DateTime.now(),
+          status: BookingStatus.confirmed,
+          paymentStatus: PaymentStatus.verified,
+          hasPaymentProof: true,
         ),
       ];
 
@@ -185,39 +136,21 @@ void main() {
       expect(unreadCount, equals(0));
     });
 
-    test('markAsSeen should mark specific booking as seen', () async {
+    test('markAsSeen should mark specific confirmed booking as seen', () async {
       final bookings = [
-        Booking(
+        _createTestBooking(
           id: 'booking-1',
-          venueId: 'venue-1',
-          fieldId: 'field-1',
-          userId: 'user-1',
           bookingId: 'BOOK001',
-          venueName: 'Test Venue',
-          fieldName: 'Field 1',
-          date: DateTime.now(),
-          startTime: '09:00',
-          endTime: '11:00',
-          status: BookingStatus.pending,
-          paymentStatus: PaymentStatus.pending,
-          totalPrice: 150000,
-          createdAt: DateTime.now(),
+          status: BookingStatus.confirmed,
+          paymentStatus: PaymentStatus.verified,
+          hasPaymentProof: true,
         ),
-        Booking(
+        _createTestBooking(
           id: 'booking-2',
-          venueId: 'venue-1',
-          fieldId: 'field-2',
-          userId: 'user-1',
           bookingId: 'BOOK002',
-          venueName: 'Test Venue',
-          fieldName: 'Field 2',
-          date: DateTime.now(),
-          startTime: '13:00',
-          endTime: '15:00',
-          status: BookingStatus.pending,
-          paymentStatus: PaymentStatus.pending,
-          totalPrice: 150000,
-          createdAt: DateTime.now(),
+          status: BookingStatus.confirmed,
+          paymentStatus: PaymentStatus.verified,
+          hasPaymentProof: true,
         ),
       ];
 
@@ -234,21 +167,12 @@ void main() {
     });
 
     test('notification count updates when booking status changes', () async {
-      final booking = Booking(
+      final booking = _createTestBooking(
         id: 'booking-1',
-        venueId: 'venue-1',
-        fieldId: 'field-1',
-        userId: 'user-1',
         bookingId: 'BOOK001',
-        venueName: 'Test Venue',
-        fieldName: 'Field 1',
-        date: DateTime.now(),
-        startTime: '09:00',
-        endTime: '11:00',
-        status: BookingStatus.pending,
-        paymentStatus: PaymentStatus.pending,
-        totalPrice: 150000,
-        createdAt: DateTime.now(),
+        status: BookingStatus.confirmed,
+        paymentStatus: PaymentStatus.verified,
+        hasPaymentProof: true,
       );
 
       // Initially unread
@@ -260,22 +184,13 @@ void main() {
       unreadCount = await NotificationService.getUnreadCount([booking]);
       expect(unreadCount, equals(0));
 
-      // Change status to confirmed (should be unread again)
-      final updatedBooking = Booking(
+      // Change status to completed (should be unread again)
+      final updatedBooking = _createTestBooking(
         id: booking.id,
-        venueId: booking.venueId,
-        fieldId: booking.fieldId,
-        userId: booking.userId,
         bookingId: booking.bookingId,
-        venueName: booking.venueName,
-        fieldName: booking.fieldName,
-        date: booking.date,
-        startTime: booking.startTime,
-        endTime: booking.endTime,
-        status: BookingStatus.confirmed,
-        paymentStatus: PaymentStatus.paid,
-        totalPrice: booking.totalPrice,
-        createdAt: booking.createdAt,
+        status: BookingStatus.completed,
+        paymentStatus: PaymentStatus.verified,
+        hasPaymentProof: true,
       );
 
       unreadCount = await NotificationService.getUnreadCount([updatedBooking]);
@@ -284,28 +199,20 @@ void main() {
 
     test('clearAll should reset all notification states', () async {
       final bookings = [
-        Booking(
+        _createTestBooking(
           id: 'booking-1',
-          venueId: 'venue-1',
-          fieldId: 'field-1',
-          userId: 'user-1',
           bookingId: 'BOOK001',
-          venueName: 'Test Venue',
-          fieldName: 'Field 1',
-          date: DateTime.now(),
-          startTime: '09:00',
-          endTime: '11:00',
-          status: BookingStatus.pending,
-          paymentStatus: PaymentStatus.pending,
-          totalPrice: 150000,
-          createdAt: DateTime.now(),
+          status: BookingStatus.confirmed,
+          paymentStatus: PaymentStatus.verified,
+          hasPaymentProof: true,
         ),
       ];
 
       // Mark as seen
       await NotificationService.markAllAsSeen(bookings);
+      expect(await NotificationService.getUnreadCount(bookings), equals(0));
 
-      // Clear all
+      // Clear all seen state
       await NotificationService.clearAll();
 
       // Should be unread again

@@ -342,7 +342,7 @@ function _renderOPDList() {
   }
 
   wrap.innerHTML = `
-  <div style="overflow-x:auto;max-height:400px;overflow-y:auto;">
+  <div class="table-wrap" style="max-height:400px;overflow-y:auto;">
   <table style="min-width:980px;">
     <thead>
       <tr>
@@ -358,22 +358,22 @@ function _renderOPDList() {
     <tbody>
       ${_opdList.map(o => `
       <tr>
-        <td style="font-weight:600;font-size:13px;">
+        <td data-label="Nama OPD" style="font-weight:600;font-size:13px;">
           <div style="word-break:break-word;">${o.name}</div>
         </td>
-        <td>${_credentialHtml(o.username, o.default_password)}</td>
-        <td style="font-size:13px;">${o.contact_person || '—'}</td>
-        <td>
+        <td data-label="Kredensial">${_credentialHtml(o.username, o.default_password)}</td>
+        <td data-label="PIC" style="font-size:13px;">${o.contact_person || '—'}</td>
+        <td data-label="Kontak">
           <div style="font-size:12px;">${o.phone || '—'}</div>
           <div style="font-size:11px;color:var(--text-muted);">${o.email || ''}</div>
         </td>
-        <td style="text-align:center;">${_discountBadgeHtml(o.discount_percentage)}</td>
-        <td>
+        <td data-label="Diskon" style="text-align:center;">${_discountBadgeHtml(o.discount_percentage)}</td>
+        <td data-label="Status">
           <span class="badge ${o.is_active ? 'badge-success' : 'badge-gray'}">
             ${o.is_active ? 'Aktif' : 'Nonaktif'}
           </span>
         </td>
-        <td style="white-space:nowrap;">
+        <td data-label="Aksi" style="white-space:nowrap;">
           <div class="flex gap-2">
             <button class="btn btn-outline btn-sm btn-icon" title="Edit" onclick="editOPD('${o.id}')">✏️</button>
             <button class="btn btn-danger btn-sm btn-icon" title="Hapus" onclick="deleteOPD('${o.id}', '${o.name.replace(/'/g,"\\'")}')">🗑️</button>
@@ -501,7 +501,7 @@ async function loadOPDBookingsTable(api, page = _opdBookingPage) {
   }
 
   wrap.innerHTML = `
-  <div style="overflow-x:auto;max-height:380px;overflow-y:auto;border-radius:8px;">
+  <div class="table-wrap" style="max-height:380px;overflow-y:auto;border-radius:8px;">
   <table>
     <thead>
       <tr>
@@ -523,28 +523,28 @@ async function loadOPDBookingsTable(api, page = _opdBookingPage) {
         const totalAmt    = b.total_amount || 0;
         return `
         <tr>
-          <td><span class="cell-id">${b.booking_id}</span></td>
-          <td style="font-size:13px;font-weight:600;">${b.opd_organizations?.name || '—'}</td>
-          <td style="font-size:13px;">${b.booked_for_label || b.notes || '—'}</td>
-          <td>
+          <td data-label="ID"><span class="cell-id">${b.booking_id}</span></td>
+          <td data-label="OPD / Pimpinan" style="font-size:13px;font-weight:600;">${b.opd_organizations?.name || '—'}</td>
+          <td data-label="Keterangan Acara" style="font-size:13px;">${b.booked_for_label || b.notes || '—'}</td>
+          <td data-label="Lapangan">
             <div style="font-size:13px;font-weight:600;">${b.fields?.venue_name || '—'}</div>
             <div style="font-size:11px;color:var(--text-muted);">${b.fields?.venue_type || ''} · ${b.fields?.area || ''}</div>
           </td>
-          <td style="white-space:nowrap;font-size:13px;">${fmtDate(b.booking_date)}</td>
-          <td style="font-size:12px;">${fmtTime(b.start_time)} – ${fmtTime(b.end_time)}</td>
-          <td>${_discountBadgeHtml(discountPct)}</td>
-          <td style="font-size:13px;font-weight:700;white-space:nowrap;">
+          <td data-label="Tanggal" style="white-space:nowrap;font-size:13px;">${fmtDate(b.booking_date)}</td>
+          <td data-label="Jam" style="font-size:12px;">${fmtTime(b.start_time)} – ${fmtTime(b.end_time)}</td>
+          <td data-label="Diskon">${_discountBadgeHtml(discountPct)}</td>
+          <td data-label="Total" style="font-size:13px;font-weight:700;white-space:nowrap;">
             ${totalAmt === 0
               ? '<span style="color:#10B981;font-weight:700;">Gratis</span>'
               : fmtRp(totalAmt)
             }
           </td>
-          <td>
+          <td data-label="Tipe">
             <span class="badge" style="background:${b.booking_type === 'pimpinan' ? '#7C3AED' : '#F59E0B'};color:#fff;">
               ${b.booking_type === 'pimpinan' ? '👑 Pimpinan' : '🏛️ OPD'}
             </span>
           </td>
-          <td>
+          <td data-label="Aksi">
             <button class="btn btn-danger btn-sm btn-icon" title="Hapus Blokir"
               onclick="cancelOPDBooking('${b.id}')">✕</button>
           </td>

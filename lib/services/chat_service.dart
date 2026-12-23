@@ -20,9 +20,10 @@ class ChatService {
   static Future<String?> getAdminUserId() async {
     try {
       // Check cache first (valid for 5 minutes)
-      if (_adminUserIds != null && 
-          _adminCacheTime != null && 
-          DateTime.now().difference(_adminCacheTime!) < const Duration(minutes: 5)) {
+      if (_adminUserIds != null &&
+          _adminCacheTime != null &&
+          DateTime.now().difference(_adminCacheTime!) <
+              const Duration(minutes: 5)) {
         return _adminUserIds!.isNotEmpty ? _adminUserIds!.first : null;
       }
 
@@ -31,10 +32,10 @@ class ChatService {
       }
 
       // Fetch all admin and superadmin users
-      final response = await _client
-          .from('profiles')
-          .select('id')
-          .inFilter('role', ['admin', 'superadmin']);
+      final response = await _client.from('profiles').select('id').inFilter(
+        'role',
+        ['admin', 'superadmin'],
+      );
 
       final adminIds = (response as List)
           .map((profile) => profile['id'] as String)
@@ -45,7 +46,9 @@ class ChatService {
       _adminCacheTime = DateTime.now();
 
       if (kDebugMode) {
-        if (kDebugMode) print('✅ [ChatService] Found ${adminIds.length} admin users');
+        if (kDebugMode) {
+          print('✅ [ChatService] Found ${adminIds.length} admin users');
+        }
       }
 
       return adminIds.isNotEmpty ? adminIds.first : null;
@@ -67,7 +70,9 @@ class ChatService {
       }
 
       if (kDebugMode) {
-        if (kDebugMode) print('📊 [ChatService] Fetching unread chat count for admin');
+        if (kDebugMode) {
+          print('📊 [ChatService] Fetching unread chat count for admin');
+        }
       }
 
       // Get all unread messages where receiver is current admin user
@@ -86,7 +91,9 @@ class ChatService {
       return count;
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [ChatService] Error fetching unread count: $e');
+        if (kDebugMode) {
+          print('❌ [ChatService] Error fetching unread count: $e');
+        }
       }
       return 0;
     }
@@ -97,7 +104,11 @@ class ChatService {
   static Future<int> getUnreadChatCountForUser(String userId) async {
     try {
       if (kDebugMode) {
-        if (kDebugMode) print('📊 [ChatService] Fetching unread chat count for user: $userId');
+        if (kDebugMode) {
+          print(
+            '📊 [ChatService] Fetching unread chat count for user: $userId',
+          );
+        }
       }
 
       // Get all unread messages where receiver is this user
@@ -116,7 +127,9 @@ class ChatService {
       return count;
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [ChatService] Error fetching unread count: $e');
+        if (kDebugMode) {
+          print('❌ [ChatService] Error fetching unread count: $e');
+        }
       }
       return 0;
     }
@@ -130,14 +143,20 @@ class ChatService {
   }) async {
     try {
       if (kDebugMode) {
-        if (kDebugMode) print('📬 [ChatService] Sending chat notification to $receiverId');
+        if (kDebugMode) {
+          print('📬 [ChatService] Sending chat notification to $receiverId');
+        }
         if (kDebugMode) print('📬 [ChatService] Sender: $senderName');
-        if (kDebugMode) print('📬 [ChatService] Message: ${message.substring(0, message.length > 50 ? 50 : message.length)}...');
+        if (kDebugMode) {
+          print(
+            '📬 [ChatService] Message: ${message.substring(0, message.length > 50 ? 50 : message.length)}...',
+          );
+        }
       }
 
       // Truncate message if too long
-      final truncatedMessage = message.length > 50 
-          ? '${message.substring(0, 50)}...' 
+      final truncatedMessage = message.length > 50
+          ? '${message.substring(0, 50)}...'
           : message;
 
       final insertData = {
@@ -145,26 +164,34 @@ class ChatService {
         'type': NotificationType.chatMessage,
         'title': 'Pesan baru dari $senderName',
         'body': truncatedMessage,
-        'data': {
-          'sender_name': senderName,
-        },
+        'data': {'sender_name': senderName},
         'is_read': false,
         'created_at': DateTime.now().toIso8601String(),
       };
 
       if (kDebugMode) {
-        if (kDebugMode) print('📬 [ChatService] Notification data: $insertData');
+        if (kDebugMode) {
+          print('📬 [ChatService] Notification data: $insertData');
+        }
       }
 
       await _client.from('notifications').insert(insertData);
 
       if (kDebugMode) {
-        if (kDebugMode) print('✅ [ChatService] Chat notification sent successfully to database');
+        if (kDebugMode) {
+          print(
+            '✅ [ChatService] Chat notification sent successfully to database',
+          );
+        }
       }
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [ChatService] Error sending chat notification: $e');
-        if (kDebugMode) print('❌ [ChatService] Stack trace: ${StackTrace.current}');
+        if (kDebugMode) {
+          print('❌ [ChatService] Error sending chat notification: $e');
+        }
+        if (kDebugMode) {
+          print('❌ [ChatService] Stack trace: ${StackTrace.current}');
+        }
       }
       // Don't throw - notification failure shouldn't block message sending
     }
@@ -186,7 +213,11 @@ class ChatService {
       }
 
       if (kDebugMode) {
-        if (kDebugMode) print('📤 [ChatService] Sending message from ${currentUser.id} (isAdmin=$isAdmin)');
+        if (kDebugMode) {
+          print(
+            '📤 [ChatService] Sending message from ${currentUser.id} (isAdmin=$isAdmin)',
+          );
+        }
       }
 
       // If user is sending to admin and receiverId is null, get an admin ID
@@ -194,7 +225,9 @@ class ChatService {
       if (!isAdmin && receiverId == null) {
         finalReceiverId = await getAdminUserId();
         if (kDebugMode) {
-          if (kDebugMode) print('📤 [ChatService] User message to admin: $finalReceiverId');
+          if (kDebugMode) {
+            print('📤 [ChatService] User message to admin: $finalReceiverId');
+          }
         }
       }
 
@@ -205,7 +238,11 @@ class ChatService {
         // Use SECURITY DEFINER RPC to bypass the RLS recursion bug that occurs
         // when the INSERT policy tries to sub-query the profiles table.
         if (kDebugMode) {
-          if (kDebugMode) print('📤 [ChatService] Admin send via RPC → receiver: $finalReceiverId');
+          if (kDebugMode) {
+            print(
+              '📤 [ChatService] Admin send via RPC → receiver: $finalReceiverId',
+            );
+          }
         }
 
         if (finalReceiverId == null || finalReceiverId.isEmpty) {
@@ -290,28 +327,34 @@ class ChatService {
       }
 
       if (kDebugMode) {
-        if (kDebugMode) print('📥 [ChatService] Fetching messages for user: ${userId ?? "all"}');
+        if (kDebugMode) {
+          print(
+            '📥 [ChatService] Fetching messages for user: ${userId ?? "all"}',
+          );
+        }
       }
 
       final response = userId != null
           ? await _client
-              .from('chat_messages')
-              .select()
-              .or('sender_id.eq.$userId,receiver_id.eq.$userId')
-              .order('created_at', ascending: false)
-              .limit(limit)
+                .from('chat_messages')
+                .select()
+                .or('sender_id.eq.$userId,receiver_id.eq.$userId')
+                .order('created_at', ascending: false)
+                .limit(limit)
           : await _client
-              .from('chat_messages')
-              .select()
-              .order('created_at', ascending: false)
-              .limit(limit);
+                .from('chat_messages')
+                .select()
+                .order('created_at', ascending: false)
+                .limit(limit);
 
       final messages = (response as List)
           .map((json) => ChatMessage.fromJson(json))
           .toList();
 
       if (kDebugMode) {
-        if (kDebugMode) print('✅ [ChatService] Fetched ${messages.length} messages');
+        if (kDebugMode) {
+          print('✅ [ChatService] Fetched ${messages.length} messages');
+        }
       }
 
       return messages;
@@ -332,7 +375,9 @@ class ChatService {
       }
 
       if (kDebugMode) {
-        if (kDebugMode) print('💬 [ChatService] Fetching user-admin conversation');
+        if (kDebugMode) {
+          print('💬 [ChatService] Fetching user-admin conversation');
+        }
       }
 
       final response = await _client
@@ -347,13 +392,19 @@ class ChatService {
           .toList();
 
       if (kDebugMode) {
-        if (kDebugMode) print('✅ [ChatService] Fetched ${messages.length} messages in conversation');
+        if (kDebugMode) {
+          print(
+            '✅ [ChatService] Fetched ${messages.length} messages in conversation',
+          );
+        }
       }
 
       return messages;
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [ChatService] Error fetching conversation: $e');
+        if (kDebugMode) {
+          print('❌ [ChatService] Error fetching conversation: $e');
+        }
       }
       rethrow;
     }
@@ -365,7 +416,11 @@ class ChatService {
       if (messageIds.isEmpty) return;
 
       if (kDebugMode) {
-        if (kDebugMode) print('✓ [ChatService] Marking ${messageIds.length} messages as read');
+        if (kDebugMode) {
+          print(
+            '✓ [ChatService] Marking ${messageIds.length} messages as read',
+          );
+        }
       }
 
       await _client
@@ -378,7 +433,9 @@ class ChatService {
       }
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [ChatService] Error marking messages as read: $e');
+        if (kDebugMode) {
+          print('❌ [ChatService] Error marking messages as read: $e');
+        }
       }
       rethrow;
     }
@@ -393,7 +450,9 @@ class ChatService {
       }
 
       if (kDebugMode) {
-        if (kDebugMode) print('✓ [ChatService] Marking all messages from $userId as read');
+        if (kDebugMode) {
+          print('✓ [ChatService] Marking all messages from $userId as read');
+        }
       }
 
       await _client
@@ -408,7 +467,9 @@ class ChatService {
       }
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [ChatService] Error marking user messages as read: $e');
+        if (kDebugMode) {
+          print('❌ [ChatService] Error marking user messages as read: $e');
+        }
       }
       rethrow;
     }
@@ -453,13 +514,19 @@ class ChatService {
     final currentUser = _client.auth.currentUser;
     if (currentUser == null) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [ChatService] Cannot stream - user not authenticated');
+        if (kDebugMode) {
+          print('❌ [ChatService] Cannot stream - user not authenticated');
+        }
       }
       return Stream.value([]);
     }
 
     if (kDebugMode) {
-      if (kDebugMode) print('🔄 [ChatService] Setting up real-time stream for user: ${currentUser.id}');
+      if (kDebugMode) {
+        print(
+          '🔄 [ChatService] Setting up real-time stream for user: ${currentUser.id}',
+        );
+      }
     }
 
     return _client
@@ -474,16 +541,16 @@ class ChatService {
             return senderId == currentUser.id || receiverId == currentUser.id;
           }).toList();
 
-          return filtered
-              .map((json) => ChatMessage.fromJson(json))
-              .toList();
+          return filtered.map((json) => ChatMessage.fromJson(json)).toList();
         });
   }
 
   /// Stream all conversations for admin (grouped by user)
   static Stream<List<ChatMessage>> streamAllMessages() {
     if (kDebugMode) {
-      if (kDebugMode) print('🔄 [ChatService] Setting up real-time stream for all messages');
+      if (kDebugMode) {
+        print('🔄 [ChatService] Setting up real-time stream for all messages');
+      }
     }
 
     return _client
@@ -589,7 +656,7 @@ class ChatService {
         // Group messages by user
         messagesByUser.putIfAbsent(otherUserId, () => []);
         messagesByUser[otherUserId]!.add(message);
-        
+
         // Store user name (prefer non-empty name from user messages)
         if (otherUserName != null && otherUserName.isNotEmpty) {
           userNames[otherUserId] = otherUserName;
@@ -598,12 +665,19 @@ class ChatService {
 
       // Fetch missing user names from profiles table
       final userIdsWithoutNames = messagesByUser.keys
-          .where((userId) => !userNames.containsKey(userId) || userNames[userId]!.isEmpty)
+          .where(
+            (userId) =>
+                !userNames.containsKey(userId) || userNames[userId]!.isEmpty,
+          )
           .toList();
 
       if (userIdsWithoutNames.isNotEmpty) {
         if (kDebugMode) {
-          if (kDebugMode) print('🔍 [ChatService] Fetching names for ${userIdsWithoutNames.length} users from profiles');
+          if (kDebugMode) {
+            print(
+              '🔍 [ChatService] Fetching names for ${userIdsWithoutNames.length} users from profiles',
+            );
+          }
         }
 
         try {
@@ -618,13 +692,17 @@ class ChatService {
             if (fullName != null && fullName.isNotEmpty) {
               userNames[userId] = fullName;
               if (kDebugMode) {
-                if (kDebugMode) print('✅ [ChatService] Fetched name for $userId: $fullName');
+                if (kDebugMode) {
+                  print('✅ [ChatService] Fetched name for $userId: $fullName');
+                }
               }
             }
           }
         } catch (e) {
           if (kDebugMode) {
-            if (kDebugMode) print('⚠️ [ChatService] Error fetching user profiles: $e');
+            if (kDebugMode) {
+              print('⚠️ [ChatService] Error fetching user profiles: $e');
+            }
           }
         }
       }
@@ -647,23 +725,31 @@ class ChatService {
       });
 
       if (kDebugMode) {
-        if (kDebugMode) print('✅ [ChatService] Found ${conversations.length} conversations');
+        if (kDebugMode) {
+          print('✅ [ChatService] Found ${conversations.length} conversations');
+        }
       }
 
       return conversations;
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [ChatService] Error fetching conversation list: $e');
+        if (kDebugMode) {
+          print('❌ [ChatService] Error fetching conversation list: $e');
+        }
       }
       rethrow;
     }
   }
 
   /// Get conversation with a specific user (for admin)
-  static Future<List<ChatMessage>> getConversationWithUser(String userId) async {
+  static Future<List<ChatMessage>> getConversationWithUser(
+    String userId,
+  ) async {
     try {
       if (kDebugMode) {
-        if (kDebugMode) print('💬 [ChatService] Fetching conversation with user: $userId');
+        if (kDebugMode) {
+          print('💬 [ChatService] Fetching conversation with user: $userId');
+        }
       }
 
       final response = await _client
@@ -678,13 +764,17 @@ class ChatService {
           .toList();
 
       if (kDebugMode) {
-        if (kDebugMode) print('✅ [ChatService] Fetched ${messages.length} messages');
+        if (kDebugMode) {
+          print('✅ [ChatService] Fetched ${messages.length} messages');
+        }
       }
 
       return messages;
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [ChatService] Error fetching conversation: $e');
+        if (kDebugMode) {
+          print('❌ [ChatService] Error fetching conversation: $e');
+        }
       }
       rethrow;
     }
@@ -701,10 +791,7 @@ class ChatService {
         if (kDebugMode) print('🗑️ [ChatService] Deleting message: $messageId');
       }
 
-      await _client
-          .from('chat_messages')
-          .delete()
-          .eq('id', messageId);
+      await _client.from('chat_messages').delete().eq('id', messageId);
 
       if (kDebugMode) {
         if (kDebugMode) print('✅ [ChatService] Message deleted');
@@ -722,7 +809,11 @@ class ChatService {
   static Future<int> deleteOldMessages({int hoursOld = 24}) async {
     try {
       if (kDebugMode) {
-        if (kDebugMode) print('🗑️ [ChatService] Deleting messages older than $hoursOld hours...');
+        if (kDebugMode) {
+          print(
+            '🗑️ [ChatService] Deleting messages older than $hoursOld hours...',
+          );
+        }
       }
 
       // Calculate the cutoff time (24 hours ago)
@@ -740,14 +831,18 @@ class ChatService {
           .lt('created_at', cutoffTimeStr);
 
       if (kDebugMode) {
-        if (kDebugMode) print('✅ [ChatService] Old messages deleted successfully');
+        if (kDebugMode) {
+          print('✅ [ChatService] Old messages deleted successfully');
+        }
       }
 
       // Return success (we don't know the exact count from Supabase delete)
       return 0;
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [ChatService] Error deleting old messages: $e');
+        if (kDebugMode) {
+          print('❌ [ChatService] Error deleting old messages: $e');
+        }
       }
       rethrow;
     }
@@ -755,27 +850,36 @@ class ChatService {
 
   /// Initialize periodic cleanup of old messages
   /// Call this once when the app starts to set up automatic message deletion
-  static void initializeAutoCleanup({int hoursOld = 24, int checkIntervalHours = 6}) {
+  static void initializeAutoCleanup({
+    int hoursOld = 24,
+    int checkIntervalHours = 6,
+  }) {
     if (kDebugMode) {
-      if (kDebugMode) print('🔄 [ChatService] Initializing auto-cleanup: delete messages older than $hoursOld hours, checking every $checkIntervalHours hours');
+      if (kDebugMode) {
+        print(
+          '🔄 [ChatService] Initializing auto-cleanup: delete messages older than $hoursOld hours, checking every $checkIntervalHours hours',
+        );
+      }
     }
 
     // Run cleanup immediately on initialization
     deleteOldMessages(hoursOld: hoursOld).catchError((error) {
       if (kDebugMode) {
-        if (kDebugMode) print('⚠️ [ChatService] Initial cleanup failed: $error');
+        print('⚠️ [ChatService] Initial cleanup failed: $error');
       }
+      return 0;
     });
 
     // Set up periodic cleanup
     Timer.periodic(Duration(hours: checkIntervalHours), (timer) {
       if (kDebugMode) {
-        if (kDebugMode) print('🔄 [ChatService] Running periodic cleanup...');
+        print('🔄 [ChatService] Running periodic cleanup...');
       }
       deleteOldMessages(hoursOld: hoursOld).catchError((error) {
         if (kDebugMode) {
-          if (kDebugMode) print('⚠️ [ChatService] Periodic cleanup failed: $error');
+          print('⚠️ [ChatService] Periodic cleanup failed: $error');
         }
+        return 0;
       });
     });
   }
@@ -798,7 +902,9 @@ class ChatService {
       return response != null;
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [ChatService] Error checking admin status: $e');
+        if (kDebugMode) {
+          print('❌ [ChatService] Error checking admin status: $e');
+        }
       }
       return false;
     }

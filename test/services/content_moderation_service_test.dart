@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/services/content_moderation_service.dart';
+import 'package:sipelorbedas2026/services/content_moderation_service.dart';
 
 void main() {
   group('ContentModerationService', () {
@@ -52,7 +52,7 @@ void main() {
     });
 
     test('moderateText handles special characters', () {
-      final result = ContentModerationService.moderateText('Hello! @#$%^&*() World');
+      final result = ContentModerationService.moderateText(r'Hello! @#$%^&*() World');
       
       expect(result['isAllowed'], true);
       expect(result['filteredText'], isA<String>());

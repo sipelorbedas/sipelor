@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 
@@ -7,11 +7,7 @@ class CountdownTimer extends StatefulWidget {
   final DateTime deadline;
   final VoidCallback? onExpired;
 
-  const CountdownTimer({
-    super.key,
-    required this.deadline,
-    this.onExpired,
-  });
+  const CountdownTimer({super.key, required this.deadline, this.onExpired});
 
   @override
   State<CountdownTimer> createState() => _CountdownTimerState();

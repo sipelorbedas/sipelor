@@ -1,11 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:screenshot/screenshot.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:gal/gal.dart';
 import 'package:path_provider/path_provider.dart';
 import '../../constants/app_colors.dart';
@@ -15,13 +14,13 @@ import 'home_screen.dart';
 // ─────────────────────────────────────────────────────────────────
 //  Design tokens (matches website pesan.html)
 // ─────────────────────────────────────────────────────────────────
-const _kEmerald      = Color(0xFF00693E);
-const _kNavy         = Color(0xFF1A2B4A);
-const _kEmeraldPale  = Color(0xFFEAF7F0);
-const _kLabelColor   = Color(0xFF9CA3AF);   // gray-400
-const _kValueColor   = Color(0xFF1F2937);   // gray-800
-const _kDividerColor = Color(0xFFE5E7EB);   // gray-100 dashed
-const _kTearBg       = Color(0xFFF3F4F6);
+const _kEmerald = Color(0xFF00693E);
+const _kNavy = Color(0xFF1A2B4A);
+const _kEmeraldPale = Color(0xFFEAF7F0);
+const _kLabelColor = Color(0xFF9CA3AF); // gray-400
+const _kValueColor = Color(0xFF1F2937); // gray-800
+const _kDividerColor = Color(0xFFE5E7EB); // gray-100 dashed
+const _kTearBg = Color(0xFFF3F4F6);
 
 const _kGradientColors = [
   Color.fromARGB(255, 0, 113, 72),
@@ -38,8 +37,8 @@ class ETicketScreen extends StatefulWidget {
   final String? area;
   final String? userName;
   final String? userPhone;
-  final String? duration;    // e.g. "2 Jam"
-  final String? venueType;   // e.g. "Futsal"
+  final String? duration; // e.g. "2 Jam"
+  final String? venueType; // e.g. "Futsal"
   final String? peopleCount; // e.g. "8 orang" — for perOrang mode
 
   const ETicketScreen({
@@ -68,19 +67,24 @@ class _ETicketScreenState extends State<ETicketScreen> {
   Future<void> _downloadTicket() async {
     try {
       if (Platform.isAndroid) {
-        final status = await Permission.photos.request();
-        if (!status.isGranted) {
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text('Izin penyimpanan diperlukan untuk mengunduh e-tiket',
-                    style: GoogleFonts.mulish()),
-                backgroundColor: Colors.red,
-                behavior: SnackBarBehavior.floating,
-              ),
-            );
+        final hasAccess = await Gal.hasAccess(toAlbum: true);
+        if (!hasAccess) {
+          final granted = await Gal.requestAccess(toAlbum: true);
+          if (!granted) {
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    'Izin penyimpanan diperlukan untuk mengunduh e-tiket',
+                    style: GoogleFonts.mulish(),
+                  ),
+                  backgroundColor: Colors.red,
+                  behavior: SnackBarBehavior.floating,
+                ),
+              );
+            }
+            return;
           }
-          return;
         }
       }
 
@@ -90,7 +94,8 @@ class _ETicketScreenState extends State<ETicketScreen> {
             content: Row(
               children: [
                 const SizedBox(
-                  width: 20, height: 20,
+                  width: 20,
+                  height: 20,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
                     valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
@@ -107,11 +112,12 @@ class _ETicketScreenState extends State<ETicketScreen> {
         );
       }
 
-      final Uint8List? image =
-          await _screenshotController.capture(pixelRatio: 3.0);
+      final Uint8List? image = await _screenshotController.capture(
+        pixelRatio: 3.0,
+      );
       if (image == null) throw Exception('Failed to capture ticket');
 
-      final tempDir  = await getTemporaryDirectory();
+      final tempDir = await getTemporaryDirectory();
       final fileName =
           'e_ticket_${widget.bookingCode}_${DateTime.now().millisecondsSinceEpoch}.png';
       final filePath = '${tempDir.path}/$fileName';
@@ -124,8 +130,10 @@ class _ETicketScreenState extends State<ETicketScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('E-Tiket berhasil diunduh ke galeri',
-                style: GoogleFonts.mulish()),
+            content: Text(
+              'E-Tiket berhasil diunduh ke galeri',
+              style: GoogleFonts.mulish(),
+            ),
             backgroundColor: _kEmerald,
             behavior: SnackBarBehavior.floating,
           ),
@@ -135,8 +143,10 @@ class _ETicketScreenState extends State<ETicketScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Gagal mengunduh e-tiket: ${e.toString()}',
-                style: GoogleFonts.mulish()),
+            content: Text(
+              'Gagal mengunduh e-tiket: ${e.toString()}',
+              style: GoogleFonts.mulish(),
+            ),
             backgroundColor: Colors.red,
             behavior: SnackBarBehavior.floating,
           ),
@@ -206,11 +216,14 @@ class _ETicketScreenState extends State<ETicketScreen> {
             child: Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.18),
+                color: Colors.white.withValues(alpha: 0.18),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Icon(Icons.arrow_back_ios_new_rounded,
-                  color: Colors.white, size: 16),
+              child: const Icon(
+                Icons.arrow_back_ios_new_rounded,
+                color: Colors.white,
+                size: 16,
+              ),
             ),
           ),
           Expanded(
@@ -218,13 +231,17 @@ class _ETicketScreenState extends State<ETicketScreen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.confirmation_number_rounded,
-                      color: Colors.white, size: 20),
+                  const Icon(
+                    Icons.confirmation_number_rounded,
+                    color: Colors.white,
+                    size: 20,
+                  ),
                   const SizedBox(width: 8),
                   Text(
                     'E-Tiket Anda',
                     style: GoogleFonts.mulish(
-                      fontSize: 16, fontWeight: FontWeight.w700,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
                       color: Colors.white,
                     ),
                   ),
@@ -246,7 +263,7 @@ class _ETicketScreenState extends State<ETicketScreen> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.14),
+            color: Colors.black.withValues(alpha: 0.14),
             blurRadius: 24,
             offset: const Offset(0, 8),
           ),
@@ -291,14 +308,18 @@ class _ETicketScreenState extends State<ETicketScreen> {
         children: [
           // Logo + brand
           Container(
-            width: 40, height: 40,
+            width: 40,
+            height: 40,
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.18),
+              color: Colors.white.withValues(alpha: 0.18),
               borderRadius: BorderRadius.circular(10),
             ),
             child: const Center(
-              child: Icon(Icons.sports_soccer_rounded,
-                  color: Colors.white, size: 22),
+              child: Icon(
+                Icons.sports_soccer_rounded,
+                color: Colors.white,
+                size: 22,
+              ),
             ),
           ),
           const SizedBox(width: 12),
@@ -309,16 +330,20 @@ class _ETicketScreenState extends State<ETicketScreen> {
                 Text(
                   'SIPELOR BEDAS',
                   style: GoogleFonts.mulish(
-                    fontSize: 15, fontWeight: FontWeight.w800,
-                    color: Colors.white, letterSpacing: 0.4,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                    letterSpacing: 0.4,
                   ),
                 ),
                 Text(
                   'DISPORA Kab. Bandung',
                   style: GoogleFonts.mulish(
-                    fontSize: 10, fontWeight: FontWeight.w500,
-                    color: Colors.white.withOpacity(0.65),
-                    letterSpacing: 0.8, height: 1.4,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.white.withValues(alpha: 0.65),
+                    letterSpacing: 0.8,
+                    height: 1.4,
                   ),
                 ),
               ],
@@ -328,16 +353,20 @@ class _ETicketScreenState extends State<ETicketScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.18),
+              color: Colors.white.withValues(alpha: 0.18),
               border: Border.all(
-                color: Colors.white.withOpacity(0.40), width: 1.5),
+                color: Colors.white.withValues(alpha: 0.40),
+                width: 1.5,
+              ),
               borderRadius: BorderRadius.circular(5),
             ),
             child: Text(
               'E-TIKET',
               style: GoogleFonts.mulish(
-                fontSize: 10, fontWeight: FontWeight.w800,
-                color: Colors.white, letterSpacing: 1.4,
+                fontSize: 10,
+                fontWeight: FontWeight.w800,
+                color: Colors.white,
+                letterSpacing: 1.4,
               ),
             ),
           ),
@@ -349,9 +378,9 @@ class _ETicketScreenState extends State<ETicketScreen> {
   // ── 2. Ticket body rows ───────────────────────────────────────
   Widget _buildTicketBody() {
     // Parse date & time from bookingDateTime
-    final parts    = widget.bookingDateTime.split('|');
-    final dateStr  = parts.isNotEmpty ? parts[0].trim() : widget.bookingDateTime;
-    final timeStr  = parts.length > 1 ? parts[1].trim() : null;
+    final parts = widget.bookingDateTime.split('|');
+    final dateStr = parts.isNotEmpty ? parts[0].trim() : widget.bookingDateTime;
+    final timeStr = parts.length > 1 ? parts[1].trim() : null;
 
     // Lapangan label
     final lapanganVal = widget.venueType != null && widget.venueType!.isNotEmpty
@@ -370,7 +399,8 @@ class _ETicketScreenState extends State<ETicketScreen> {
             _buildInfoRow('NO. HP', widget.userPhone!),
           ],
           _buildInfoRow('LAPANGAN', lapanganVal),
-          if (widget.fieldName.isNotEmpty && widget.fieldName != widget.venueName)
+          if (widget.fieldName.isNotEmpty &&
+              widget.fieldName != widget.venueName)
             _buildInfoRow('AREA/LOKASI', widget.fieldName),
           if (widget.area != null && widget.area!.isNotEmpty)
             _buildInfoRow('WILAYAH', widget.area!),
@@ -394,8 +424,7 @@ class _ETicketScreenState extends State<ETicketScreen> {
             decoration: BoxDecoration(
               color: _kEmeraldPale,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                  color: _kEmerald.withOpacity(0.20), width: 1),
+              border: Border.all(color: _kEmerald.withValues(alpha: 0.20), width: 1),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -403,8 +432,10 @@ class _ETicketScreenState extends State<ETicketScreen> {
                 Text(
                   'TOTAL PEMBAYARAN',
                   style: GoogleFonts.mulish(
-                    fontSize: 11, fontWeight: FontWeight.w700,
-                    color: _kEmerald, letterSpacing: 0.5,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: _kEmerald,
+                    letterSpacing: 0.5,
                   ),
                 ),
                 Text(
@@ -412,7 +443,8 @@ class _ETicketScreenState extends State<ETicketScreen> {
                       ? PaymentFormatters.formatCurrency(widget.totalAmount)
                       : 'GRATIS',
                   style: GoogleFonts.mulish(
-                    fontSize: 16, fontWeight: FontWeight.w800,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
                     color: _kEmerald,
                   ),
                 ),
@@ -430,8 +462,11 @@ class _ETicketScreenState extends State<ETicketScreen> {
       padding: const EdgeInsets.symmetric(vertical: 7),
       decoration: BoxDecoration(
         border: Border(
-          bottom: BorderSide(color: _kDividerColor, width: 1,
-              style: BorderStyle.solid),
+          bottom: BorderSide(
+            color: _kDividerColor,
+            width: 1,
+            style: BorderStyle.solid,
+          ),
         ),
       ),
       child: Row(
@@ -442,8 +477,10 @@ class _ETicketScreenState extends State<ETicketScreen> {
             child: Text(
               label,
               style: GoogleFonts.mulish(
-                fontSize: 10, fontWeight: FontWeight.w600,
-                color: _kLabelColor, letterSpacing: 0.6,
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
+                color: _kLabelColor,
+                letterSpacing: 0.6,
               ),
             ),
           ),
@@ -452,7 +489,8 @@ class _ETicketScreenState extends State<ETicketScreen> {
               value,
               textAlign: TextAlign.right,
               style: GoogleFonts.mulish(
-                fontSize: 13, fontWeight: FontWeight.w700,
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
                 color: _kValueColor,
               ),
             ),
@@ -472,20 +510,17 @@ class _ETicketScreenState extends State<ETicketScreen> {
         clipBehavior: Clip.none,
         children: [
           // Gray background strip
-          Positioned.fill(
-            child: Container(color: _kTearBg),
-          ),
+          Positioned.fill(child: Container(color: _kTearBg)),
           // Dashed line centered vertically
-          Positioned.fill(
-            child: CustomPaint(painter: _DashedLinePainter()),
-          ),
+          Positioned.fill(child: CustomPaint(painter: _DashedLinePainter())),
           // Left half-circle (screen-bg color = cutout illusion)
           Positioned(
             left: -circleSize / 2,
             top: 0,
             bottom: 0,
             child: Container(
-              width: circleSize, height: circleSize,
+              width: circleSize,
+              height: circleSize,
               decoration: const BoxDecoration(
                 color: AppColors.screenBg,
                 shape: BoxShape.circle,
@@ -498,7 +533,8 @@ class _ETicketScreenState extends State<ETicketScreen> {
             top: 0,
             bottom: 0,
             child: Container(
-              width: circleSize, height: circleSize,
+              width: circleSize,
+              height: circleSize,
               decoration: const BoxDecoration(
                 color: AppColors.screenBg,
                 shape: BoxShape.circle,
@@ -527,8 +563,10 @@ class _ETicketScreenState extends State<ETicketScreen> {
           Text(
             'NOMOR BOOKING',
             style: GoogleFonts.mulish(
-              fontSize: 10, fontWeight: FontWeight.w600,
-              color: _kLabelColor, letterSpacing: 1.0,
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+              color: _kLabelColor,
+              letterSpacing: 1.0,
             ),
           ),
           const SizedBox(height: 6),
@@ -536,8 +574,10 @@ class _ETicketScreenState extends State<ETicketScreen> {
           Text(
             widget.bookingCode,
             style: GoogleFonts.mulish(
-              fontSize: 22, fontWeight: FontWeight.w800,
-              color: _kNavy, letterSpacing: 2.5,
+              fontSize: 22,
+              fontWeight: FontWeight.w800,
+              color: _kNavy,
+              letterSpacing: 2.5,
             ),
             textAlign: TextAlign.center,
           ),
@@ -573,8 +613,10 @@ class _ETicketScreenState extends State<ETicketScreen> {
           Text(
             'Tunjukkan e-tiket ini kepada petugas lapangan',
             style: GoogleFonts.mulish(
-              fontSize: 11, fontWeight: FontWeight.w400,
-              color: _kLabelColor, fontStyle: FontStyle.italic,
+              fontSize: 11,
+              fontWeight: FontWeight.w400,
+              color: _kLabelColor,
+              fontStyle: FontStyle.italic,
             ),
             textAlign: TextAlign.center,
           ),
@@ -590,7 +632,7 @@ class _ETicketScreenState extends State<ETicketScreen> {
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
+            color: Colors.black.withValues(alpha: 0.08),
             offset: const Offset(0, -4),
             blurRadius: 12,
           ),
@@ -609,22 +651,23 @@ class _ETicketScreenState extends State<ETicketScreen> {
                   child: OutlinedButton.icon(
                     onPressed: () => Navigator.pushAndRemoveUntil(
                       context,
-                      MaterialPageRoute(
-                          builder: (_) => const HomeScreen()),
+                      MaterialPageRoute(builder: (_) => const HomeScreen()),
                       (route) => false,
                     ),
                     icon: const Icon(Icons.home_outlined, size: 18),
                     label: Text(
                       'Beranda',
                       style: GoogleFonts.mulish(
-                        fontSize: 14, fontWeight: FontWeight.w700,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: _kEmerald,
                       side: const BorderSide(color: _kEmerald, width: 1.5),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(24)),
+                        borderRadius: BorderRadius.circular(24),
+                      ),
                     ),
                   ),
                 ),
@@ -646,12 +689,16 @@ class _ETicketScreenState extends State<ETicketScreen> {
                     ),
                     child: ElevatedButton.icon(
                       onPressed: _downloadTicket,
-                      icon: const Icon(Icons.download_rounded,
-                          color: Colors.white, size: 18),
+                      icon: const Icon(
+                        Icons.download_rounded,
+                        color: Colors.white,
+                        size: 18,
+                      ),
                       label: Text(
                         'Unduh',
                         style: GoogleFonts.mulish(
-                          fontSize: 14, fontWeight: FontWeight.w700,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
                           color: Colors.white,
                         ),
                       ),
@@ -659,7 +706,8 @@ class _ETicketScreenState extends State<ETicketScreen> {
                         backgroundColor: Colors.transparent,
                         shadowColor: Colors.transparent,
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(24)),
+                          borderRadius: BorderRadius.circular(24),
+                        ),
                       ),
                     ),
                   ),
@@ -680,14 +728,15 @@ class _DashedLinePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = const Color(0xFFD1D5DB) // gray-300
+      ..color =
+          const Color(0xFFD1D5DB) // gray-300
       ..strokeWidth = 2
       ..style = PaintingStyle.stroke;
 
     const dashW = 7.0;
-    const gapW  = 5.0;
-    final y     = size.height / 2;
-    double x    = 16; // offset from edges (past circle area)
+    const gapW = 5.0;
+    final y = size.height / 2;
+    double x = 16; // offset from edges (past circle area)
 
     while (x < size.width - 16) {
       canvas.drawLine(Offset(x, y), Offset(x + dashW, y), paint);

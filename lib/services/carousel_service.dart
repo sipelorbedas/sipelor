@@ -26,14 +26,22 @@ class CarouselService {
           .toList();
 
       if (kDebugMode) {
-        if (kDebugMode) print('🎠 [CarouselService] Loaded ${list.length} banners from Supabase');
+        if (kDebugMode) {
+          print(
+            '🎠 [CarouselService] Loaded ${list.length} banners from Supabase',
+          );
+        }
       }
 
       // Jika tabel kosong, gunakan fallback statis agar UI tidak kosong
       return list.isEmpty ? CarouselBanner.defaults : list;
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('⚠️  [CarouselService] Failed to fetch banners, using defaults: $e');
+        if (kDebugMode) {
+          print(
+            '⚠️  [CarouselService] Failed to fetch banners, using defaults: $e',
+          );
+        }
       }
       return CarouselBanner.defaults;
     }

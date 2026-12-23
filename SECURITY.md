@@ -52,7 +52,7 @@ Mencegah Man-in-the-Middle (MITM) attacks:
 ```dart
 // Konfigurasi certificate pinning
 static const String primaryCertificatePin = 
-    'sha256/L/7QEnurnUJBaSMfBpa/jjyrLwAFfW3uSsAYw4KSYbQ=';
+    'sha256/yyBDqvMo9Jc2CwnVJBDj8TE8u5xHielbUS/+h7VM2xs=';
 
 // Otomatis aktif di production
 static bool get sslPinningEnabled {
@@ -595,6 +595,18 @@ flutter test test/security/rasp_security_test.dart
 
 | Date | Version | Changes |
 |------|---------|---------|
+| 2026-10-07 | 1.2.0 | SSL Certificate & Security Comprehensive Update |
+|  |  | - SSL certificate pins updated (expires 2026-11-24) |
+|  |  | - Android network_security_config.xml cert pinning enabled |
+|  |  | - SSL_CERTIFICATE_PIN_UPDATE_GUIDE.md refreshed |
+|  |  | - Security documentation updated |
+| 2026-06-23 | 1.1.0 | SSL Certificate Rotation Update |
+|  |  | - Certificate pins rotated for new Supabase cert |
+|  |  | - RASP security improvements |
+|  |  | - Anti-tamper guard added |
+|  |  | - Network security manager added |
+|  |  | - Data integrity verifier added |
+|  |  | - App security manager orchestrator added |
 | 2026-02-20 | 1.0.0 | Initial comprehensive security implementation |
 |  |  | - Input sanitization |
 |  |  | - Request signing |
@@ -612,6 +624,6 @@ For security concerns or to report vulnerabilities:
 
 ---
 
-**Last Updated**: 2026-02-20  
-**Version**: 1.0.0  
+**Last Updated**: 2026-10-07  
+**Version**: 1.2.0  
 **Maintained by**: SIPELOR Development Team

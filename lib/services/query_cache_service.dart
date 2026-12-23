@@ -72,13 +72,10 @@ class QueryCacheService {
 
     try {
       final data = await fetcher();
-      
+
       // Cache the result
       final expiry = DateTime.now().add(ttl ?? _defaultTTL);
-      _cache[key] = _QueryCacheEntry(
-        data: data,
-        expiry: expiry,
-      );
+      _cache[key] = _QueryCacheEntry(data: data, expiry: expiry);
 
       // Limit cache size
       if (_cache.length > _maxCacheSize) {
@@ -94,7 +91,9 @@ class QueryCacheService {
       }
 
       if (kDebugMode) {
-        if (kDebugMode) print('✅ Query Cache SET: $key (expires: ${expiry.toLocal()})');
+        if (kDebugMode) {
+          print('✅ Query Cache SET: $key (expires: ${expiry.toLocal()})');
+        }
       }
 
       return data;
@@ -121,14 +120,20 @@ class QueryCacheService {
   /// Invalidate multiple cache entries by pattern
   void invalidateByPattern(String pattern) {
     final regex = RegExp(pattern);
-    final keysToRemove = _cache.keys.where((key) => regex.hasMatch(key)).toList();
-    
+    final keysToRemove = _cache.keys
+        .where((key) => regex.hasMatch(key))
+        .toList();
+
     for (final key in keysToRemove) {
       _cache.remove(key);
     }
 
     if (kDebugMode && keysToRemove.isNotEmpty) {
-      if (kDebugMode) print('🗑️  Query Cache INVALIDATED (pattern): $pattern - ${keysToRemove.length} entries');
+      if (kDebugMode) {
+        print(
+          '🗑️  Query Cache INVALIDATED (pattern): $pattern - ${keysToRemove.length} entries',
+        );
+      }
     }
   }
 
@@ -185,7 +190,9 @@ class QueryCacheService {
     if (kDebugMode) print('\n╔════════════════════════════════════════╗');
     if (kDebugMode) print('║     🔍 QUERY CACHE STATISTICS         ║');
     if (kDebugMode) print('╠════════════════════════════════════════╣');
-    if (kDebugMode) print('║ Cached Queries: ${stats['total_cached']}/${stats['max_size']}');
+    if (kDebugMode) {
+      print('║ Cached Queries: ${stats['total_cached']}/${stats['max_size']}');
+    }
     if (kDebugMode) print('║ Expired: ${stats['expired_count']}');
     if (kDebugMode) print('║ Pending Requests: ${stats['pending_requests']}');
     if (kDebugMode) print('╚════════════════════════════════════════╝\n');
@@ -197,10 +204,7 @@ class _QueryCacheEntry {
   final dynamic data;
   final DateTime expiry;
 
-  _QueryCacheEntry({
-    required this.data,
-    required this.expiry,
-  });
+  _QueryCacheEntry({required this.data, required this.expiry});
 
   bool get isExpired => DateTime.now().isAfter(expiry);
 }

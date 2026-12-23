@@ -64,7 +64,9 @@ class SecureLogger {
   /// Validate URL security
   static void validateUrl(String url) {
     if (!isSecureUrl(url) && !kDebugMode) {
-      throw Exception('Insecure URL detected in production: Only HTTPS URLs are allowed');
+      throw Exception(
+        'Insecure URL detected in production: Only HTTPS URLs are allowed',
+      );
     }
   }
 }

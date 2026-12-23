@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/security/anti_tamper_guard.dart';
+import 'package:sipelorbedas2026/security/anti_tamper_guard.dart';
 
 void main() {
   setUpAll(() {
@@ -54,7 +54,10 @@ void main() {
     const secret = 'test-secret-key';
 
     test('correct hmac returns true', () {
-      final hmac = AntiTamperGuard.generateHmac(payload: payload, secret: secret);
+      final hmac = AntiTamperGuard.generateHmac(
+        payload: payload,
+        secret: secret,
+      );
       expect(
         AntiTamperGuard.verifyDataIntegrity(
           payload: payload,
@@ -66,7 +69,10 @@ void main() {
     });
 
     test('tampered payload returns false', () {
-      final hmac = AntiTamperGuard.generateHmac(payload: payload, secret: secret);
+      final hmac = AntiTamperGuard.generateHmac(
+        payload: payload,
+        secret: secret,
+      );
       expect(
         AntiTamperGuard.verifyDataIntegrity(
           payload: 'tampered-data',
@@ -78,7 +84,10 @@ void main() {
     });
 
     test('wrong secret returns false', () {
-      final hmac = AntiTamperGuard.generateHmac(payload: payload, secret: secret);
+      final hmac = AntiTamperGuard.generateHmac(
+        payload: payload,
+        secret: secret,
+      );
       expect(
         AntiTamperGuard.verifyDataIntegrity(
           payload: payload,
@@ -104,16 +113,15 @@ void main() {
   group('AntiTamperGuard.verifyConfigIntegrity', () {
     test('correct token returns true', () {
       expect(
-        AntiTamperGuard.verifyConfigIntegrity('sipelor-bedas-config-integrity-2026'),
+        AntiTamperGuard.verifyConfigIntegrity(
+          'sipelor-bedas-config-integrity-2026',
+        ),
         isTrue,
       );
     });
 
     test('wrong token returns false', () {
-      expect(
-        AntiTamperGuard.verifyConfigIntegrity('wrong-token'),
-        isFalse,
-      );
+      expect(AntiTamperGuard.verifyConfigIntegrity('wrong-token'), isFalse);
     });
 
     test('empty token returns false', () {
@@ -130,7 +138,10 @@ void main() {
     });
 
     test('none severity message says safe', () {
-      expect(AntiTamperGuard.getSeverityMessage(TamperSeverity.none), contains('aman'));
+      expect(
+        AntiTamperGuard.getSeverityMessage(TamperSeverity.none),
+        contains('aman'),
+      );
     });
 
     test('critical severity message mentions stop', () {

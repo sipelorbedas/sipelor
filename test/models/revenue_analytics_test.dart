@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/models/revenue_analytics.dart';
+import 'package:sipelorbedas2026/models/revenue_analytics.dart';
 
 void main() {
   group('RevenueAnalytics Model', () {
     final testDate = DateTime(2024, 1, 15);
-    
+
     final testAnalytics = RevenueAnalytics(
       period: testDate,
       totalRevenue: 10000000,
@@ -80,7 +80,7 @@ void main() {
 
   group('DailyRevenue Model', () {
     final testDate = DateTime(2024, 1, 15);
-    
+
     test('should create DailyRevenue with all fields', () {
       final dailyRevenue = DailyRevenue(
         date: testDate,
@@ -190,7 +190,7 @@ void main() {
 
   group('ReportConfig Model', () {
     final testDate = DateTime(2024, 1, 15);
-    
+
     final testConfig = ReportConfig(
       type: ReportType.revenue,
       frequency: ReportFrequency.weekly,
@@ -203,7 +203,10 @@ void main() {
     test('should create ReportConfig with all fields', () {
       expect(testConfig.type, ReportType.revenue);
       expect(testConfig.frequency, ReportFrequency.weekly);
-      expect(testConfig.recipients, ['admin@example.com', 'manager@example.com']);
+      expect(testConfig.recipients, [
+        'admin@example.com',
+        'manager@example.com',
+      ]);
       expect(testConfig.isActive, true);
       expect(testConfig.lastSent, testDate);
       expect(testConfig.nextScheduled, isNotNull);

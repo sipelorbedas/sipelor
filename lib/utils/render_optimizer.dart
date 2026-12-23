@@ -1,15 +1,15 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Render Optimizer
-/// 
+///
 /// Features:
 /// - Detect unnecessary rebuilds
 /// - Const widget helpers
 /// - Build counter for debugging
 /// - Rebuild boundary helpers
 /// - Performance tips
-/// 
+///
 /// Usage:
 /// ```dart
 /// // Detect rebuilds in debug mode
@@ -20,7 +20,7 @@ import 'package:flutter/material.dart';
 ///     return ...;
 ///   }
 /// }
-/// 
+///
 /// // Use RepaintBoundary for expensive widgets
 /// RenderOptimizer.withRepaintBoundary(
 ///   child: ExpensiveWidget(),
@@ -67,9 +67,7 @@ class RenderOptimizer {
     required Widget child,
     String? debugLabel,
   }) {
-    return RepaintBoundary(
-      child: child,
-    );
+    return RepaintBoundary(child: child);
   }
 
   /// Get build statistics
@@ -113,10 +111,7 @@ class RenderOptimizer {
   }
 
   /// Create a const widget if possible
-  static Widget constOrNot({
-    required Widget child,
-    required bool isConst,
-  }) {
+  static Widget constOrNot({required Widget child, required bool isConst}) {
     // This is mostly for documentation purposes
     // The actual const-ness is determined at compile time
     return child;
@@ -165,8 +160,8 @@ class _RebuildCounterState extends State<RebuildCounter> {
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               decoration: BoxDecoration(
                 color: _buildCount > 10
-                    ? Colors.red.withOpacity(0.8)
-                    : Colors.green.withOpacity(0.8),
+                    ? Colors.red.withValues(alpha: 0.8)
+                    : Colors.green.withValues(alpha: 0.8),
                 borderRadius: BorderRadius.circular(4),
               ),
               child: Text(
@@ -220,11 +215,7 @@ class OptimizedBuilder extends StatelessWidget {
   final Widget Function() builder;
   final List<Listenable>? listenables;
 
-  const OptimizedBuilder({
-    super.key,
-    required this.builder,
-    this.listenables,
-  });
+  const OptimizedBuilder({super.key, required this.builder, this.listenables});
 
   @override
   Widget build(BuildContext context) {

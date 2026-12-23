@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/security/data_integrity_verifier.dart';
+import 'package:sipelorbedas2026/security/data_integrity_verifier.dart';
 
 // Helper to compute HMAC for test verification
 

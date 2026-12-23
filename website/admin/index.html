@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Admin Panel — SIPELOR BEDAS</title>
-  <meta name="description" content="Panel Administrasi SIPELOR BEDAS — Sistem Pemesanan Lapangan Olahraga DISPORA Kabupaten Bandung" />
+  <meta name="description"
+    content="Panel Administrasi SIPELOR BEDAS — Sistem Pemesanan Lapangan Olahraga DISPORA Kabupaten Bandung" />
   <link rel="icon" href="images/sipelor.png" type="image/png" />
 
   <!-- Google Fonts: Mulish -->
@@ -13,7 +15,22 @@
 
   <!-- Admin Styles -->
   <link rel="stylesheet" href="css/admin.css" />
+  <style>
+    /* Prevent mobile zoom & layout shift during IME input */
+    input.form-control, select.form-control, textarea.form-control, input[type="text"], input[type="search"], input[type="password"] {
+      font-size: 16px !important;
+      touch-action: manipulation;
+    }
+  </style>
+
+  <!-- 🔐 SECURITY: DOMPurify for XSS protection -->
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js"></script>
+
+  <!-- 🗺️ LEAFLET MAPS (GIS Pemetaan Sarpras & Kepemudaan) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
+
 <body>
   <!-- App Root -->
   <div id="app">
@@ -41,7 +58,7 @@
       <div style="
         width:36px;height:36px;
         border:3px solid rgba(255,255,255,0.15);
-        border-top-color:#A855F7;
+        border-top-color:#F5C518;
         border-radius:50%;
         animation:spin 0.7s linear infinite;
       "></div>
@@ -49,8 +66,23 @@
   </div>
 
   <style>
-    @keyframes spin  { to { transform: rotate(360deg); } }
-    @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.06);
+      }
+    }
   </style>
 
   <!-- ═══════════════════════════════════════════
@@ -63,18 +95,28 @@
   <!-- Chart.js v4 -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
 
+  <!-- HTML5 QR Code Scanner & jsQR Decoder (Fast CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+
+  <!-- 🔐 SECURITY: Security utilities (XSS protection, safe rendering) -->
+  <script src="js/security-fixes.js"></script>
+
   <!-- ═══════════════════════════════════════════
-       APP CONFIG & API
+       APP CONFIG & API & REPORTS
   ════════════════════════════════════════════ -->
   <script src="js/config.js"></script>
   <script src="js/api.js"></script>
+  <script src="js/executive-report.js"></script>
 
   <!-- ═══════════════════════════════════════════
        VIEW MODULES
   ════════════════════════════════════════════ -->
   <script src="js/views/tournament.js"></script>
+  <script src="js/views/tickets.js"></script>
   <script src="js/views/dashboard.js"></script>
   <script src="js/views/bookings.js"></script>
+  <script src="js/views/checkin.js"></script>
   <script src="js/views/fields.js"></script>
   <script src="js/views/staff.js"></script>
   <script src="js/views/opd.js"></script>
@@ -86,6 +128,10 @@
   <script src="js/views/chat.js"></script>
   <script src="js/views/carousel.js"></script>
   <script src="js/views/popup.js"></script>
+  <script src="js/views/splash.js"></script>
+  <script src="js/views/sarpras_desa.js"></script>
+  <script src="js/views/atlet.js"></script>
+  <script src="js/views/kepemudaan.js"></script>
 
   <!-- ═══════════════════════════════════════════
        CORE APP (Router · Auth · Shell)
@@ -93,4 +139,5 @@
   ════════════════════════════════════════════ -->
   <script src="js/app.js"></script>
 </body>
+
 </html>

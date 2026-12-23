@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../services/supabase_service.dart';
 import '../../models/user_role.dart';
@@ -31,7 +31,7 @@ class _RoleCheckScreenState extends State<RoleCheckScreen> {
     try {
       final role = await SupabaseService.getCurrentUserRole();
       final user = SupabaseService.currentUser;
-      
+
       Map<String, dynamic>? profile;
       if (user != null) {
         profile = await SupabaseService.getUserProfile(user.id);
@@ -56,9 +56,7 @@ class _RoleCheckScreenState extends State<RoleCheckScreen> {
       appBar: AppBar(
         title: Text(
           'Role Check & Debug',
-          style: GoogleFonts.poppins(
-            fontWeight: FontWeight.w600,
-          ),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
         ),
         backgroundColor: const Color.fromARGB(255, 0, 113, 72),
         foregroundColor: Colors.white,
@@ -85,12 +83,10 @@ class _RoleCheckScreenState extends State<RoleCheckScreen> {
 
   Widget _buildRoleCard() {
     final isAdmin = _currentRole?.isAdmin ?? false;
-    
+
     return Card(
       elevation: 2,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
@@ -101,10 +97,7 @@ class _RoleCheckScreenState extends State<RoleCheckScreen> {
                     const Color.fromARGB(255, 0, 113, 72),
                     const Color.fromARGB(255, 0, 117, 164),
                   ]
-                : [
-                    Colors.blue.shade400,
-                    Colors.blue.shade600,
-                  ],
+                : [Colors.blue.shade400, Colors.blue.shade600],
           ),
         ),
         child: Column(
@@ -128,7 +121,7 @@ class _RoleCheckScreenState extends State<RoleCheckScreen> {
               'Current Role',
               style: GoogleFonts.mulish(
                 fontSize: 14,
-                color: Colors.white.withOpacity(0.9),
+                color: Colors.white.withValues(alpha: 0.9),
               ),
             ),
           ],
@@ -139,12 +132,10 @@ class _RoleCheckScreenState extends State<RoleCheckScreen> {
 
   Widget _buildUserInfoCard() {
     final user = SupabaseService.currentUser;
-    
+
     return Card(
       elevation: 2,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -190,10 +181,7 @@ class _RoleCheckScreenState extends State<RoleCheckScreen> {
           Expanded(
             child: Text(
               value,
-              style: GoogleFonts.mulish(
-                fontSize: 14,
-                color: Colors.black87,
-              ),
+              style: GoogleFonts.mulish(fontSize: 14, color: Colors.black87),
             ),
           ),
         ],
@@ -204,9 +192,7 @@ class _RoleCheckScreenState extends State<RoleCheckScreen> {
   Widget _buildActionsCard() {
     return Card(
       elevation: 2,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -259,12 +245,10 @@ class _RoleCheckScreenState extends State<RoleCheckScreen> {
 
   Widget _buildPermissionsCard() {
     final isAdmin = _currentRole?.isAdmin ?? false;
-    
+
     return Card(
       elevation: 2,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(

@@ -1,24 +1,25 @@
 /// Deep Link Handler Service for SIPELOR BEDAS
-/// 
+///
 /// Handles deep links from:
 /// - Email verification links (via web redirect page)
 /// - Password reset links
 /// - Magic link authentication
 /// - OAuth callbacks (Google, Apple, etc.)
-/// 
+///
 /// Deep link schemes:
 /// - sipelor://callback?code=XXX&type=signup  → PKCE flow (via web redirect page)
 /// - sipelor://callback#access_token=XXX       → Legacy implicit flow
 /// - sipelor://reset-password                  → Password reset
 /// - sipelor://auth/callback                   → Authentication callback
-/// - io.supabase.sipelor://login-callback      → OAuth callback
+/// - io.supabase.sipelorbedas2026://login-callback      → OAuth callback
 library;
 
 import 'dart:async';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:app_links/app_links.dart';
+import '../main.dart';
 
 class DeepLinkHandler {
   static final DeepLinkHandler _instance = DeepLinkHandler._internal();
@@ -29,28 +30,61 @@ class DeepLinkHandler {
   StreamSubscription<Uri>? _linkSubscription;
   BuildContext? _context;
 
+  /// Parse a deep link URI and return structured action data.
+  Map<String, String> parseDeepLink(Uri uri) {
+    final actionData = <String, String>{};
+
+    if (uri.path == '/reset-password' || uri.host == 'reset-password') {
+      actionData['action'] = 'reset-password';
+      if (uri.queryParameters.containsKey('token')) {
+        actionData['token'] = uri.queryParameters['token']!;
+      }
+      return actionData;
+    }
+
+    if (uri.path == '/verify-email' || uri.host == 'verify-email') {
+      actionData['action'] = 'verify-email';
+      if (uri.queryParameters.containsKey('token')) {
+        actionData['token'] = uri.queryParameters['token']!;
+      }
+      return actionData;
+    }
+
+    final segments = uri.pathSegments;
+    if (segments.length >= 2 && segments[0] == 'booking') {
+      actionData['action'] = 'booking-detail';
+      actionData['bookingId'] = segments[1];
+      return actionData;
+    }
+
+    return actionData;
+  }
+
   /// Initialize deep link handling
   Future<void> initialize(BuildContext context) async {
     _context = context;
 
     // Handle deep link when app is already running (foreground/background)
-    _linkSubscription = _appLinks.uriLinkStream.listen((uri) {
-      if (kDebugMode) {
-        if (kDebugMode) print('🔗 [DeepLink] Received while running: $uri');
-      }
-      _handleDeepLink(uri);
-    }, onError: (err) {
-      if (kDebugMode) {
-        if (kDebugMode) print('❌ [DeepLink] Stream error: $err');
-      }
-    });
+    _linkSubscription = _appLinks.uriLinkStream.listen(
+      (uri) {
+        if (kDebugMode) {
+          print('🔗 [DeepLink] Received while running: $uri');
+        }
+        _handleDeepLink(uri);
+      },
+      onError: (err) {
+        if (kDebugMode) {
+          print('❌ [DeepLink] Stream error: $err');
+        }
+      },
+    );
 
     // Handle deep link when app starts from terminated state
     try {
       final initialUri = await _appLinks.getInitialLink();
       if (initialUri != null) {
         if (kDebugMode) {
-          if (kDebugMode) print('🔗 [DeepLink] Initial (cold start): $initialUri');
+          print('🔗 [DeepLink] Initial (cold start): $initialUri');
         }
         // Small delay to ensure the app UI is fully ready
         await Future.delayed(const Duration(milliseconds: 500));
@@ -58,20 +92,27 @@ class DeepLinkHandler {
       }
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [DeepLink] Error getting initial link: $e');
+        print('❌ [DeepLink] Error getting initial link: $e');
       }
     }
   }
 
   /// Main deep link dispatcher
   Future<void> _handleDeepLink(Uri uri) async {
+    if (!isSupabaseInitialized) {
+      if (kDebugMode) {
+        print('⚠️  [DeepLink] Ignored because Supabase is not initialized');
+      }
+      return;
+    }
+
     if (kDebugMode) {
-      if (kDebugMode) print('🔗 [DeepLink] Processing: $uri');
-      if (kDebugMode) print('   Scheme : ${uri.scheme}');
-      if (kDebugMode) print('   Host   : ${uri.host}');
-      if (kDebugMode) print('   Path   : ${uri.path}');
-      if (kDebugMode) print('   Query  : ${uri.queryParameters}');
-      if (kDebugMode) print('   Fragment: ${uri.fragment}');
+      print('🔗 [DeepLink] Processing: $uri');
+      print('   Scheme : ${uri.scheme}');
+      print('   Host   : ${uri.host}');
+      print('   Path   : ${uri.path}');
+      print('   Query  : ${uri.queryParameters}');
+      print('   Fragment: ${uri.fragment}');
     }
 
     try {
@@ -86,7 +127,8 @@ class DeepLinkHandler {
 
       final type = uri.queryParameters['type'] ?? fragmentParams['type'];
       final error = uri.queryParameters['error'] ?? fragmentParams['error'];
-      final errorDescription = uri.queryParameters['error_description'] ??
+      final errorDescription =
+          uri.queryParameters['error_description'] ??
           fragmentParams['error_description'];
 
       // ── Error first ─────────────────────────────────────────────────────────
@@ -95,8 +137,8 @@ class DeepLinkHandler {
         return;
       }
 
-      // ── OAuth callback (io.supabase.sipelor://login-callback) ────────────────
-      if (uri.scheme == 'io.supabase.sipelor' && uri.host == 'login-callback') {
+      // ── OAuth callback (io.supabase.sipelorbedas2026://login-callback) ────────────────
+      if (uri.scheme == 'io.supabase.sipelorbedas2026' && uri.host == 'login-callback') {
         await _handleOAuthCallback(uri);
         return;
       }
@@ -108,7 +150,8 @@ class DeepLinkHandler {
       }
 
       // ── Auth / email verification callback ──────────────────────────────────
-      final isCallbackPath = uri.path == '/callback' ||
+      final isCallbackPath =
+          uri.path == '/callback' ||
           uri.path == '/auth/callback' ||
           uri.host == 'callback' ||
           uri.host == 'auth';
@@ -119,11 +162,13 @@ class DeepLinkHandler {
       }
 
       if (kDebugMode) {
-        if (kDebugMode) print('⚠️  [DeepLink] Unhandled path: ${uri.path}, host: ${uri.host}');
+        print(
+          '⚠️  [DeepLink] Unhandled path: ${uri.path}, host: ${uri.host}',
+        );
       }
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [DeepLink] Unhandled exception: $e');
+        print('❌ [DeepLink] Unhandled exception: $e');
       }
       _showError('Error membuka link: $e');
     }
@@ -142,7 +187,7 @@ class DeepLinkHandler {
     Map<String, String> fragmentParams,
   ) async {
     if (kDebugMode) {
-      if (kDebugMode) print('🔐 [DeepLink] Auth callback — type: $type');
+      print('🔐 [DeepLink] Auth callback — type: $type');
     }
 
     try {
@@ -155,21 +200,41 @@ class DeepLinkHandler {
       if (hasCode) {
         // ── PKCE flow: exchange code for session ─────────────────────────────
         if (kDebugMode) {
-          if (kDebugMode) print('🔑 [DeepLink] PKCE flow — exchanging code...');
+          print('🔑 [DeepLink] PKCE flow — exchanging code...');
         }
-        await supabase.auth.getSessionFromUrl(uri);
+        try {
+          await supabase.auth.getSessionFromUrl(uri);
+        } on AuthException catch (e) {
+          if (e.message.contains('Code verifier') || e.message.contains('code verifier')) {
+            if (kDebugMode) {
+              print(
+                'ℹ️ [DeepLink] Code verifier missing from local storage, checking if session is already active...',
+              );
+            }
+            if (supabase.auth.currentSession == null) {
+              await Future.delayed(const Duration(milliseconds: 500));
+              if (supabase.auth.currentSession == null) {
+                rethrow;
+              }
+            }
+          } else {
+            rethrow;
+          }
+        }
       } else if (hasAccessToken) {
         // ── Implicit flow: set session from tokens in fragment ───────────────
         if (kDebugMode) {
-          if (kDebugMode) print('🔑 [DeepLink] Implicit flow — setting session from tokens...');
+          print(
+            '🔑 [DeepLink] Implicit flow — setting session from tokens...',
+          );
         }
         await supabase.auth.getSessionFromUrl(uri);
       } else {
         if (kDebugMode) {
-          if (kDebugMode) {
-            print('⚠️  [DeepLink] Auth callback received with no code or token. '
-              'Checking current session...');
-          }
+          print(
+            '⚠️  [DeepLink] Auth callback received with no code or token. '
+            'Checking current session...',
+          );
         }
         // Maybe the session was already set by Supabase SDK — check and navigate
         final session = supabase.auth.currentSession;
@@ -183,7 +248,9 @@ class DeepLinkHandler {
       // ── Navigate based on type ───────────────────────────────────────────────
       if (type == 'recovery') {
         if (kDebugMode) {
-          if (kDebugMode) print('🔑 [DeepLink] Password recovery — navigating to reset screen');
+          print(
+            '🔑 [DeepLink] Password recovery — navigating to reset screen',
+          );
         }
         _navigateToResetPassword();
       } else {
@@ -191,18 +258,18 @@ class DeepLinkHandler {
         final successMsg = type == 'signup'
             ? 'Email berhasil diverifikasi! 🎉'
             : type == 'email_change'
-                ? 'Email berhasil diubah!'
-                : 'Login berhasil!';
+            ? 'Email berhasil diubah!'
+            : 'Login berhasil!';
 
         if (kDebugMode) {
-          if (kDebugMode) print('✅ [DeepLink] Auth success — type: $type');
+          print('✅ [DeepLink] Auth success — type: $type');
         }
         _showSuccess(successMsg);
         _navigateToHome();
       }
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [DeepLink] Auth callback error: $e');
+        print('❌ [DeepLink] Auth callback error: $e');
       }
       _showError('Gagal memverifikasi: $e');
     }
@@ -211,15 +278,42 @@ class DeepLinkHandler {
   /// Handle password reset callback
   Future<void> _handlePasswordReset(Uri uri) async {
     if (kDebugMode) {
-      if (kDebugMode) print('🔑 [DeepLink] Password reset callback');
+      print('🔑 [DeepLink] Password reset callback');
     }
 
     try {
       final supabase = Supabase.instance.client;
-      final response = await supabase.auth.getSessionFromUrl(uri);
+      Session? session;
+
+      try {
+        final response = await supabase.auth.getSessionFromUrl(uri);
+        session = response.session;
+      } on AuthException catch (e) {
+        if (e.message.contains('Code verifier') || e.message.contains('code verifier')) {
+          if (kDebugMode) {
+            print(
+              'ℹ️ [DeepLink] Code verifier missing during password reset, checking session...',
+            );
+          }
+          session = supabase.auth.currentSession;
+          if (session == null) {
+            await Future.delayed(const Duration(milliseconds: 500));
+            session = supabase.auth.currentSession;
+          }
+          if (session == null) {
+            rethrow;
+          }
+        } else {
+          rethrow;
+        }
+      }
+
+      final activeSession = session;
 
       if (kDebugMode) {
-        if (kDebugMode) print('✅ [DeepLink] Password reset session set for ${response.session.user.email}');
+        print(
+          '✅ [DeepLink] Password reset session set for ${activeSession.user.email}',
+        );
       }
 
       await Future.delayed(const Duration(milliseconds: 300));
@@ -227,12 +321,12 @@ class DeepLinkHandler {
       if (_context != null && _context!.mounted) {
         Navigator.of(_context!).pushReplacementNamed(
           '/reset-password',
-          arguments: {'token': response.session.accessToken},
+          arguments: {'token': activeSession.accessToken},
         );
       }
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [DeepLink] Password reset error: $e');
+        print('❌ [DeepLink] Password reset error: $e');
       }
       _showError('Gagal membuka halaman reset password: $e');
     }
@@ -241,21 +335,55 @@ class DeepLinkHandler {
   /// Handle OAuth callback (Google, Apple, Facebook)
   Future<void> _handleOAuthCallback(Uri uri) async {
     if (kDebugMode) {
-      if (kDebugMode) print('🔐 [DeepLink] OAuth callback: $uri');
+      print('🔐 [DeepLink] OAuth callback: $uri');
     }
 
     try {
+      final supabase = Supabase.instance.client;
+
+      // If we already have a session, we don't need to do anything, just navigate to home
+      if (supabase.auth.currentSession != null) {
+        if (kDebugMode) {
+          print('✅ [DeepLink] OAuth session already exists. Navigating to home.');
+        }
+        _showSuccess('Login berhasil!');
+        _navigateToHome();
+        return;
+      }
+
+      // Explicitly process the URL to exchange code/tokens for session
+      try {
+        await supabase.auth.getSessionFromUrl(uri);
+      } on AuthException catch (e) {
+        if (e.message.contains('Code verifier') || e.message.contains('code verifier')) {
+          if (kDebugMode) {
+            print(
+              'ℹ️ [DeepLink] Code verifier missing from local storage, checking if session was established by SDK...',
+            );
+          }
+          if (supabase.auth.currentSession == null) {
+            // Wait a brief moment just in case the SDK is still writing it
+            await Future.delayed(const Duration(milliseconds: 500));
+            if (supabase.auth.currentSession == null) {
+              rethrow;
+            }
+          }
+        } else {
+          rethrow;
+        }
+      }
+
       await Future.delayed(const Duration(milliseconds: 800));
 
       // Retry up to 3 times waiting for Supabase to set the session
       for (int attempt = 1; attempt <= 3; attempt++) {
-        final session = Supabase.instance.client.auth.currentSession;
+        final session = supabase.auth.currentSession;
         if (session != null) {
           if (kDebugMode) {
-            if (kDebugMode) {
-              print('✅ [DeepLink] OAuth session established '
-                '(attempt $attempt) — ${session.user.email}');
-            }
+            print(
+              '✅ [DeepLink] OAuth session established '
+              '(attempt $attempt) — ${session.user.email}',
+            );
           }
           await Future.delayed(const Duration(milliseconds: 200));
           _showSuccess('Login berhasil!');
@@ -264,13 +392,15 @@ class DeepLinkHandler {
         }
 
         if (kDebugMode) {
-          if (kDebugMode) print('⏳ [DeepLink] OAuth session not ready, attempt $attempt/3');
+          print('⏳ [DeepLink] OAuth session not ready, attempt $attempt/3');
         }
-        if (attempt < 3) await Future.delayed(const Duration(milliseconds: 500));
+        if (attempt < 3) {
+          await Future.delayed(const Duration(milliseconds: 500));
+        }
       }
 
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [DeepLink] OAuth — no session after 3 attempts');
+        print('❌ [DeepLink] OAuth — no session after 3 attempts');
       }
       _showError('Login gagal. Silakan coba lagi.');
       if (_context != null && _context!.mounted) {
@@ -278,7 +408,7 @@ class DeepLinkHandler {
       }
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [DeepLink] OAuth error: $e');
+        print('❌ [DeepLink] OAuth error: $e');
       }
       _showError('Error saat login: $e');
       if (_context != null && _context!.mounted) {
@@ -290,15 +420,16 @@ class DeepLinkHandler {
   /// Handle error parameter in deep link URL
   void _handleError(String error, String? description) {
     if (kDebugMode) {
-      if (kDebugMode) print('❌ [DeepLink] Error param: $error — $description');
+      print('❌ [DeepLink] Error param: $error — $description');
     }
 
-    final message = description ??
+    final message =
+        description ??
         (error == 'access_denied'
             ? 'Akses ditolak'
             : error == 'invalid_request'
-                ? 'Link tidak valid atau sudah kedaluwarsa'
-                : 'Terjadi kesalahan');
+            ? 'Link tidak valid atau sudah kedaluwarsa'
+            : 'Terjadi kesalahan');
 
     _showError(message);
   }
@@ -308,10 +439,9 @@ class DeepLinkHandler {
   void _navigateToHome() {
     Future.delayed(const Duration(milliseconds: 300), () {
       if (_context != null && _context!.mounted) {
-        Navigator.of(_context!).pushNamedAndRemoveUntil(
-          '/home',
-          (route) => false,
-        );
+        Navigator.of(
+          _context!,
+        ).pushNamedAndRemoveUntil('/home', (route) => false);
       }
     });
   }
@@ -319,10 +449,9 @@ class DeepLinkHandler {
   void _navigateToResetPassword() {
     Future.delayed(const Duration(milliseconds: 300), () {
       if (_context != null && _context!.mounted) {
-        Navigator.of(_context!).pushNamedAndRemoveUntil(
-          '/reset-password',
-          (route) => false,
-        );
+        Navigator.of(
+          _context!,
+        ).pushNamedAndRemoveUntil('/reset-password', (route) => false);
       }
     });
   }

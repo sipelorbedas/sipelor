@@ -1,17 +1,21 @@
 /// Pricing / booking mode — derived from the field's [Field.satuan] value.
 enum BookingMode {
-  perJam,    // default — charged per hour
-  perSesi,   // flat fee per session (e.g. "per sesi")
-  harian,    // flat fee per day (e.g. "per hari" / "per pertandingan")
-  perOrang;  // charged per person per hour (e.g. "per orang")
+  perJam, // default — charged per hour
+  perSesi, // flat fee per session (e.g. "per sesi")
+  harian, // flat fee per day (e.g. "per hari" / "per pertandingan")
+  perOrang; // charged per person per hour (e.g. "per orang")
 
   /// Derive the booking mode from a raw [satuan] string stored in the DB.
   static BookingMode fromSatuan(String? satuan) {
     final s = (satuan ?? '').toLowerCase().trim();
-    if (s.contains('orang'))                         return BookingMode.perOrang;
-    if (s.contains('sesi') || s.contains('2jam') || s.contains('2 jam')) return BookingMode.perSesi;
-    if (s.contains('hari') || s.contains('pertandingan') ||
-        s.contains('resepsi') || s.contains('harian')) {
+    if (s.contains('orang')) return BookingMode.perOrang;
+    if (s.contains('sesi') || s.contains('2jam') || s.contains('2 jam')) {
+      return BookingMode.perSesi;
+    }
+    if (s.contains('hari') ||
+        s.contains('pertandingan') ||
+        s.contains('resepsi') ||
+        s.contains('harian')) {
       return BookingMode.harian;
     }
     return BookingMode.perJam;
@@ -90,7 +94,8 @@ enum FieldStatus {
 /// Field model for sports field/venue
 class Field {
   final String id;
-  final String? venueId; // Note: This column doesn't exist in database, will always be null. Use field.id as venueId when needed.
+  final String?
+  venueId; // Note: This column doesn't exist in database, will always be null. Use field.id as venueId when needed.
   final String venueName;
   final String venueType;
   final String area;
@@ -157,7 +162,9 @@ class Field {
       status = FieldStatus.fromString(json['status'] as String);
     } else if (json['is_active'] != null) {
       // Backward compatibility: convert is_active to status
-      status = (json['is_active'] as bool) ? FieldStatus.available : FieldStatus.maintenance;
+      status = (json['is_active'] as bool)
+          ? FieldStatus.available
+          : FieldStatus.maintenance;
     }
 
     return Field(
@@ -172,8 +179,12 @@ class Field {
       pricePerHour: (json['price_per_hour'] as num?)?.toInt() ?? 0,
       status: status,
       imageUrls: imageUrls,
-      latitude: json['latitude'] != null ? (json['latitude'] as num).toDouble() : null,
-      longitude: json['longitude'] != null ? (json['longitude'] as num).toDouble() : null,
+      latitude: json['latitude'] != null
+          ? (json['latitude'] as num).toDouble()
+          : null,
+      longitude: json['longitude'] != null
+          ? (json['longitude'] as num).toDouble()
+          : null,
       ukuranLapangan: json['ukuran_lapangan'] as String?,
       kapasitas: json['kapasitas'] as String?,
       tempatParkir: json['tempat_parkir'] as bool?,

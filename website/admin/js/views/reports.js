@@ -211,7 +211,9 @@ function _buildPreview(rep) {
     <!-- Paper Header -->
     <div class="report-paper-header">
       <div class="rph-left">
-        <div class="rph-logo">🏟️</div>
+        <div class="rph-logo" style="background:none;padding:0;">
+          <img src="images/sipelor.png" alt="Logo SIPELOR" style="width:52px;height:52px;object-fit:contain;" />
+        </div>
         <div>
           <div class="rph-org">PEMERINTAH KABUPATEN BANDUNG</div>
           <div class="rph-dept">DINAS KEPEMUDAAN DAN OLAHRAGA</div>
@@ -300,7 +302,7 @@ function _renderSummaryPreview(d) {
         <td>${f.venue_type}</td>
         <td>${f.area || '—'}</td>
         <td style="color:var(--success);font-weight:600;">${fmtRp(f.price_per_hour)}</td>
-        <td>${f.status === 'available' ? '<span style="color:#10B981;font-weight:700;">● Tersedia</span>' :
+        <td>${f.status === 'available' ? '<span style="color:#10B981;font-weight:700;">● Available</span>' :
               f.status === 'maintenance' ? '<span style="color:#F59E0B;font-weight:700;">● Maintenance</span>' :
               '<span style="color:#EF4444;font-weight:700;">● Booked</span>'}</td>
       </tr>`).join('')}
@@ -419,7 +421,7 @@ function _renderRevenuePreview(d) {
         <td style="font-weight:600;">${f.venue_name}</td>
         <td>${f.venue_type}</td>
         <td style="font-weight:700;color:var(--success);">${fmtRp(f.price_per_hour)}</td>
-        <td>${f.status === 'available' ? '✅ Tersedia' : f.status === 'maintenance' ? '🔧 Maintenance' : '📅 Booked'}</td>
+        <td>${f.status === 'available' ? '✅ Available' : f.status === 'maintenance' ? '🔧 Maintenance' : '📅 Booked'}</td>
       </tr>`).join('')}
     </tbody>
   </table>`;
@@ -498,11 +500,55 @@ window.printReport = function() {
   const adminName = currentUser?.name || 'Admin';
 
   const html = _buildPrintHtml({ type, typeLabel, from, to, data, generatedAt, adminName });
-  const win  = window.open('', '_blank', 'width=900,height=700');
-  if (!win) { showToast('Pop-up diblokir browser. Izinkan pop-up untuk mencetak.', 'warning'); return; }
-  win.document.write(html);
-  win.document.close();
-  win.onload = () => { win.focus(); win.print(); };
+  let win = null;
+  try {
+    win = window.open('', '_blank', 'width=900,height=700');
+  } catch (e) {
+    win = null;
+  }
+
+  if (win && !win.closed) {
+    try {
+      win.document.open();
+      win.document.write(html);
+      win.document.close();
+      win.onload = () => { win.focus(); win.print(); };
+      return;
+    } catch (e) {
+      console.warn('Gagal menulis ke popup window, mencoba fallback iframe...', e);
+    }
+  }
+
+  // Fallback: Cetak via iframe jika popup diblokir
+  try {
+    const printIframe = document.createElement('iframe');
+    printIframe.style.position = 'fixed';
+    printIframe.style.right = '0';
+    printIframe.style.bottom = '0';
+    printIframe.style.width = '0';
+    printIframe.style.height = '0';
+    printIframe.style.border = '0';
+    document.body.appendChild(printIframe);
+
+    const pri = printIframe.contentWindow || printIframe.contentDocument;
+    const pDoc = pri.document || pri;
+    pDoc.open();
+    pDoc.write(html);
+    pDoc.close();
+
+    setTimeout(() => {
+      try {
+        (printIframe.contentWindow || printIframe).focus();
+        (printIframe.contentWindow || printIframe).print();
+      } catch (err) {
+        showToast('Gagal mencetak: ' + err.message, 'error');
+      } finally {
+        setTimeout(() => printIframe.remove(), 2000);
+      }
+    }, 400);
+  } catch (err) {
+    showToast('Pop-up diblokir browser. Izinkan pop-up untuk mencetak.', 'warning');
+  }
 };
 
 function _buildPrintHtml({ type, typeLabel, from, to, data, generatedAt, adminName }) {
@@ -522,26 +568,27 @@ function _buildPrintHtml({ type, typeLabel, from, to, data, generatedAt, adminNa
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; color: #111; line-height: 1.5; padding: 20mm 18mm; }
-    .header { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 12px; border-bottom: 3px solid #7C3AED; margin-bottom: 18px; }
+    .header { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 12px; border-bottom: 3px solid #0A2550; margin-bottom: 18px; }
     .header-left { display: flex; align-items: center; gap: 12px; }
-    .logo-box { width: 52px; height: 52px; background: linear-gradient(135deg,#D946EF,#F97316); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 26px; }
+    .logo-box { width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .logo-box img { width: 100%; height: 100%; object-fit: contain; }
     .org-name { font-size: 8.5pt; font-weight: 700; color: #555; text-transform: uppercase; letter-spacing: 0.5px; }
-    .dept-name { font-size: 11pt; font-weight: 800; color: #1A1535; }
-    .sys-name  { font-size: 9pt; color: #7C3AED; font-weight: 600; }
+    .dept-name { font-size: 11pt; font-weight: 800; color: #0A2550; }
+    .sys-name  { font-size: 9pt; color: #1565D8; font-weight: 600; }
     .header-right { text-align: right; }
-    .rep-type   { font-size: 16pt; font-weight: 900; color: #1A1535; text-transform: uppercase; }
+    .rep-type   { font-size: 16pt; font-weight: 900; color: #0A2550; text-transform: uppercase; }
     .rep-period { font-size: 10pt; color: #555; margin-top: 4px; }
     .rep-num    { font-size: 9pt; color: #888; margin-top: 2px; }
-    h2 { font-size: 12pt; font-weight: 800; color: #1A1535; border-bottom: 1.5px solid #E8EDF5; padding-bottom: 6px; margin: 18px 0 10px; }
+    h2 { font-size: 12pt; font-weight: 800; color: #0A2550; border-bottom: 1.5px solid #E2E8F0; padding-bottom: 6px; margin: 18px 0 10px; }
     .kpi-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 16px; }
-    .kpi-card { border: 1.5px solid #E8EDF5; border-radius: 8px; padding: 12px 14px; background: #FAFAFA; }
+    .kpi-card { border: 1.5px solid #E2E8F0; border-radius: 8px; padding: 12px 14px; background: #F8FAFC; }
     .kpi-label { font-size: 9pt; color: #666; margin-bottom: 2px; }
     .kpi-value { font-size: 16pt; font-weight: 900; }
     table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 10pt; }
-    th { background: #7C3AED; color: #fff; padding: 7px 8px; text-align: left; font-size: 9.5pt; font-weight: 700; }
-    td { padding: 6px 8px; border-bottom: 1px solid #E8EDF5; vertical-align: top; }
-    tr:nth-child(even) td { background: #F9F8FF; }
-    .total-row td { background: #EDE8FF !important; font-weight: 700; border-top: 2px solid #7C3AED; }
+    th { background: #0A2550; color: #fff; padding: 7px 8px; text-align: left; font-size: 9.5pt; font-weight: 700; }
+    td { padding: 6px 8px; border-bottom: 1px solid #E2E8F0; vertical-align: top; }
+    tr:nth-child(even) td { background: #F4F7FC; }
+    .total-row td { background: #EFF6FF !important; font-weight: 700; border-top: 2px solid #1565D8; }
     .bar-wrap { height: 7px; background: #E8EDF5; border-radius: 4px; overflow: hidden; min-width: 80px; }
     .bar-fill { height: 100%; border-radius: 4px; }
     .footer { border-top: 1px solid #ccc; margin-top: 24px; padding-top: 8px; display: flex; justify-content: space-between; font-size: 8.5pt; color: #888; }
@@ -560,7 +607,9 @@ function _buildPrintHtml({ type, typeLabel, from, to, data, generatedAt, adminNa
   <!-- Header -->
   <div class="header">
     <div class="header-left">
-      <div class="logo-box">🏟️</div>
+      <div class="logo-box">
+        <img src="${new URL('images/sipelor.png', window.location.href).href}" alt="Logo SIPELOR" />
+      </div>
       <div>
         <div class="org-name">Pemerintah Kabupaten Bandung</div>
         <div class="dept-name">Dinas Kepemudaan dan Olahraga</div>
@@ -634,7 +683,7 @@ function _printSummary(d) {
       <td style="font-weight:700;">${f.venue_name}</td><td>${f.venue_type}</td><td>${f.area||'—'}</td>
       <td style="font-weight:700;color:#059669;">${fmtRp(f.price_per_hour)}</td>
       <td class="${f.status==='available'?'badge-ok':f.status==='maintenance'?'badge-warn':'badge-err'}">${
-        f.status==='available'?'✅ Tersedia':f.status==='maintenance'?'🔧 Maintenance':'📅 Booked'}</td>
+        f.status==='available'?'✅ Available':f.status==='maintenance'?'🔧 Maintenance':'📅 Booked'}</td>
     </tr>`).join('')}
   </tbody></table>`;
 }
@@ -694,7 +743,7 @@ function _printRevenue(d) {
     <td style="font-weight:700;">${f.venue_name}</td><td>${f.venue_type}</td>
     <td style="font-weight:700;color:#059669;">${fmtRp(f.price_per_hour)}</td>
     <td class="${f.status==='available'?'badge-ok':f.status==='maintenance'?'badge-warn':'badge-err'}">${
-      f.status==='available'?'✅ Tersedia':f.status==='maintenance'?'🔧 Maintenance':'📅 Booked'}</td>
+      f.status==='available'?'✅ Available':f.status==='maintenance'?'🔧 Maintenance':'📅 Booked'}</td>
   </tr>`).join('')}</tbody></table>`;
 }
 

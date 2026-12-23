@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../services/supabase_service.dart';
 import '../models/user_role.dart';
 
@@ -27,10 +27,12 @@ class AuthGuard {
 
     final isAdmin = await SupabaseService.isAdmin();
     if (!isAdmin) {
-      if (showError) {
+      if (showError && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Akses ditolak. Hanya admin yang dapat mengakses halaman ini.'),
+            content: Text(
+              'Akses ditolak. Hanya admin yang dapat mengakses halaman ini.',
+            ),
             backgroundColor: Colors.red,
           ),
         );
@@ -51,7 +53,9 @@ class AuthGuard {
     // Check if context is still mounted
     if (!context.mounted) {
       if (kDebugMode) {
-        if (kDebugMode) print('⚠️  [AuthGuard] Context not mounted, skipping navigation');
+        if (kDebugMode) {
+          print('⚠️  [AuthGuard] Context not mounted, skipping navigation');
+        }
       }
       return;
     }
@@ -68,12 +72,14 @@ class AuthGuard {
     if (user != null) {
       SupabaseService.clearProfileCache(user.id);
       if (kDebugMode) {
-        if (kDebugMode) print('🔄 [AuthGuard] Cleared profile cache for user: ${user.id}');
+        if (kDebugMode) {
+          print('🔄 [AuthGuard] Cleared profile cache for user: ${user.id}');
+        }
       }
     }
 
     final role = await SupabaseService.getCurrentUserRole();
-    
+
     if (kDebugMode) {
       if (kDebugMode) print('🔍 [AuthGuard] User role: ${role.toString()}');
       if (kDebugMode) print('🔍 [AuthGuard] Is admin: ${role.isAdmin}');
@@ -83,13 +89,19 @@ class AuthGuard {
     // Check context again after async operation
     if (!context.mounted) {
       if (kDebugMode) {
-        if (kDebugMode) print('⚠️  [AuthGuard] Context not mounted after role check, skipping navigation');
+        if (kDebugMode) {
+          print(
+            '⚠️  [AuthGuard] Context not mounted after role check, skipping navigation',
+          );
+        }
       }
       return;
     }
-    
+
     if (kDebugMode) {
-      if (kDebugMode) print('✅ [AuthGuard] Role: ${role.displayName}, navigating to home');
+      if (kDebugMode) {
+        print('✅ [AuthGuard] Role: ${role.displayName}, navigating to home');
+      }
     }
     // Admin panel tersedia via web browser (website/admin/)
     // Flutter app semua user diarahkan ke home
@@ -99,10 +111,7 @@ class AuthGuard {
   }
 
   /// Widget wrapper that checks admin access
-  static Widget adminOnly({
-    required Widget child,
-    Widget? fallback,
-  }) {
+  static Widget adminOnly({required Widget child, Widget? fallback}) {
     return FutureBuilder<bool>(
       future: SupabaseService.isAdmin(),
       builder: (context, snapshot) {
@@ -114,66 +123,59 @@ class AuthGuard {
           return child;
         }
 
-        return fallback ?? 
-          Builder(
-            builder: (context) => Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(
-                    Icons.lock_outline,
-                    size: 64,
-                    color: Colors.grey,
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'Akses Ditolak',
-                    style: Theme.of(context).textTheme.headlineSmall,
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Hanya admin yang dapat mengakses halaman ini.',
-                    style: TextStyle(color: Colors.grey),
-                  ),
-                ],
-              ),
-            ),
-          );
-      },
-    );
-  }
-
-  /// Widget wrapper that checks authentication
-  static Widget authRequired({
-    required Widget child,
-    Widget? fallback,
-  }) {
-    return SupabaseService.isLoggedIn
-        ? child
-        : fallback ??
+        return fallback ??
             Builder(
               builder: (context) => Center(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     const Icon(
-                      Icons.login,
+                      Icons.lock_outline,
                       size: 64,
                       color: Colors.grey,
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      'Login Diperlukan',
+                      'Akses Ditolak',
                       style: Theme.of(context).textTheme.headlineSmall,
                     ),
                     const SizedBox(height: 8),
                     const Text(
-                      'Silakan login untuk melanjutkan.',
+                      'Hanya admin yang dapat mengakses halaman ini.',
                       style: TextStyle(color: Colors.grey),
                     ),
                   ],
                 ),
               ),
             );
+      },
+    );
+  }
+
+  /// Widget wrapper that checks authentication
+  static Widget authRequired({required Widget child, Widget? fallback}) {
+    return SupabaseService.isLoggedIn
+        ? child
+        : fallback ??
+              Builder(
+                builder: (context) => Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(Icons.login, size: 64, color: Colors.grey),
+                      const SizedBox(height: 16),
+                      Text(
+                        'Login Diperlukan',
+                        style: Theme.of(context).textTheme.headlineSmall,
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Silakan login untuk melanjutkan.',
+                        style: TextStyle(color: Colors.grey),
+                      ),
+                    ],
+                  ),
+                ),
+              );
   }
 }

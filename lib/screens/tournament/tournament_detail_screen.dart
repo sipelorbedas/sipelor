@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -95,8 +95,13 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen>
     }
   }
 
-  Future<void> _loadSportData(String sportId, {bool forceReload = false}) async {
-    if (!forceReload && _matchesCache.containsKey(sportId)) return; // already loaded
+  Future<void> _loadSportData(
+    String sportId, {
+    bool forceReload = false,
+  }) async {
+    if (!forceReload && _matchesCache.containsKey(sportId)) {
+      return; // already loaded
+    }
     setState(() => _contentLoading = true);
 
     final results = await Future.wait([
@@ -108,7 +113,9 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen>
     if (mounted) {
       // Auto-resolve knockout bracket: winners fill the next round's 'Menunggu' slots.
       final rawMatches = results[0] as List<TournamentMatch>;
-      _matchesCache[sportId] = TournamentService.resolveKnockoutBracket(rawMatches);
+      _matchesCache[sportId] = TournamentService.resolveKnockoutBracket(
+        rawMatches,
+      );
       _standingsCache[sportId] = results[1] as List<TournamentStanding>;
       _teamsCache[sportId] = results[2] as List<TournamentTeam>;
       setState(() => _contentLoading = false);
@@ -128,8 +135,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen>
   List<TournamentTeam> get _currentTeams =>
       _teamsCache[_currentSport?.id] ?? [];
 
-  bool get _isLoggedIn =>
-      Supabase.instance.client.auth.currentUser != null;
+  bool get _isLoggedIn => Supabase.instance.client.auth.currentUser != null;
 
   /// Status selain completed & cancelled masih bisa di-tap (dengan pesan)
   bool get _canShowRegisterButton {
@@ -146,7 +152,8 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen>
         icon: Icons.schedule_rounded,
         iconColor: const Color(0xFFFFB300),
         title: 'Pendaftaran Belum Dibuka',
-        message: 'Pendaftaran tim untuk turnamen ini belum dibuka oleh admin. '
+        message:
+            'Pendaftaran tim untuk turnamen ini belum dibuka oleh admin. '
             'Pantau terus informasi terbaru di halaman ini.',
       );
       return;
@@ -158,7 +165,8 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen>
         icon: Icons.sports_score_rounded,
         iconColor: const Color(0xFF2196F3),
         title: 'Turnamen Sedang Berlangsung',
-        message: 'Pendaftaran sudah ditutup karena turnamen sedang berlangsung.',
+        message:
+            'Pendaftaran sudah ditutup karena turnamen sedang berlangsung.',
       );
       return;
     }
@@ -259,7 +267,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen>
               onPressed: _goToRegistration,
               backgroundColor: widget.tournament.status == 'open'
                   ? const Color(0xFFFFB300)
-                  : const Color(0xFFFFB300).withOpacity(0.7),
+                  : const Color(0xFFFFB300).withValues(alpha: 0.7),
               foregroundColor: Colors.white,
               icon: const Icon(Icons.how_to_reg_rounded),
               label: Text(
@@ -269,7 +277,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen>
             )
           : null,
       body: NestedScrollView(
-        headerSliverBuilder: (_, __) => [
+        headerSliverBuilder: (_, _) => [
           _buildSliverAppBar(),
           _buildInfoSliver(),
           if (!_sportsLoading && _sports.isNotEmpty)
@@ -280,9 +288,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen>
           color: _cupAmber,
           onRefresh: () => _loadSports(refresh: true),
           child: _contentLoading
-              ? const Center(
-                  child: CircularProgressIndicator(color: _cupAmber),
-                )
+              ? const Center(child: CircularProgressIndicator(color: _cupAmber))
               : TabBarView(
                   controller: _tabController,
                   children: [
@@ -327,7 +333,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen>
       return Image.network(
         t.posterUrl!,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => _buildPosterFallback(t),
+        errorBuilder: (_, _, _) => _buildPosterFallback(t),
       );
     }
     return _buildPosterFallback(t);
@@ -423,8 +429,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen>
               _DetailInfoRow(
                 icon: Icons.access_time_outlined,
                 label: 'Status Pendaftaran',
-                value:
-                    'Tutup ${dateFmt.format(t.registrationDeadline!)}',
+                value: 'Tutup ${dateFmt.format(t.registrationDeadline!)}',
                 valueColor: t.status == 'open'
                     ? const Color(0xFF4CAF50)
                     : AppColors.secondaryDark,
@@ -462,7 +467,9 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen>
                   final sport = _sports[i];
                   final selected = i == _selectedSportIndex;
                   return Padding(
-                    padding: EdgeInsets.only(right: i < _sports.length - 1 ? 8 : 0),
+                    padding: EdgeInsets.only(
+                      right: i < _sports.length - 1 ? 8 : 0,
+                    ),
                     child: GestureDetector(
                       onTap: () {
                         setState(() => _selectedSportIndex = i);
@@ -479,12 +486,12 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen>
                         decoration: BoxDecoration(
                           color: selected
                               ? _cupAmber
-                              : _cupAmber.withOpacity(0.1),
+                              : _cupAmber.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
                             color: selected
                                 ? _cupAmber
-                                : _cupAmber.withOpacity(0.3),
+                                : _cupAmber.withValues(alpha: 0.3),
                           ),
                         ),
                         child: Row(
@@ -493,8 +500,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen>
                             Icon(
                               sport.sportIcon,
                               size: 16,
-                              color:
-                                  selected ? Colors.white : _cupAmber,
+                              color: selected ? Colors.white : _cupAmber,
                             ),
                             const SizedBox(width: 6),
                             Text(
@@ -567,10 +573,7 @@ class _TabBarDelegate extends SliverPersistentHeaderDelegate {
     double shrinkOffset,
     bool overlapsContent,
   ) {
-    return Container(
-      color: Colors.white,
-      child: tabBar,
-    );
+    return Container(color: Colors.white, child: tabBar);
   }
 
   @override
@@ -590,16 +593,20 @@ class _JadwalTab extends StatelessWidget {
     // match hasn't started yet — this happens when a bracket is pre-generated
     // for e.g. 8 teams but only 6 teams actually registered.
     final visibleMatches = matches.where((m) {
-      final aEmpty = m.teamAName == null ||
+      final aEmpty =
+          m.teamAName == null ||
           m.teamAName!.trim().isEmpty ||
           m.teamAName!.trim().toUpperCase() == 'TBD';
-      final bEmpty = m.teamBName == null ||
+      final bEmpty =
+          m.teamBName == null ||
           m.teamBName!.trim().isEmpty ||
           m.teamBName!.trim().toUpperCase() == 'TBD';
       // Keep the match if at least one team is known, or if it's already
       // ongoing / completed / cancelled (so admin-recorded results still show).
       final isActive =
-          m.status == 'ongoing' || m.status == 'completed' || m.status == 'cancelled';
+          m.status == 'ongoing' ||
+          m.status == 'completed' ||
+          m.status == 'cancelled';
       return !(aEmpty && bEmpty && !isActive);
     }).toList();
 
@@ -685,7 +692,9 @@ class _MatchCard extends StatelessWidget {
 
   /// Returns 'Menunggu' when team name is null, empty, or the placeholder 'TBD'.
   static String _teamName(String? name) {
-    if (name == null || name.trim().isEmpty || name.trim().toUpperCase() == 'TBD') {
+    if (name == null ||
+        name.trim().isEmpty ||
+        name.trim().toUpperCase() == 'TBD') {
       return 'Menunggu';
     }
     return name;
@@ -702,7 +711,7 @@ class _MatchCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -724,10 +733,9 @@ class _MatchCard extends StatelessWidget {
                 ),
               ),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: m.statusColor.withOpacity(0.12),
+                  color: m.statusColor.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
@@ -770,8 +778,7 @@ class _MatchCard extends StatelessWidget {
                             isWinner: m.winnerId == m.teamAId,
                           ),
                           Padding(
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 6),
+                            padding: const EdgeInsets.symmetric(horizontal: 6),
                             child: Text(
                               '–',
                               style: GoogleFonts.mulish(
@@ -820,8 +827,11 @@ class _MatchCard extends StatelessWidget {
             Row(
               children: [
                 if (m.scheduledAt != null) ...[
-                  Icon(Icons.calendar_today_outlined,
-                      size: 12, color: AppColors.secondaryDark),
+                  Icon(
+                    Icons.calendar_today_outlined,
+                    size: 12,
+                    color: AppColors.secondaryDark,
+                  ),
                   const SizedBox(width: 4),
                   Text(
                     '${_dateFmt.format(m.scheduledAt!)} · ${_timeFmt.format(m.scheduledAt!)}',
@@ -834,8 +844,11 @@ class _MatchCard extends StatelessWidget {
                 if (m.scheduledAt != null && m.venueName != null)
                   const SizedBox(width: 12),
                 if (m.venueName != null) ...[
-                  Icon(Icons.location_on_outlined,
-                      size: 12, color: AppColors.secondaryDark),
+                  Icon(
+                    Icons.location_on_outlined,
+                    size: 12,
+                    color: AppColors.secondaryDark,
+                  ),
                   const SizedBox(width: 4),
                   Expanded(
                     child: Text(
@@ -868,9 +881,7 @@ class _ScoreBox extends StatelessWidget {
       width: 36,
       height: 36,
       decoration: BoxDecoration(
-        color: isWinner
-            ? const Color(0xFFFFB300)
-            : AppColors.screenBg,
+        color: isWinner ? const Color(0xFFFFB300) : AppColors.screenBg,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Center(
@@ -938,7 +949,7 @@ class _StandingsTable extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -971,16 +982,15 @@ class _StandingsTable extends StatelessWidget {
             final s = standings[i];
             final isTop = i < 2;
             return Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
                 color: isTop
-                    ? const Color(0xFFFFB300).withOpacity(0.07)
+                    ? const Color(0xFFFFB300).withValues(alpha: 0.07)
                     : Colors.transparent,
                 border: Border(
                   bottom: BorderSide(
                     color: i < standings.length - 1
-                        ? Colors.grey.withOpacity(0.1)
+                        ? Colors.grey.withValues(alpha: 0.1)
                         : Colors.transparent,
                   ),
                 ),
@@ -1027,8 +1037,8 @@ class _StandingsTable extends StatelessWidget {
                     color: s.goalDifference > 0
                         ? const Color(0xFF4CAF50)
                         : s.goalDifference < 0
-                            ? const Color(0xFFF44336)
-                            : null,
+                        ? const Color(0xFFF44336)
+                        : null,
                   ),
                   _DataCell(
                     '${s.points}',
@@ -1159,7 +1169,7 @@ class _TeamCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -1172,7 +1182,7 @@ class _TeamCard extends StatelessWidget {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: const Color(0xFFFFB300).withOpacity(0.12),
+              color: const Color(0xFFFFB300).withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
             child: t.teamLogoUrl != null
@@ -1180,7 +1190,7 @@ class _TeamCard extends StatelessWidget {
                     child: Image.network(
                       t.teamLogoUrl!,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => const Icon(
+                      errorBuilder: (_, _, _) => const Icon(
                         Icons.shield_outlined,
                         color: Color(0xFFFFB300),
                         size: 26,
@@ -1236,14 +1246,14 @@ class _TeamCard extends StatelessWidget {
                       Icon(
                         Icons.location_on_outlined,
                         size: 12,
-                        color: AppColors.secondaryDark.withOpacity(0.7),
+                        color: AppColors.secondaryDark.withValues(alpha: 0.7),
                       ),
                       const SizedBox(width: 3),
                       Text(
                         t.asalKecamatan!,
                         style: GoogleFonts.mulish(
                           fontSize: 11,
-                          color: AppColors.secondaryDark.withOpacity(0.7),
+                          color: AppColors.secondaryDark.withValues(alpha: 0.7),
                         ),
                       ),
                       if (t.jumlahPemain > 0) ...[
@@ -1251,15 +1261,14 @@ class _TeamCard extends StatelessWidget {
                         Icon(
                           Icons.group_outlined,
                           size: 12,
-                          color: AppColors.secondaryDark.withOpacity(0.7),
+                          color: AppColors.secondaryDark.withValues(alpha: 0.7),
                         ),
                         const SizedBox(width: 3),
                         Text(
                           '${t.jumlahPemain} pemain',
                           style: GoogleFonts.mulish(
                             fontSize: 11,
-                            color:
-                                AppColors.secondaryDark.withOpacity(0.7),
+                            color: AppColors.secondaryDark.withValues(alpha: 0.7),
                           ),
                         ),
                       ],
@@ -1296,9 +1305,9 @@ class _StatusChip extends StatelessWidget {
         vertical: small ? 3 : 4,
       ),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.12),
+        color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withOpacity(0.4)),
+        border: Border.all(color: color.withValues(alpha: 0.4)),
       ),
       child: Text(
         label,
@@ -1364,11 +1373,7 @@ Widget _emptyState({required IconData icon, required String message}) {
     child: Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(
-          icon,
-          size: 52,
-          color: AppColors.secondaryDark.withOpacity(0.3),
-        ),
+        Icon(icon, size: 52, color: AppColors.secondaryDark.withValues(alpha: 0.3)),
         const SizedBox(height: 16),
         Text(
           message,
@@ -1383,7 +1388,7 @@ Widget _emptyState({required IconData icon, required String message}) {
           'Data akan muncul setelah diinput oleh admin',
           style: GoogleFonts.mulish(
             fontSize: 12,
-            color: AppColors.secondaryDark.withOpacity(0.6),
+            color: AppColors.secondaryDark.withValues(alpha: 0.6),
           ),
           textAlign: TextAlign.center,
         ),

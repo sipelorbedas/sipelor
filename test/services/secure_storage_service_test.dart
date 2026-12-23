@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/services/secure_storage_service.dart';
+import 'package:sipelorbedas2026/services/secure_storage_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -33,7 +33,8 @@ void main() {
     });
 
     test('read should return null for non-existent key', () async {
-      const nonExistentKey = 'non_existent_key_${DateTime.now().millisecondsSinceEpoch}';
+      final nonExistentKey =
+          'non_existent_key_${DateTime.now().millisecondsSinceEpoch}';
 
       final result = await SecureStorageService.read(key: nonExistentKey);
 
@@ -79,36 +80,43 @@ void main() {
     });
 
     test('containsKey should return false for non-existent key', () async {
-      const nonExistentKey = 'non_existent_check_key_${DateTime.now().millisecondsSinceEpoch}';
+      final nonExistentKey =
+          'non_existent_check_key_${DateTime.now().millisecondsSinceEpoch}';
 
-      final exists = await SecureStorageService.containsKey(key: nonExistentKey);
+      final exists = await SecureStorageService.containsKey(
+        key: nonExistentKey,
+      );
       expect(exists, isFalse);
     });
 
-    test('saveBiometricCredentials should store username and password', () async {
-      const testUsername = 'test@example.com';
-      const testPassword = 'testPassword123';
+    test(
+      'saveBiometricCredentials should store username and password',
+      () async {
+        const testUsername = 'test@example.com';
+        const testPassword = 'testPassword123';
 
-      try {
-        // Save credentials
-        await SecureStorageService.saveBiometricCredentials(
-          username: testUsername,
-          password: testPassword,
-        );
+        try {
+          // Save credentials
+          await SecureStorageService.saveBiometricCredentials(
+            username: testUsername,
+            password: testPassword,
+          );
 
-        // Retrieve credentials
-        final credentials = await SecureStorageService.getBiometricCredentials();
+          // Retrieve credentials
+          final credentials =
+              await SecureStorageService.getBiometricCredentials();
 
-        expect(credentials, isNotNull);
-        expect(credentials!['username'], equals(testUsername));
-        expect(credentials['password'], equals(testPassword));
+          expect(credentials, isNotNull);
+          expect(credentials!['username'], equals(testUsername));
+          expect(credentials['password'], equals(testPassword));
 
-        // Cleanup
-        await SecureStorageService.deleteBiometricCredentials();
-      } catch (e) {
-        print('Secure storage not available in test environment: $e');
-      }
-    });
+          // Cleanup
+          await SecureStorageService.deleteBiometricCredentials();
+        } catch (e) {
+          print('Secure storage not available in test environment: $e');
+        }
+      },
+    );
 
     test('getBiometricCredentials should return null when not set', () async {
       // Ensure credentials are deleted first
@@ -137,7 +145,8 @@ void main() {
         await SecureStorageService.deleteBiometricCredentials();
 
         // Credentials should be null
-        final credentials = await SecureStorageService.getBiometricCredentials();
+        final credentials =
+            await SecureStorageService.getBiometricCredentials();
         expect(credentials, isNull);
       } catch (e) {
         print('Secure storage not available in test environment: $e');

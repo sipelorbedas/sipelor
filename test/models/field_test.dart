@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/models/field.dart';
+import 'package:sipelorbedas2026/models/field.dart';
 
 void main() {
   // ─── Helper ─────────────────────────────────────────────────────────────────
@@ -7,38 +7,41 @@ void main() {
     String status = 'available',
     dynamic imageUrls,
     bool? isActive,
-  }) =>
-      {
-        'id': 'field-uuid-001',
-        'venue_name': 'Lapangan Futsal Jalak Harupat',
-        'venue_type': 'Futsal',
-        'area': 'Bandung Barat',
-        'price_per_hour': 150000,
-        'satuan': 'per jam',
-        'description': 'Lapangan futsal indoor berkualitas',
-        'status': status,
-        'image_urls': imageUrls,
-        'latitude': -6.9963,
-        'longitude': 107.5296,
-        'ukuran_lapangan': '16.8m x 24.95m',
-        'kapasitas': '14 orang',
-        'tempat_parkir': true,
-        'mushola': true,
-        'cctv': true,
-        'ruang_tunggu': false,
-        'ruang_ganti': true,
-        'created_at': '2026-01-01T00:00:00Z',
-        'updated_at': '2026-01-01T00:00:00Z',
-        'is_active': ?isActive,
-      };
+  }) => {
+    'id': 'field-uuid-001',
+    'venue_name': 'Lapangan Futsal Jalak Harupat',
+    'venue_type': 'Futsal',
+    'area': 'Bandung Barat',
+    'price_per_hour': 150000,
+    'satuan': 'per jam',
+    'description': 'Lapangan futsal indoor berkualitas',
+    'status': status,
+    'image_urls': imageUrls,
+    'latitude': -6.9963,
+    'longitude': 107.5296,
+    'ukuran_lapangan': '16.8m x 24.95m',
+    'kapasitas': '14 orang',
+    'tempat_parkir': true,
+    'mushola': true,
+    'cctv': true,
+    'ruang_tunggu': false,
+    'ruang_ganti': true,
+    'created_at': '2026-01-01T00:00:00Z',
+    'updated_at': '2026-01-01T00:00:00Z',
+    'is_active': ?isActive,
+  };
 
   // ─── Field.fromJson ──────────────────────────────────────────────────────────
   group('Field.fromJson', () {
     test('parses all required fields', () {
-      final f = Field.fromJson(baseJson(imageUrls: [
-        'https://example.com/img1.jpg',
-        'https://example.com/img2.jpg',
-      ]));
+      final f = Field.fromJson(
+        baseJson(
+          imageUrls: [
+            'https://example.com/img1.jpg',
+            'https://example.com/img2.jpg',
+          ],
+        ),
+      );
       expect(f.id, 'field-uuid-001');
       expect(f.venueName, 'Lapangan Futsal Jalak Harupat');
       expect(f.venueType, 'Futsal');
@@ -61,7 +64,8 @@ void main() {
 
     test('parses single string image_url as list of one', () {
       final f = Field.fromJson(
-          baseJson(imageUrls: 'https://example.com/single.jpg'));
+        baseJson(imageUrls: 'https://example.com/single.jpg'),
+      );
       expect(f.imageUrls?.length, 1);
       expect(f.imageUrls?.first, 'https://example.com/single.jpg');
     });

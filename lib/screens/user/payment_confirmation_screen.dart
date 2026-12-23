@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:file_picker/file_picker.dart';
@@ -41,7 +41,7 @@ class _PaymentConfirmationScreenState extends State<PaymentConfirmationScreen> {
 
   void _handleSelectFile() async {
     try {
-      FilePickerResult? result = await FilePicker.platform.pickFiles(
+      FilePickerResult? result = await FilePicker.pickFiles(
         type: FileType.custom,
         allowedExtensions: ['jpg', 'jpeg', 'png', 'pdf'],
         allowMultiple: false,
@@ -74,7 +74,7 @@ class _PaymentConfirmationScreenState extends State<PaymentConfirmationScreen> {
 
     try {
       // Upload payment proof to Supabase Storage
-      final publicUrl = await SupabaseService.uploadPaymentProof(
+      await SupabaseService.uploadPaymentProof(
         bookingId: widget.bookingId,
         filePath: _selectedFilePath!,
         fileName: _selectedFileName!,
@@ -117,7 +117,7 @@ class _PaymentConfirmationScreenState extends State<PaymentConfirmationScreen> {
                   width: 64,
                   height: 64,
                   decoration: BoxDecoration(
-                    color: Colors.green.withOpacity(0.1),
+                    color: Colors.green.withValues(alpha: 0.1),
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
@@ -127,7 +127,7 @@ class _PaymentConfirmationScreenState extends State<PaymentConfirmationScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                
+
                 // Title
                 Text(
                   'Bukti Transfer sudah di Upload',
@@ -139,7 +139,7 @@ class _PaymentConfirmationScreenState extends State<PaymentConfirmationScreen> {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 24),
-                
+
                 // OK Button
                 SizedBox(
                   width: double.infinity,
@@ -196,17 +196,13 @@ class _PaymentConfirmationScreenState extends State<PaymentConfirmationScreen> {
                   width: 64,
                   height: 64,
                   decoration: BoxDecoration(
-                    color: Colors.red.withOpacity(0.1),
+                    color: Colors.red.withValues(alpha: 0.1),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
-                    Icons.error,
-                    size: 40,
-                    color: Colors.red,
-                  ),
+                  child: const Icon(Icons.error, size: 40, color: Colors.red),
                 ),
                 const SizedBox(height: 16),
-                
+
                 // Message
                 Text(
                   message,
@@ -218,7 +214,7 @@ class _PaymentConfirmationScreenState extends State<PaymentConfirmationScreen> {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 24),
-                
+
                 // OK Button
                 SizedBox(
                   width: double.infinity,
@@ -252,17 +248,13 @@ class _PaymentConfirmationScreenState extends State<PaymentConfirmationScreen> {
 
   void _copyAccountNumber() {
     Clipboard.setData(ClipboardData(text: widget.paymentData.accountNumber));
-    
+
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Row(
             children: [
-              const Icon(
-                Icons.check_circle,
-                color: Colors.white,
-                size: 20,
-              ),
+              const Icon(Icons.check_circle, color: Colors.white, size: 20),
               const SizedBox(width: 12),
               Text(
                 'Nomor rekening berhasil disalin',
@@ -329,7 +321,7 @@ class _PaymentConfirmationScreenState extends State<PaymentConfirmationScreen> {
                       ),
                     ),
                     const SizedBox(height: 20),
-                    
+
                     // Title
                     Text(
                       'Pembayaran Dikonfirmasi',
@@ -341,7 +333,7 @@ class _PaymentConfirmationScreenState extends State<PaymentConfirmationScreen> {
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 12),
-                    
+
                     // Message
                     Text(
                       _isOpdFreeBooking
@@ -356,7 +348,7 @@ class _PaymentConfirmationScreenState extends State<PaymentConfirmationScreen> {
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 24),
-                    
+
                     // OK Button
                     GestureDetector(
                       onTap: () {
@@ -374,7 +366,12 @@ class _PaymentConfirmationScreenState extends State<PaymentConfirmationScreen> {
                           borderRadius: BorderRadius.circular(12),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color.fromARGB(255, 0, 113, 72).withOpacity(0.3),
+                              color: const Color.fromARGB(
+                                255,
+                                0,
+                                113,
+                                72,
+                              ).withValues(alpha: 0.3),
                               offset: const Offset(0, 4),
                               blurRadius: 8,
                             ),
@@ -398,14 +395,12 @@ class _PaymentConfirmationScreenState extends State<PaymentConfirmationScreen> {
             );
           },
         );
-        
+
         // Navigate to Home Screen after dialog is dismissed
         if (mounted) {
           Navigator.pushAndRemoveUntil(
             context,
-            MaterialPageRoute(
-              builder: (context) => const HomeScreen(),
-            ),
+            MaterialPageRoute(builder: (context) => const HomeScreen()),
             (route) => false,
           );
         }
@@ -423,7 +418,7 @@ class _PaymentConfirmationScreenState extends State<PaymentConfirmationScreen> {
   Widget build(BuildContext context) {
     return PopScope(
       canPop: false,
-      onPopInvoked: (bool didPop) async {
+      onPopInvokedWithResult: (bool didPop, _) async {
         if (didPop) return;
         await _handleBackPress();
       },
@@ -499,7 +494,7 @@ class _PaymentConfirmationScreenState extends State<PaymentConfirmationScreen> {
                   width: 64,
                   height: 64,
                   decoration: BoxDecoration(
-                    color: Colors.blue.withOpacity(0.1),
+                    color: Colors.blue.withValues(alpha: 0.1),
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
@@ -564,7 +559,12 @@ class _PaymentConfirmationScreenState extends State<PaymentConfirmationScreen> {
                       child: ElevatedButton(
                         onPressed: () => Navigator.of(dialogContext).pop(true),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color.fromARGB(255, 0, 113, 72),
+                          backgroundColor: const Color.fromARGB(
+                            255,
+                            0,
+                            113,
+                            72,
+                          ),
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           shape: RoundedRectangleBorder(
@@ -623,7 +623,7 @@ class _PaymentConfirmationScreenState extends State<PaymentConfirmationScreen> {
             child: Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.2),
+                color: Colors.white.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: const Icon(
@@ -680,7 +680,7 @@ class _PaymentConfirmationScreenState extends State<PaymentConfirmationScreen> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -734,7 +734,7 @@ class _PaymentConfirmationScreenState extends State<PaymentConfirmationScreen> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.green.withOpacity(0.08),
+                color: Colors.green.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Row(
@@ -755,114 +755,121 @@ class _PaymentConfirmationScreenState extends State<PaymentConfirmationScreen> {
               ),
             ),
           ] else ...[
-
-          // Payment account - BJB (without QR button)
-          Text(
-            'Rekening Pembayaran',
-            style: GoogleFonts.mulish(
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-              color: const Color(0xFF3F414E),
+            // Payment account - BJB (without QR button)
+            Text(
+              'Rekening Pembayaran',
+              style: GoogleFonts.mulish(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: const Color(0xFF3F414E),
+              ),
             ),
-          ),
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: AppColors.screenBg,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Image.asset(
-                      'assets/images/logo_bjb.png',
-                      width: 50,
-                      height: 30,
-                      fit: BoxFit.contain,
-                      errorBuilder: (context, error, stackTrace) => Container(
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppColors.screenBg,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Image.asset(
+                        'assets/images/logo_bjb.png',
                         width: 50,
                         height: 30,
-                        decoration: BoxDecoration(
-                          color: Colors.grey[300],
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Bank BJB',
-                      style: GoogleFonts.mulish(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: const Color(0xFF3F414E),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                // Copyable account number
-                GestureDetector(
-                  onTap: () => _copyAccountNumber(),
-                  onLongPress: () => _copyAccountNumber(),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: const Color.fromARGB(255, 0, 113, 72).withOpacity(0.3),
-                        width: 1,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          widget.paymentData.accountNumber,
-                          style: GoogleFonts.poppins(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                            color: const Color(0xFF3F414E),
-                            letterSpacing: 1.5,
+                        fit: BoxFit.contain,
+                        errorBuilder: (context, error, stackTrace) => Container(
+                          width: 50,
+                          height: 30,
+                          decoration: BoxDecoration(
+                            color: Colors.grey[300],
+                            borderRadius: BorderRadius.circular(4),
                           ),
                         ),
-                        Icon(
-                          Icons.copy,
-                          size: 20,
-                          color: const Color.fromARGB(255, 0, 113, 72),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        'Bank BJB',
+                        style: GoogleFonts.mulish(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: const Color(0xFF3F414E),
                         ),
-                      ],
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  // Copyable account number
+                  GestureDetector(
+                    onTap: () => _copyAccountNumber(),
+                    onLongPress: () => _copyAccountNumber(),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: const Color.fromARGB(
+                            255,
+                            0,
+                            113,
+                            72,
+                          ).withValues(alpha: 0.3),
+                          width: 1,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            widget.paymentData.accountNumber,
+                            style: GoogleFonts.poppins(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                              color: const Color(0xFF3F414E),
+                              letterSpacing: 1.5,
+                            ),
+                          ),
+                          Icon(
+                            Icons.copy,
+                            size: 20,
+                            color: const Color.fromARGB(255, 0, 113, 72),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 8),
-                Padding(
-                  padding: const EdgeInsets.only(left: 4),
-                  child: Text(
-                    'Tekan untuk menyalin nomor rekening',
+                  const SizedBox(height: 8),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 4),
+                    child: Text(
+                      'Tekan untuk menyalin nomor rekening',
+                      style: GoogleFonts.mulish(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w400,
+                        color: const Color(0xFF3F414E).withValues(alpha: 0.5),
+                        fontStyle: FontStyle.italic,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    'a.n. ${widget.paymentData.accountName}',
                     style: GoogleFonts.mulish(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w400,
-                      color: const Color(0xFF3F414E).withOpacity(0.5),
-                      fontStyle: FontStyle.italic,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: const Color(0xFF3F414E).withValues(alpha: 0.7),
                     ),
                   ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  'a.n. ${widget.paymentData.accountName}',
-                  style: GoogleFonts.mulish(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    color: const Color(0xFF3F414E).withOpacity(0.7),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
           ], // end else (non-OPD payment section)
         ],
       ),
@@ -878,12 +885,12 @@ class _PaymentConfirmationScreenState extends State<PaymentConfirmationScreen> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
         ],
-        border: Border.all(color: Colors.green.withOpacity(0.4)),
+        border: Border.all(color: Colors.green.withValues(alpha: 0.4)),
       ),
       child: Column(
         children: [
@@ -891,7 +898,7 @@ class _PaymentConfirmationScreenState extends State<PaymentConfirmationScreen> {
             width: 64,
             height: 64,
             decoration: BoxDecoration(
-              color: Colors.green.withOpacity(0.1),
+              color: Colors.green.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
             child: const Icon(Icons.verified, size: 36, color: Colors.green),
@@ -923,7 +930,7 @@ class _PaymentConfirmationScreenState extends State<PaymentConfirmationScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               decoration: BoxDecoration(
-                color: Colors.green.withOpacity(0.08),
+                color: Colors.green.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Row(
@@ -958,7 +965,7 @@ class _PaymentConfirmationScreenState extends State<PaymentConfirmationScreen> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -977,15 +984,13 @@ class _PaymentConfirmationScreenState extends State<PaymentConfirmationScreen> {
           ),
           const SizedBox(height: 5),
           Text(
-            _hasUploadedProof 
+            _hasUploadedProof
                 ? 'Bukti pembayaran telah diupload'
                 : 'Upload bukti transfer anda di sini',
             style: GoogleFonts.mulish(
               fontSize: 12,
               fontWeight: FontWeight.w400,
-              color: _hasUploadedProof 
-                  ? Colors.green 
-                  : const Color(0xFF3F414E),
+              color: _hasUploadedProof ? Colors.green : const Color(0xFF3F414E),
             ),
           ),
           const SizedBox(height: 15),
@@ -1001,20 +1006,13 @@ class _PaymentConfirmationScreenState extends State<PaymentConfirmationScreen> {
               width: double.infinity,
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: Colors.green.withOpacity(0.1),
+                color: Colors.green.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: Colors.green,
-                  width: 1.5,
-                ),
+                border: Border.all(color: Colors.green, width: 1.5),
               ),
               child: Column(
                 children: [
-                  const Icon(
-                    Icons.check_circle,
-                    size: 48,
-                    color: Colors.green,
-                  ),
+                  const Icon(Icons.check_circle, size: 48, color: Colors.green),
                   const SizedBox(height: 8),
                   Text(
                     'Bukti pembayaran berhasil diupload',
@@ -1050,7 +1048,7 @@ class _PaymentConfirmationScreenState extends State<PaymentConfirmationScreen> {
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
+            color: Colors.black.withValues(alpha: 0.08),
             offset: const Offset(0, -4),
             blurRadius: 12,
           ),
@@ -1065,132 +1063,154 @@ class _PaymentConfirmationScreenState extends State<PaymentConfirmationScreen> {
             children: [
               // OPD gratis tidak perlu countdown (sudah dikonfirmasi)
               if (!_isOpdFreeBooking)
-              CountdownTimer(
-                deadline: widget.paymentData.paymentDeadline,
-                onExpired: () async {
-                  if (mounted) {
-                    setState(() {
-                      _hasExpired = true;
-                    });
-                    
-                    // Delete incomplete booking immediately when timer expires
-                    // (booking_expiration_service also handles this in background)
-                    try {
-                      if (kDebugMode) print('⏰ [PaymentConfirmation] Timer expired, deleting incomplete booking: ${widget.bookingUuid}');
-                      await SupabaseService.deleteIncompleteBooking(widget.bookingUuid);
-                      if (kDebugMode) print('✅ [PaymentConfirmation] Expired incomplete booking deleted, slot is now available');
-                    } catch (e) {
-                      if (kDebugMode) print('⚠️ [PaymentConfirmation] Error deleting expired booking: $e');
-                      // Continue with dialog even if deletion fails
-                      // (background service will handle it)
-                    }
-                    
-                    // Show expiration dialog
+                CountdownTimer(
+                  deadline: widget.paymentData.paymentDeadline,
+                  onExpired: () async {
                     if (mounted) {
-                      showDialog(
-                        context: context,
-                        barrierDismissible: false,
-                        builder: (BuildContext dialogContext) {
-                          return Dialog(
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.all(24),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  // Warning Icon
-                                  Container(
-                                    width: 80,
-                                    height: 80,
-                                    decoration: BoxDecoration(
-                                      color: Colors.red.withOpacity(0.1),
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: const Icon(
-                                      Icons.timer_off,
-                                      size: 48,
-                                      color: Colors.red,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 20),
-                                  
-                                  // Title
-                                  Text(
-                                    'Waktu Pembayaran Habis',
-                                    style: GoogleFonts.mulish(
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.primaryDark,
-                                    ),
-                                    textAlign: TextAlign.center,
-                                  ),
-                                  const SizedBox(height: 12),
-                                  
-                                  // Message
-                                  Text(
-                                    'Maaf, waktu pembayaran 30 menit telah habis. Pemesanan Anda telah dibatalkan dan slot sudah tersedia kembali untuk pengguna lain.',
-                                    style: GoogleFonts.mulish(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w400,
-                                      color: AppColors.secondaryDark,
-                                      height: 1.5,
-                                    ),
-                                    textAlign: TextAlign.center,
-                                  ),
-                                  const SizedBox(height: 24),
-                                  
-                                  // OK Button
-                                  GestureDetector(
-                                    onTap: () {
-                                      Navigator.of(dialogContext).pop();
-                                      Navigator.pushAndRemoveUntil(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (context) => const HomeScreen(),
-                                        ),
-                                        (route) => false,
-                                      );
-                                    },
-                                    child: Container(
-                                      width: double.infinity,
-                                      decoration: BoxDecoration(
-                                        color: Colors.red,
-                                        borderRadius: BorderRadius.circular(12),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: Colors.red.withOpacity(0.3),
-                                            offset: const Offset(0, 4),
-                                            blurRadius: 8,
-                                          ),
-                                        ],
-                                      ),
-                                      padding: const EdgeInsets.symmetric(vertical: 14),
-                                      alignment: Alignment.center,
-                                      child: Text(
-                                        'Kembali ke Beranda',
-                                        style: GoogleFonts.mulish(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w700,
-                                          color: Colors.white,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
+                      setState(() {
+                        _hasExpired = true;
+                      });
+
+                      // Delete incomplete booking immediately when timer expires
+                      // (booking_expiration_service also handles this in background)
+                      try {
+                        if (kDebugMode) {
+                          print(
+                            '⏰ [PaymentConfirmation] Timer expired, deleting incomplete booking: ${widget.bookingUuid}',
                           );
-                        },
-                      );
+                        }
+                        await SupabaseService.deleteIncompleteBooking(
+                          widget.bookingUuid,
+                        );
+                        if (kDebugMode) {
+                          print(
+                            '✅ [PaymentConfirmation] Expired incomplete booking deleted, slot is now available',
+                          );
+                        }
+                      } catch (e) {
+                        if (kDebugMode) {
+                          print(
+                            '⚠️ [PaymentConfirmation] Error deleting expired booking: $e',
+                          );
+                        }
+                        // Continue with dialog even if deletion fails
+                        // (background service will handle it)
+                      }
+
+                      // Show expiration dialog
+                      if (mounted) {
+                        showDialog(
+                          context: context,
+                          barrierDismissible: false,
+                          builder: (BuildContext dialogContext) {
+                            return Dialog(
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.all(24),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    // Warning Icon
+                                    Container(
+                                      width: 80,
+                                      height: 80,
+                                      decoration: BoxDecoration(
+                                        color: Colors.red.withValues(alpha: 0.1),
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: const Icon(
+                                        Icons.timer_off,
+                                        size: 48,
+                                        color: Colors.red,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 20),
+
+                                    // Title
+                                    Text(
+                                      'Waktu Pembayaran Habis',
+                                      style: GoogleFonts.mulish(
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.primaryDark,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                    const SizedBox(height: 12),
+
+                                    // Message
+                                    Text(
+                                      'Maaf, waktu pembayaran 30 menit telah habis. Pemesanan Anda telah dibatalkan dan slot sudah tersedia kembali untuk pengguna lain.',
+                                      style: GoogleFonts.mulish(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w400,
+                                        color: AppColors.secondaryDark,
+                                        height: 1.5,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                    const SizedBox(height: 24),
+
+                                    // OK Button
+                                    GestureDetector(
+                                      onTap: () {
+                                        Navigator.of(dialogContext).pop();
+                                        Navigator.pushAndRemoveUntil(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) =>
+                                                const HomeScreen(),
+                                          ),
+                                          (route) => false,
+                                        );
+                                      },
+                                      child: Container(
+                                        width: double.infinity,
+                                        decoration: BoxDecoration(
+                                          color: Colors.red,
+                                          borderRadius: BorderRadius.circular(
+                                            12,
+                                          ),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: Colors.red.withValues(
+                                                alpha: 0.3,
+                                              ),
+                                              offset: const Offset(0, 4),
+                                              blurRadius: 8,
+                                            ),
+                                          ],
+                                        ),
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 14,
+                                        ),
+                                        alignment: Alignment.center,
+                                        child: Text(
+                                          'Kembali ke Beranda',
+                                          style: GoogleFonts.mulish(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w700,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        );
+                      }
                     }
-                  }
-                },
-              ),
+                  },
+                ),
               if (!_isOpdFreeBooking) const SizedBox(height: 15),
               // Baris diskon OPD (hanya tampil jika ada diskon)
-              if (widget.paymentData.discountPercentage > 0 && !_isOpdFreeBooking) ...[
+              if (widget.paymentData.discountPercentage > 0 &&
+                  !_isOpdFreeBooking) ...[
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -1199,15 +1219,17 @@ class _PaymentConfirmationScreenState extends State<PaymentConfirmationScreen> {
                       style: GoogleFonts.poppins(
                         fontSize: 12,
                         fontWeight: FontWeight.w400,
-                        color: const Color(0xFF211A2C).withOpacity(0.6),
+                        color: const Color(0xFF211A2C).withValues(alpha: 0.6),
                       ),
                     ),
                     Text(
-                      PaymentFormatters.formatCurrency(widget.paymentData.originalPrice),
+                      PaymentFormatters.formatCurrency(
+                        widget.paymentData.originalPrice,
+                      ),
                       style: GoogleFonts.poppins(
                         fontSize: 12,
                         fontWeight: FontWeight.w400,
-                        color: const Color(0xFF211A2C).withOpacity(0.6),
+                        color: const Color(0xFF211A2C).withValues(alpha: 0.6),
                         decoration: TextDecoration.lineThrough,
                       ),
                     ),
@@ -1250,7 +1272,10 @@ class _PaymentConfirmationScreenState extends State<PaymentConfirmationScreen> {
                   ),
                   _isOpdFreeBooking
                       ? Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: Colors.green,
                             borderRadius: BorderRadius.circular(20),
@@ -1302,7 +1327,7 @@ class _PaymentConfirmationScreenState extends State<PaymentConfirmationScreen> {
               style: GoogleFonts.mulish(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: const Color(0xFF3F414E).withOpacity(0.7),
+                color: const Color(0xFF3F414E).withValues(alpha: 0.7),
               ),
             ),
           ),
@@ -1338,7 +1363,7 @@ class _PaymentConfirmationScreenState extends State<PaymentConfirmationScreen> {
     } else {
       buttonText = 'Konfirmasi Pembayaran';
     }
-    
+
     return GestureDetector(
       onTap: isDisabled ? null : _handleConfirmPayment,
       child: Opacity(
@@ -1359,9 +1384,9 @@ class _PaymentConfirmationScreenState extends State<PaymentConfirmationScreen> {
             borderRadius: BorderRadius.circular(24),
             boxShadow: [
               BoxShadow(
-                color: isDisabled 
-                    ? Colors.grey.withOpacity(0.3)
-                    : const Color.fromARGB(255, 0, 113, 72).withOpacity(0.3),
+                color: isDisabled
+                    ? Colors.grey.withValues(alpha: 0.3)
+                    : const Color.fromARGB(255, 0, 113, 72).withValues(alpha: 0.3),
                 offset: const Offset(0, 4),
                 blurRadius: 12,
               ),

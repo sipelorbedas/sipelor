@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import '../constants/app_colors.dart';
@@ -18,12 +18,11 @@ class QrCodeDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Create QR data with account information
-    final qrData = '$accountNumber\n$accountName${bankName != null ? '\n$bankName' : ''}';
+    final qrData =
+        '$accountNumber\n$accountName${bankName != null ? '\n$bankName' : ''}';
 
     return Dialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Container(
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
@@ -48,7 +47,7 @@ class QrCodeDialog extends StatelessWidget {
               style: GoogleFonts.mulish(
                 fontSize: 12,
                 fontWeight: FontWeight.w400,
-                color: AppColors.primaryDark.withOpacity(0.6),
+                color: AppColors.primaryDark.withValues(alpha: 0.6),
               ),
               textAlign: TextAlign.center,
             ),
@@ -60,10 +59,7 @@ class QrCodeDialog extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: AppColors.borderGray,
-                  width: 2,
-                ),
+                border: Border.all(color: AppColors.borderGray, width: 2),
               ),
               child: QrImageView(
                 data: qrData,
@@ -83,10 +79,7 @@ class QrCodeDialog extends StatelessWidget {
               decoration: BoxDecoration(
                 color: AppColors.lightInputBg,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: AppColors.borderGray,
-                  width: 1,
-                ),
+                border: Border.all(color: AppColors.borderGray, width: 1),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -97,7 +90,7 @@ class QrCodeDialog extends StatelessWidget {
                       style: GoogleFonts.mulish(
                         fontSize: 12,
                         fontWeight: FontWeight.w400,
-                        color: AppColors.primaryDark.withOpacity(0.6),
+                        color: AppColors.primaryDark.withValues(alpha: 0.6),
                       ),
                     ),
                     const SizedBox(height: 4),

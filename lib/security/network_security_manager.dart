@@ -1,5 +1,5 @@
 /// Network Security Manager — SIPELOR BEDAS
-/// 
+///
 /// Enforces network-level security policies:
 /// - HTTPS-only enforcement
 /// - Proxy & VPN detection
@@ -25,10 +25,10 @@ class NetworkSecurityResult {
   });
 
   factory NetworkSecurityResult.secure() => const NetworkSecurityResult(
-        isSecure: true,
-        warnings: [],
-        riskLevel: NetworkRiskLevel.low,
-      );
+    isSecure: true,
+    warnings: [],
+    riskLevel: NetworkRiskLevel.low,
+  );
 }
 
 enum NetworkRiskLevel { low, medium, high, critical }
@@ -44,8 +44,9 @@ class NetworkSecurityManager {
     'x-content-type-options': 'nosniff',
     'x-frame-options': 'DENY',
     'x-xss-protection': '1; mode=block',
-    'strict-transport-security': 'max-age=',  // Partial match — cukup ada prefix-nya
-    'referrer-policy': 'strict-origin',        // Partial match
+    'strict-transport-security':
+        'max-age=', // Partial match — cukup ada prefix-nya
+    'referrer-policy': 'strict-origin', // Partial match
   };
 
   // ─── Main Assessment ──────────────────────────────────────────────────────
@@ -100,8 +101,10 @@ class NetworkSecurityManager {
     for (final entry in _requiredHeaders.entries) {
       final value = response.headers[entry.key];
       // Untuk header dengan partial match (value kosong string = hanya cek keberadaan)
-      result[entry.key] = value != null &&
-          (entry.value.isEmpty || value.toLowerCase().contains(entry.value.toLowerCase()));
+      result[entry.key] =
+          value != null &&
+          (entry.value.isEmpty ||
+              value.toLowerCase().contains(entry.value.toLowerCase()));
     }
     return result;
   }
@@ -129,7 +132,8 @@ class NetworkSecurityManager {
     try {
       // Check system proxy settings
       if (Platform.isAndroid || Platform.isIOS) {
-        final proxyHost = Platform.environment['http_proxy'] ??
+        final proxyHost =
+            Platform.environment['http_proxy'] ??
             Platform.environment['HTTP_PROXY'] ??
             Platform.environment['https_proxy'] ??
             Platform.environment['HTTPS_PROXY'];
@@ -176,7 +180,9 @@ class NetworkSecurityManager {
     // In release mode, kDebugMode is false. If for some reason debug mode
     // leaks into production, flag it.
     if (kReleaseMode && kDebugMode) {
-      warnings.add('Debug mode active in release build — insecure connections may be allowed');
+      warnings.add(
+        'Debug mode active in release build — insecure connections may be allowed',
+      );
     }
     return warnings;
   }

@@ -17,7 +17,7 @@ subprojects {
 }
 subprojects {
     project.evaluationDependsOn(":app")
-    
+
     // Set Kotlin language version for all subprojects
     tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
         compilerOptions {
@@ -26,6 +26,11 @@ subprojects {
     }
 }
 
+// Fix dependency resolution for androidx.test artifacts in restricted network environments.
+// This ensures Gradle doesn't need to list versions from maven-metadata.xml.
+apply(from = "androidXTestVersionResolution.gradle")
+
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
+

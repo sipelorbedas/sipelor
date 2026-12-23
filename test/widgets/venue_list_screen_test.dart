@@ -32,17 +32,23 @@ void main() {
       expect(true, true);
     });
 
-    testWidgets('navigates to venue detail on tap', (WidgetTester tester) async {
+    testWidgets('navigates to venue detail on tap', (
+      WidgetTester tester,
+    ) async {
       // TODO: Test navigation
       expect(true, true);
     });
 
-    testWidgets('shows empty state when no venues', (WidgetTester tester) async {
+    testWidgets('shows empty state when no venues', (
+      WidgetTester tester,
+    ) async {
       // TODO: Test empty state
       expect(true, true);
     });
 
-    testWidgets('shows loading shimmer while fetching', (WidgetTester tester) async {
+    testWidgets('shows loading shimmer while fetching', (
+      WidgetTester tester,
+    ) async {
       // TODO: Test loading state
       expect(true, true);
     });

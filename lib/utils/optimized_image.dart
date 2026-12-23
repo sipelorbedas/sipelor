@@ -1,9 +1,9 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shimmer/shimmer.dart';
 
 /// Optimized Image Widget with consistent caching configuration
-/// 
+///
 /// Features:
 /// - Automatic image caching using cached_network_image
 /// - Memory cache optimization
@@ -11,7 +11,7 @@ import 'package:shimmer/shimmer.dart';
 /// - Shimmer loading effect
 /// - Error handling with fallback
 /// - Support for fade-in animation
-/// 
+///
 /// Usage:
 /// ```dart
 /// OptimizedImage(
@@ -66,10 +66,7 @@ class OptimizedImage extends StatelessWidget {
     );
 
     if (borderRadius != null) {
-      imageWidget = ClipRRect(
-        borderRadius: borderRadius!,
-        child: imageWidget,
-      );
+      imageWidget = ClipRRect(borderRadius: borderRadius!, child: imageWidget);
     }
 
     return imageWidget;
@@ -79,7 +76,7 @@ class OptimizedImage extends StatelessWidget {
   /// This prevents loading full-resolution images into memory
   int? _calculateMemCacheSize(double? size) {
     if (size == null) return null;
-    
+
     // Use 2x for retina displays, but cap at 1024px
     final cacheSize = (size * 2).toInt();
     return cacheSize > 1024 ? 1024 : cacheSize;
@@ -98,11 +95,7 @@ class OptimizedImage extends StatelessWidget {
         ),
         child: placeholder != null
             ? Center(
-                child: Icon(
-                  Icons.image,
-                  color: Colors.grey[400],
-                  size: 40,
-                ),
+                child: Icon(Icons.image, color: Colors.grey[400], size: 40),
               )
             : null,
       ),
@@ -120,18 +113,11 @@ class OptimizedImage extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            Icons.broken_image,
-            color: Colors.grey[400],
-            size: 40,
-          ),
+          Icon(Icons.broken_image, color: Colors.grey[400], size: 40),
           const SizedBox(height: 8),
           Text(
             'Gambar tidak tersedia',
-            style: TextStyle(
-              color: Colors.grey[600],
-              fontSize: 12,
-            ),
+            style: TextStyle(color: Colors.grey[600], fontSize: 12),
           ),
         ],
       ),
@@ -192,10 +178,7 @@ class ImageCacheManager {
   ) async {
     for (final url in imageUrls) {
       try {
-        await precacheImage(
-          CachedNetworkImageProvider(url),
-          context,
-        );
+        await precacheImage(CachedNetworkImageProvider(url), context);
       } catch (e) {
         debugPrint('Failed to preload image: $url - $e');
       }

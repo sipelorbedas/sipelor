@@ -111,17 +111,21 @@ class StaffService {
     required List<String> assignedVenues,
   }) async {
     try {
-      final response = await _client.from('staff').insert({
-        'user_id': userId,
-        'name': name,
-        'email': email,
-        'phone': phone,
-        'role': role.value,
-        'assigned_venues': assignedVenues,
-        'is_active': true,
-        'created_at': DateTime.now().toIso8601String(),
-        'updated_at': DateTime.now().toIso8601String(),
-      }).select().single();
+      final response = await _client
+          .from('staff')
+          .insert({
+            'user_id': userId,
+            'name': name,
+            'email': email,
+            'phone': phone,
+            'role': role.value,
+            'assigned_venues': assignedVenues,
+            'is_active': true,
+            'created_at': DateTime.now().toIso8601String(),
+            'updated_at': DateTime.now().toIso8601String(),
+          })
+          .select()
+          .single();
 
       final staff = Staff.fromJson(response);
 
@@ -155,7 +159,9 @@ class StaffService {
       if (name != null) updateData['name'] = name;
       if (phone != null) updateData['phone'] = phone;
       if (role != null) updateData['role'] = role.value;
-      if (assignedVenues != null) updateData['assigned_venues'] = assignedVenues;
+      if (assignedVenues != null) {
+        updateData['assigned_venues'] = assignedVenues;
+      }
       if (isActive != null) updateData['is_active'] = isActive;
 
       final response = await _client
@@ -199,10 +205,13 @@ class StaffService {
   /// Toggle staff active status
   static Future<void> toggleStaffStatus(String staffId, bool isActive) async {
     try {
-      await _client.from('staff').update({
-        'is_active': isActive,
-        'updated_at': DateTime.now().toIso8601String(),
-      }).eq('id', staffId);
+      await _client
+          .from('staff')
+          .update({
+            'is_active': isActive,
+            'updated_at': DateTime.now().toIso8601String(),
+          })
+          .eq('id', staffId);
 
       if (kDebugMode) {
         if (kDebugMode) print('✅ Toggled staff status: $staffId -> $isActive');
@@ -229,7 +238,9 @@ class StaffService {
           .toList();
 
       if (kDebugMode) {
-        if (kDebugMode) print('✅ Fetched ${staff.length} staff for venue: $venueId');
+        if (kDebugMode) {
+          print('✅ Fetched ${staff.length} staff for venue: $venueId');
+        }
       }
 
       return staff;
@@ -244,10 +255,13 @@ class StaffService {
   /// Update staff last login
   static Future<void> updateLastLogin(String staffId) async {
     try {
-      await _client.from('staff').update({
-        'last_login': DateTime.now().toIso8601String(),
-        'updated_at': DateTime.now().toIso8601String(),
-      }).eq('id', staffId);
+      await _client
+          .from('staff')
+          .update({
+            'last_login': DateTime.now().toIso8601String(),
+            'updated_at': DateTime.now().toIso8601String(),
+          })
+          .eq('id', staffId);
 
       if (kDebugMode) {
         if (kDebugMode) print('✅ Updated last login for staff: $staffId');
@@ -264,16 +278,16 @@ class StaffService {
   static Future<List<AvailableUser>> fetchAvailableUsers() async {
     try {
       // First, get all user IDs who are already staff
-      final staffResponse = await _client
-          .from('staff')
-          .select('user_id');
+      final staffResponse = await _client.from('staff').select('user_id');
 
       final staffUserIds = (staffResponse as List)
           .map((s) => s['user_id'] as String)
           .toList();
 
       if (kDebugMode) {
-        if (kDebugMode) print('📝 Found ${staffUserIds.length} existing staff members');
+        if (kDebugMode) {
+          print('📝 Found ${staffUserIds.length} existing staff members');
+        }
       }
 
       // Then, get all users from profiles who are NOT in staff
@@ -291,7 +305,11 @@ class StaffService {
           .toList();
 
       if (kDebugMode) {
-        if (kDebugMode) print('✅ Found ${availableUsers.length} available users for staff assignment');
+        if (kDebugMode) {
+          print(
+            '✅ Found ${availableUsers.length} available users for staff assignment',
+          );
+        }
       }
 
       return availableUsers;

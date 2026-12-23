@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/services/notification_helper.dart';
+import 'package:sipelorbedas2026/services/notification_helper.dart';
 
 void main() {
   group('NotificationHelper Tests', () {
@@ -19,15 +19,18 @@ void main() {
       expect(true, true);
     });
 
-    test('showBookingNotification shows booking-specific notification', () async {
-      // TODO: Test booking notification format
-      await NotificationHelper.showBookingNotification(
-        bookingId: '123',
-        title: 'Booking Confirmed',
-        message: 'Your booking is confirmed',
-      );
-      expect(true, true);
-    });
+    test(
+      'showBookingNotification shows booking-specific notification',
+      () async {
+        // TODO: Test booking notification format
+        await NotificationHelper.showBookingNotification(
+          bookingId: '123',
+          title: 'Booking Confirmed',
+          message: 'Your booking is confirmed',
+        );
+        expect(true, true);
+      },
+    );
 
     test('showChatNotification shows chat-specific notification', () async {
       // TODO: Test chat notification format

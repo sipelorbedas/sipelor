@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/utils/password_validator.dart';
+import 'package:sipelorbedas2026/utils/password_validator.dart';
 
 void main() {
   group('PasswordValidator.validate', () {
@@ -65,7 +65,10 @@ void main() {
   });
 
   group('PasswordValidator.getStrength', () {
-    test('empty password → 0', () => expect(PasswordValidator.getStrength(''), 0));
+    test(
+      'empty password → 0',
+      () => expect(PasswordValidator.getStrength(''), 0),
+    );
 
     test('only lowercase short → 1', () {
       expect(PasswordValidator.getStrength('abcdefgh'), lessThanOrEqualTo(2));
@@ -76,7 +79,10 @@ void main() {
     });
 
     test('common password → max 1', () {
-      expect(PasswordValidator.getStrength('password123'), lessThanOrEqualTo(1));
+      expect(
+        PasswordValidator.getStrength('password123'),
+        lessThanOrEqualTo(1),
+      );
     });
   });
 
@@ -105,18 +111,45 @@ void main() {
   });
 
   group('PasswordValidator.hasSequentialCharacters', () {
-    test('abc → true', () => expect(PasswordValidator.hasSequentialCharacters('abc'), isTrue));
-    test('123 → true', () => expect(PasswordValidator.hasSequentialCharacters('123'), isTrue));
-    test('cba → true (descending)', () => expect(PasswordValidator.hasSequentialCharacters('cba'), isTrue));
-    test('random → false', () => expect(PasswordValidator.hasSequentialCharacters('x7#'), isFalse));
-    test('short (< 3) → false', () => expect(PasswordValidator.hasSequentialCharacters('ab'), isFalse));
+    test(
+      'abc → true',
+      () => expect(PasswordValidator.hasSequentialCharacters('abc'), isTrue),
+    );
+    test(
+      '123 → true',
+      () => expect(PasswordValidator.hasSequentialCharacters('123'), isTrue),
+    );
+    test(
+      'cba → true (descending)',
+      () => expect(PasswordValidator.hasSequentialCharacters('cba'), isTrue),
+    );
+    test(
+      'random → false',
+      () => expect(PasswordValidator.hasSequentialCharacters('x7#'), isFalse),
+    );
+    test(
+      'short (< 3) → false',
+      () => expect(PasswordValidator.hasSequentialCharacters('ab'), isFalse),
+    );
   });
 
   group('PasswordValidator.hasRepeatedCharacters', () {
-    test('aaa → true', () => expect(PasswordValidator.hasRepeatedCharacters('aaa'), isTrue));
-    test('111 → true', () => expect(PasswordValidator.hasRepeatedCharacters('111'), isTrue));
-    test('no repeats → false', () => expect(PasswordValidator.hasRepeatedCharacters('abcd'), isFalse));
-    test('short (< 3) → false', () => expect(PasswordValidator.hasRepeatedCharacters('aa'), isFalse));
+    test(
+      'aaa → true',
+      () => expect(PasswordValidator.hasRepeatedCharacters('aaa'), isTrue),
+    );
+    test(
+      '111 → true',
+      () => expect(PasswordValidator.hasRepeatedCharacters('111'), isTrue),
+    );
+    test(
+      'no repeats → false',
+      () => expect(PasswordValidator.hasRepeatedCharacters('abcd'), isFalse),
+    );
+    test(
+      'short (< 3) → false',
+      () => expect(PasswordValidator.hasRepeatedCharacters('aa'), isFalse),
+    );
   });
 
   group('PasswordValidator.getRequirementsMessage', () {

@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'dart:io' show Platform;
 import 'performance_optimizer.dart';
 
 /// Monitoring Dashboard
-/// 
+///
 /// Provides a comprehensive view of app performance and system health.
 /// Only available in debug mode.
 class MonitoringDashboard {
@@ -26,28 +26,36 @@ class MonitoringDashboard {
     if (!kDebugMode) return;
 
     debugPrint('');
-    debugPrint('╔════════════════════════════════════════════════════════════╗');
+    debugPrint(
+      '╔════════════════════════════════════════════════════════════╗',
+    );
     debugPrint('║           📊 SIPELOR SYSTEM MONITORING REPORT            ║');
-    debugPrint('╠════════════════════════════════════════════════════════════╣');
-    
+    debugPrint(
+      '╠════════════════════════════════════════════════════════════╣',
+    );
+
     // Performance Stats
     _printPerformanceStats();
-    
+
     // System Info
     _printSystemInfo();
-    
-    debugPrint('╚════════════════════════════════════════════════════════════╝');
+
+    debugPrint(
+      '╚════════════════════════════════════════════════════════════╝',
+    );
     debugPrint('');
   }
 
   static void _printPerformanceStats() {
     debugPrint('║ ⚡ PERFORMANCE METRICS                                    ║');
-    
+
     final optimizer = PerformanceOptimizer();
     final stats = optimizer.getAllStats();
-    
+
     if (stats.isEmpty) {
-      debugPrint('║   No operations recorded                                  ║');
+      debugPrint(
+        '║   No operations recorded                                  ║',
+      );
     } else {
       final sortedStats = stats.entries.toList()
         ..sort((a, b) {
@@ -63,16 +71,24 @@ class MonitoringDashboard {
         debugPrint('${'║   ${(i + 1)}. $name: ${avgMs}ms'.padRight(60)}║');
       }
     }
-    
-    debugPrint('╟────────────────────────────────────────────────────────────╢');
+
+    debugPrint(
+      '╟────────────────────────────────────────────────────────────╢',
+    );
   }
 
   static void _printSystemInfo() {
     debugPrint('║ 🖥️  SYSTEM INFORMATION                                   ║');
     debugPrint('${'║   Platform: ${_getPlatformName()}'.padRight(60)}║');
-    debugPrint('${'║   Debug Mode: ${kDebugMode ? 'Yes' : 'No'}'.padRight(60)}║');
-    debugPrint('${'║   Release Mode: ${kReleaseMode ? 'Yes' : 'No'}'.padRight(60)}║');
-    debugPrint('╟────────────────────────────────────────────────────────────╢');
+    debugPrint(
+      '${'║   Debug Mode: ${kDebugMode ? 'Yes' : 'No'}'.padRight(60)}║',
+    );
+    debugPrint(
+      '${'║   Release Mode: ${kReleaseMode ? 'Yes' : 'No'}'.padRight(60)}║',
+    );
+    debugPrint(
+      '╟────────────────────────────────────────────────────────────╢',
+    );
   }
 
   static String _getPlatformName() {
@@ -124,10 +140,7 @@ class _MonitoringDashboardDialogState
               children: [
                 const Text(
                   '📊 Monitoring Dashboard',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                 ),
                 IconButton(
                   icon: const Icon(Icons.close),
@@ -139,17 +152,12 @@ class _MonitoringDashboardDialogState
 
             // Tabs
             Row(
-              children: [
-                _buildTab('Performance', 0),
-                _buildTab('System', 1),
-              ],
+              children: [_buildTab('Performance', 0), _buildTab('System', 1)],
             ),
             const Divider(),
 
             // Content
-            Expanded(
-              child: _buildTabContent(),
-            ),
+            Expanded(child: _buildTabContent()),
 
             // Actions
             const Divider(),
@@ -285,7 +293,7 @@ class _MonitoringDashboardDialogState
               final entry = sortedStats[index];
               final data = entry.value;
               final avgMs = double.parse(data['avg_ms']);
-              
+
               // Color based on performance
               Color color = Colors.green;
               if (avgMs > 2000) {
@@ -296,18 +304,18 @@ class _MonitoringDashboardDialogState
 
               return ListTile(
                 leading: Icon(Icons.speed, color: color),
-                title: Text(
-                  entry.key,
-                  style: const TextStyle(fontSize: 14),
-                ),
+                title: Text(entry.key, style: const TextStyle(fontSize: 14)),
                 subtitle: Text(
                   'Count: ${data['count']} | Min: ${data['min_ms']}ms | Max: ${data['max_ms']}ms',
                   style: const TextStyle(fontSize: 11),
                 ),
                 trailing: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
-                    color: color.withOpacity(0.2),
+                    color: color.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
@@ -350,11 +358,7 @@ class _MonitoringDashboardDialogState
           kProfileMode ? 'Enabled' : 'Disabled',
           Icons.speed,
         ),
-        _buildStatCard(
-          'Web Platform',
-          kIsWeb ? 'Yes' : 'No',
-          Icons.web,
-        ),
+        _buildStatCard('Web Platform', kIsWeb ? 'Yes' : 'No', Icons.web),
       ],
     );
   }
@@ -383,10 +387,7 @@ class _MonitoringDashboardDialogState
             const SizedBox(height: 4),
             Text(
               label,
-              style: const TextStyle(
-                fontSize: 12,
-                color: Colors.grey,
-              ),
+              style: const TextStyle(fontSize: 12, color: Colors.grey),
             ),
           ],
         ),
@@ -409,10 +410,7 @@ class _MonitoringDashboardDialogState
                 children: [
                   Text(
                     label,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey,
-                    ),
+                    style: const TextStyle(fontSize: 12, color: Colors.grey),
                   ),
                   const SizedBox(height: 4),
                   Text(

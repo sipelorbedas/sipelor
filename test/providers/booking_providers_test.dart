@@ -6,9 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mockito/mockito.dart';
 import 'package:mockito/annotations.dart';
-import 'package:sipelor/models/booking.dart';
-import 'package:sipelor/repositories/interfaces/i_booking_repository.dart';
-import 'package:sipelor/providers/booking_providers.dart';
+import 'package:sipelorbedas2026/models/booking.dart';
+import 'package:sipelorbedas2026/repositories/interfaces/i_booking_repository.dart';
+import 'package:sipelorbedas2026/providers/booking_providers.dart';
 
 // Generate mocks
 @GenerateMocks([IBookingRepository])
@@ -21,7 +21,7 @@ void main() {
 
     setUp(() {
       mockRepository = MockIBookingRepository();
-      
+
       container = ProviderContainer(
         overrides: [
           bookingRepositoryProvider.overrideWithValue(mockRepository),
@@ -56,11 +56,14 @@ void main() {
           ),
         ];
 
-        when(mockRepository.getUserBookings(userId))
-            .thenAnswer((_) async => mockBookings);
+        when(
+          mockRepository.getUserBookings(userId),
+        ).thenAnswer((_) async => mockBookings);
 
         // Act
-        final result = await container.read(userBookingsProvider(userId).future);
+        final result = await container.read(
+          userBookingsProvider(userId).future,
+        );
 
         // Assert
         expect(result, isA<List<Booking>>());
@@ -72,27 +75,28 @@ void main() {
       test('should handle errors gracefully', () async {
         // Arrange
         final userId = 'user123';
-        when(mockRepository.getUserBookings(userId))
-            .thenThrow(Exception('Failed to fetch bookings'));
+        when(
+          mockRepository.getUserBookings(userId),
+        ).thenThrow(Exception('Failed to fetch bookings'));
 
         // Act
         final asyncValue = container.read(userBookingsProvider(userId));
 
         // Assert
-        await expectLater(
-          asyncValue.future,
-          throwsException,
-        );
+        await expectLater(asyncValue.future, throwsException);
       });
 
       test('should return empty list when no bookings', () async {
         // Arrange
         final userId = 'user123';
-        when(mockRepository.getUserBookings(userId))
-            .thenAnswer((_) async => []);
+        when(
+          mockRepository.getUserBookings(userId),
+        ).thenAnswer((_) async => []);
 
         // Act
-        final result = await container.read(userBookingsProvider(userId).future);
+        final result = await container.read(
+          userBookingsProvider(userId).future,
+        );
 
         // Assert
         expect(result, isEmpty);
@@ -120,11 +124,14 @@ void main() {
           updatedAt: DateTime.now(),
         );
 
-        when(mockRepository.getBookingById(bookingId))
-            .thenAnswer((_) async => mockBooking);
+        when(
+          mockRepository.getBookingById(bookingId),
+        ).thenAnswer((_) async => mockBooking);
 
         // Act
-        final result = await container.read(bookingByIdProvider(bookingId).future);
+        final result = await container.read(
+          bookingByIdProvider(bookingId).future,
+        );
 
         // Assert
         expect(result, isNotNull);
@@ -134,11 +141,14 @@ void main() {
       test('should return null when booking not found', () async {
         // Arrange
         final bookingId = 'nonexistent';
-        when(mockRepository.getBookingById(bookingId))
-            .thenAnswer((_) async => null);
+        when(
+          mockRepository.getBookingById(bookingId),
+        ).thenAnswer((_) async => null);
 
         // Act
-        final result = await container.read(bookingByIdProvider(bookingId).future);
+        final result = await container.read(
+          bookingByIdProvider(bookingId).future,
+        );
 
         // Assert
         expect(result, isNull);
@@ -151,7 +161,7 @@ void main() {
         final userId = 'user123';
         final status = 'pending';
         final params = (userId: userId, status: status);
-        
+
         final mockBookings = [
           Booking(
             id: '1',
@@ -171,8 +181,9 @@ void main() {
           ),
         ];
 
-        when(mockRepository.getBookingsByStatus(userId, status))
-            .thenAnswer((_) async => mockBookings);
+        when(
+          mockRepository.getBookingsByStatus(userId, status),
+        ).thenAnswer((_) async => mockBookings);
 
         // Act
         final result = await container.read(
@@ -212,8 +223,9 @@ void main() {
           ),
         ];
 
-        when(mockRepository.getBookingsByDateRange(userId, startDate, endDate))
-            .thenAnswer((_) async => mockBookings);
+        when(
+          mockRepository.getBookingsByDateRange(userId, startDate, endDate),
+        ).thenAnswer((_) async => mockBookings);
 
         // Act
         final result = await container.read(
@@ -250,12 +262,17 @@ void main() {
           ),
         ];
 
-        when(mockRepository.getUserBookings(userId))
-            .thenAnswer((_) async => mockBookings);
+        when(
+          mockRepository.getUserBookings(userId),
+        ).thenAnswer((_) async => mockBookings);
 
         // Act
-        final notifier = container.read(bookingNotifierProvider(userId).notifier);
-        final state = await container.read(bookingNotifierProvider(userId).future);
+        final notifier = container.read(
+          bookingNotifierProvider(userId).notifier,
+        );
+        final state = await container.read(
+          bookingNotifierProvider(userId).future,
+        );
 
         // Assert
         expect(state, isA<List<Booking>>());
@@ -284,13 +301,17 @@ void main() {
 
         final createdBooking = newBooking.copyWith(id: 'booking-new-123');
 
-        when(mockRepository.createBooking(any))
-            .thenAnswer((_) async => createdBooking);
-        when(mockRepository.getUserBookings(userId))
-            .thenAnswer((_) async => [createdBooking]);
+        when(
+          mockRepository.createBooking(any),
+        ).thenAnswer((_) async => createdBooking);
+        when(
+          mockRepository.getUserBookings(userId),
+        ).thenAnswer((_) async => [createdBooking]);
 
         // Act
-        final notifier = container.read(bookingNotifierProvider(userId).notifier);
+        final notifier = container.read(
+          bookingNotifierProvider(userId).notifier,
+        );
         final result = await notifier.createBooking(newBooking);
 
         // Assert
@@ -304,13 +325,17 @@ void main() {
         final userId = 'user123';
         final bookingId = 'booking123';
 
-        when(mockRepository.cancelBooking(bookingId))
-            .thenAnswer((_) async => null);
-        when(mockRepository.getUserBookings(userId))
-            .thenAnswer((_) async => []);
+        when(
+          mockRepository.cancelBooking(bookingId),
+        ).thenAnswer((_) async => null);
+        when(
+          mockRepository.getUserBookings(userId),
+        ).thenAnswer((_) async => []);
 
         // Act
-        final notifier = container.read(bookingNotifierProvider(userId).notifier);
+        final notifier = container.read(
+          bookingNotifierProvider(userId).notifier,
+        );
         await notifier.cancelBooking(bookingId);
 
         // Assert

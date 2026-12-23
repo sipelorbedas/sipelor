@@ -12,7 +12,7 @@ class EmailVerificationService {
   static bool isEmailVerified() {
     final user = _client.auth.currentUser;
     if (user == null) return false;
-    
+
     // Check if email_confirmed_at is not null
     return user.emailConfirmedAt != null;
   }
@@ -33,11 +33,11 @@ class EmailVerificationService {
   }
 
   /// Resend verification email
-  /// 
+  ///
   /// Security features:
   /// - Rate limiting: 3 requests per hour
   /// - Returns same response regardless of email existence
-  /// 
+  ///
   /// Returns:
   /// - Success: null
   /// - Error: Error message string
@@ -62,7 +62,9 @@ class EmailVerificationService {
       );
 
       if (!canProceed) {
-        final blockedDuration = _rateLimiter.getBlockedDuration('resend_verification_$email');
+        final blockedDuration = _rateLimiter.getBlockedDuration(
+          'resend_verification_$email',
+        );
         if (blockedDuration != null) {
           final minutes = blockedDuration.inMinutes;
           return 'Terlalu banyak percobaan. Coba lagi dalam $minutes menit';
@@ -75,19 +77,24 @@ class EmailVerificationService {
       // The verification email is sent automatically during signup
       // For production, you might need to implement this via Supabase Edge Functions
       // or use Supabase's admin API to trigger a new verification email
-      
+
       if (kDebugMode) {
-        if (kDebugMode) print('✅ [EmailVerification] Verification email resend requested for: $email');
-        if (kDebugMode) print('⚠️  [EmailVerification] Note: Implementation requires Supabase Edge Function or Admin API');
+        if (kDebugMode) {
+          print(
+            '✅ [EmailVerification] Verification email resend requested for: $email',
+          );
+        }
+        if (kDebugMode) {
+          print(
+            '⚠️  [EmailVerification] Note: Implementation requires Supabase Edge Function or Admin API',
+          );
+        }
       }
 
       // For now, we'll use Supabase's built-in method to request OTP
       // which can serve as a workaround for email verification
       try {
-        await _client.auth.resend(
-          type: OtpType.signup,
-          email: email,
-        );
+        await _client.auth.resend(type: OtpType.signup, email: email);
       } catch (e) {
         if (kDebugMode) {
           if (kDebugMode) print('❌ [EmailVerification] Resend failed: $e');
@@ -98,7 +105,9 @@ class EmailVerificationService {
       return null; // Success
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [EmailVerification] Error resending verification email: $e');
+        if (kDebugMode) {
+          print('❌ [EmailVerification] Error resending verification email: $e');
+        }
       }
       return 'Gagal mengirim ulang email verifikasi. Silakan coba lagi';
     }

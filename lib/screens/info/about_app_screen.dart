@@ -1,17 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../../constants/app_colors.dart';
 
 class AboutAppScreen extends StatelessWidget {
   const AboutAppScreen({super.key});
-
-  Future<void> _launchURL(String url) async {
-    final Uri uri = Uri.parse(url);
-    if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-      throw Exception('Could not launch $url');
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -112,7 +104,7 @@ class AboutAppScreen extends StatelessWidget {
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.2),
+                  color: Colors.black.withValues(alpha: 0.2),
                   blurRadius: 20,
                   offset: const Offset(0, 10),
                 ),
@@ -146,7 +138,7 @@ class AboutAppScreen extends StatelessWidget {
             style: GoogleFonts.mulish(
               fontSize: 13,
               fontWeight: FontWeight.w400,
-              color: Colors.white.withOpacity(0.9),
+              color: Colors.white.withValues(alpha: 0.9),
             ),
             textAlign: TextAlign.center,
           ),
@@ -156,7 +148,7 @@ class AboutAppScreen extends StatelessWidget {
             style: GoogleFonts.mulish(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: Colors.white.withOpacity(0.9),
+              color: Colors.white.withValues(alpha: 0.9),
             ),
           ),
         ],
@@ -179,7 +171,7 @@ class AboutAppScreen extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withValues(alpha: 0.05),
               blurRadius: 10,
               offset: const Offset(0, 5),
             ),
@@ -198,7 +190,7 @@ class AboutAppScreen extends StatelessWidget {
                       0,
                       113,
                       72,
-                    ).withOpacity(0.1),
+                    ).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Icon(
@@ -282,7 +274,7 @@ class AboutAppScreen extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withValues(alpha: 0.05),
               blurRadius: 10,
               offset: const Offset(0, 5),
             ),
@@ -301,7 +293,7 @@ class AboutAppScreen extends StatelessWidget {
                       0,
                       113,
                       72,
-                    ).withOpacity(0.1),
+                    ).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: const Icon(
@@ -338,7 +330,7 @@ class AboutAppScreen extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: const Color.fromARGB(255, 0, 113, 72).withOpacity(0.1),
+              color: const Color.fromARGB(255, 0, 113, 72).withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(
@@ -426,7 +418,7 @@ class AboutAppScreen extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withValues(alpha: 0.05),
               blurRadius: 10,
               offset: const Offset(0, 5),
             ),
@@ -445,7 +437,7 @@ class AboutAppScreen extends StatelessWidget {
                       0,
                       117,
                       164,
-                    ).withOpacity(0.1),
+                    ).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: const Icon(
@@ -508,7 +500,7 @@ class AboutAppScreen extends StatelessWidget {
               Container(
                 width: 2,
                 height: 40,
-                color: const Color.fromARGB(255, 0, 113, 72).withOpacity(0.2),
+                color: const Color.fromARGB(255, 0, 113, 72).withValues(alpha: 0.2),
               ),
           ],
         ),
@@ -578,7 +570,7 @@ class AboutAppScreen extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withValues(alpha: 0.05),
               blurRadius: 10,
               offset: const Offset(0, 5),
             ),
@@ -597,7 +589,7 @@ class AboutAppScreen extends StatelessWidget {
                       0,
                       113,
                       72,
-                    ).withOpacity(0.1),
+                    ).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: const Icon(
@@ -642,10 +634,10 @@ class AboutAppScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color.fromARGB(255, 0, 113, 72).withOpacity(0.05),
+        color: const Color.fromARGB(255, 0, 113, 72).withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: const Color.fromARGB(255, 0, 113, 72).withOpacity(0.1),
+          color: const Color.fromARGB(255, 0, 113, 72).withValues(alpha: 0.1),
         ),
       ),
       child: Column(
@@ -700,7 +692,7 @@ class AboutAppScreen extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: const Color.fromARGB(255, 0, 113, 72).withOpacity(0.3),
+              color: const Color.fromARGB(255, 0, 113, 72).withValues(alpha: 0.3),
               blurRadius: 15,
               offset: const Offset(0, 8),
             ),
@@ -724,7 +716,7 @@ class AboutAppScreen extends StatelessWidget {
               style: GoogleFonts.mulish(
                 fontSize: 13,
                 fontWeight: FontWeight.w400,
-                color: Colors.white.withOpacity(0.9),
+                color: Colors.white.withValues(alpha: 0.9),
               ),
               textAlign: TextAlign.center,
             ),
@@ -784,9 +776,9 @@ class AboutAppScreen extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.2),
+          color: Colors.white.withValues(alpha: 0.2),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.white.withOpacity(0.3)),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -820,7 +812,7 @@ class AboutAppScreen extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withValues(alpha: 0.05),
               blurRadius: 10,
               offset: const Offset(0, 5),
             ),
@@ -839,7 +831,7 @@ class AboutAppScreen extends StatelessWidget {
               style: GoogleFonts.mulish(
                 fontSize: 11,
                 fontWeight: FontWeight.w400,
-                color: AppColors.secondaryDark.withOpacity(0.6),
+                color: AppColors.secondaryDark.withValues(alpha: 0.6),
                 height: 1.5,
               ),
               textAlign: TextAlign.center,

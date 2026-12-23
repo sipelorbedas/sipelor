@@ -8,7 +8,7 @@
 -keep class io.flutter.plugins.** { *; }
 
 # ── App model classes ────────────────────────────────────────
--keep class com.bedas.sipelor.** { *; }
+-keep class com.bedas.sipelorbedas2026.** { *; }
 
 # ── Attributes ───────────────────────────────────────────────
 -keepattributes *Annotation*

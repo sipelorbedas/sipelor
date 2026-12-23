@@ -19,13 +19,13 @@ class RequestSigning {
     // Create string to sign: METHOD|PATH|TIMESTAMP|BODY_HASH
     final bodyHash = body != null ? _hashBody(body) : '';
     final stringToSign = '$method|$path|$timestamp|$bodyHash';
-    
+
     // Generate HMAC-SHA256 signature
     final key = utf8.encode(secretKey);
     final bytes = utf8.encode(stringToSign);
     final hmac = Hmac(sha256, key);
     final digest = hmac.convert(bytes);
-    
+
     return base64.encode(digest.bytes);
   }
 
@@ -53,7 +53,7 @@ class RequestSigning {
       timestamp: timestamp,
       secretKey: secretKey,
     );
-    
+
     return signature == expectedSignature;
   }
 
@@ -70,7 +70,7 @@ class RequestSigning {
       final now = DateTime.now().millisecondsSinceEpoch;
       final difference = now - requestTime;
       final maxAge = maxAgeMinutes * 60 * 1000; // Convert to milliseconds
-      
+
       return difference >= 0 && difference <= maxAge;
     } catch (e) {
       if (kDebugMode) {
@@ -104,7 +104,7 @@ class RequestSigning {
       timestamp: timestamp,
       secretKey: secretKey,
     );
-    
+
     return {
       'X-API-Key': apiKey,
       'X-Signature': signature,
@@ -120,10 +120,7 @@ class SignedRequestInterceptor {
   final String apiKey;
   final String secretKey;
 
-  SignedRequestInterceptor({
-    required this.apiKey,
-    required this.secretKey,
-  });
+  SignedRequestInterceptor({required this.apiKey, required this.secretKey});
 
   /// Add security headers to request
   Map<String, String> addSecurityHeaders({
@@ -139,10 +136,7 @@ class SignedRequestInterceptor {
       apiKey: apiKey,
       secretKey: secretKey,
     );
-    
-    return {
-      ...?existingHeaders,
-      ...signedHeaders,
-    };
+
+    return {...?existingHeaders, ...signedHeaders};
   }
 }

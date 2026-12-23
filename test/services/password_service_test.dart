@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/utils/password_validator.dart';
-import 'package:sipelor/services/password_service.dart';
+import 'package:sipelorbedas2026/utils/password_validator.dart';
+import 'package:sipelorbedas2026/services/password_service.dart';
 
 void main() {
   group('PasswordService Tests', () {

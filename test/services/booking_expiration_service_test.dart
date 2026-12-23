@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/services/booking_expiration_service.dart';
+import 'package:sipelorbedas2026/services/booking_expiration_service.dart';
 
 void main() {
   group('BookingExpirationService', () {
@@ -15,19 +15,19 @@ void main() {
     test('initialize should start periodic timer', () async {
       // This test verifies that the service initializes correctly
       // In a real implementation, you would mock the Timer and verify it's created
-      
+
       await BookingExpirationService.initialize();
-      
+
       // Verify service is running
       // Note: This is a basic test. You'd need to refactor the service
       // to make it more testable with dependency injection
-      
+
       expect(true, true); // Placeholder
     });
 
     test('dispose should cancel timer', () {
       BookingExpirationService.dispose();
-      
+
       // Verify timer is cancelled
       expect(true, true); // Placeholder
     });

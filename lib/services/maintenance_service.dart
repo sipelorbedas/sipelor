@@ -23,7 +23,9 @@ class MaintenanceService {
           .toList();
 
       if (kDebugMode) {
-        if (kDebugMode) print('✅ Fetched ${schedules.length} maintenance schedules');
+        if (kDebugMode) {
+          print('✅ Fetched ${schedules.length} maintenance schedules');
+        }
       }
 
       return schedules;
@@ -56,7 +58,9 @@ class MaintenanceService {
           .toList();
 
       if (kDebugMode) {
-        if (kDebugMode) print('✅ Fetched ${schedules.length} upcoming maintenance schedules');
+        if (kDebugMode) {
+          print('✅ Fetched ${schedules.length} upcoming maintenance schedules');
+        }
       }
 
       return schedules;
@@ -89,8 +93,8 @@ class MaintenanceService {
       if (kDebugMode) {
         if (kDebugMode) {
           print(
-          '✅ Fetched ${schedules.length} maintenance schedules for venue: $venueId',
-        );
+            '✅ Fetched ${schedules.length} maintenance schedules for venue: $venueId',
+          );
         }
       }
 
@@ -131,9 +135,7 @@ class MaintenanceService {
           .select('*, venues(name), fields(area), staff(name)')
           .single();
 
-      final schedule = MaintenanceSchedule.fromJson(
-        response,
-      );
+      final schedule = MaintenanceSchedule.fromJson(response);
 
       // Update field status to maintenance if field specified
       if (fieldId != null) {
@@ -147,7 +149,9 @@ class MaintenanceService {
       }
 
       if (kDebugMode) {
-        if (kDebugMode) print('✅ Created maintenance schedule: ${schedule.title}');
+        if (kDebugMode) {
+          print('✅ Created maintenance schedule: ${schedule.title}');
+        }
       }
 
       return schedule;
@@ -192,9 +196,7 @@ class MaintenanceService {
           .select('*, venues(name), fields(area), staff(name)')
           .single();
 
-      final schedule = MaintenanceSchedule.fromJson(
-        response,
-      );
+      final schedule = MaintenanceSchedule.fromJson(response);
 
       // Update field status if maintenance completed
       if (status == MaintenanceStatus.completed && schedule.fieldId != null) {
@@ -230,9 +232,7 @@ class MaintenanceService {
           .eq('id', scheduleId)
           .single();
 
-      final maintenanceSchedule = MaintenanceSchedule.fromJson(
-        schedule,
-      );
+      final maintenanceSchedule = MaintenanceSchedule.fromJson(schedule);
 
       // Restore field status if exists
       if (maintenanceSchedule.fieldId != null) {

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/email_verification_service.dart';
 
@@ -7,10 +7,7 @@ import '../services/email_verification_service.dart';
 class EmailVerificationBanner extends StatelessWidget {
   final VoidCallback? onResendTap;
 
-  const EmailVerificationBanner({
-    super.key,
-    this.onResendTap,
-  });
+  const EmailVerificationBanner({super.key, this.onResendTap});
 
   @override
   Widget build(BuildContext context) {
@@ -25,10 +22,7 @@ class EmailVerificationBanner extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.orange.shade50,
         border: Border(
-          bottom: BorderSide(
-            color: Colors.orange.shade200,
-            width: 1,
-          ),
+          bottom: BorderSide(color: Colors.orange.shade200, width: 1),
         ),
       ),
       child: Row(

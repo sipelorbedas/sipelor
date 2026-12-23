@@ -1,6 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../screens/tournament/bupati_cup_screen.dart';
+import '../../screens/ticket/ticket_event_list_screen.dart';
+import '../../screens/user/kepemudaan_screen.dart';
+import '../../screens/venue/venue_list_screen.dart';
 
 class CategoryItem {
   final String label;
@@ -35,10 +38,7 @@ class CategoryGrid extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [
-                  category.color.withOpacity(0.1),
-                  Colors.white,
-                ],
+                colors: [category.color.withValues(alpha: 0.1), Colors.white],
               ),
             ),
             child: Column(
@@ -52,28 +52,21 @@ class CategoryGrid extends StatelessWidget {
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: [
-                        category.color.withOpacity(0.8),
-                        category.color,
-                      ],
+                      colors: [category.color.withValues(alpha: 0.8), category.color],
                     ),
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: category.color.withOpacity(0.3),
+                        color: category.color.withValues(alpha: 0.3),
                         offset: const Offset(0, 4),
                         blurRadius: 12,
                       ),
                     ],
                   ),
-                  child: Icon(
-                    category.icon,
-                    size: 40,
-                    color: Colors.white,
-                  ),
+                  child: Icon(category.icon, size: 40, color: Colors.white),
                 ),
                 const SizedBox(height: 20),
-                
+
                 // Title
                 Text(
                   category.label,
@@ -85,7 +78,7 @@ class CategoryGrid extends StatelessWidget {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 12),
-                
+
                 // Coming Soon Badge
                 Container(
                   padding: const EdgeInsets.symmetric(
@@ -93,21 +86,17 @@ class CategoryGrid extends StatelessWidget {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: category.color.withOpacity(0.15),
+                    color: category.color.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: category.color.withOpacity(0.3),
+                      color: category.color.withValues(alpha: 0.3),
                       width: 1.5,
                     ),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
-                        Icons.access_time,
-                        size: 16,
-                        color: category.color,
-                      ),
+                      Icon(Icons.access_time, size: 16, color: category.color),
                       const SizedBox(width: 6),
                       Text(
                         'Coming Soon',
@@ -121,7 +110,7 @@ class CategoryGrid extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 16),
-                
+
                 // Description
                 Text(
                   _getFeatureDescription(category.label),
@@ -133,7 +122,7 @@ class CategoryGrid extends StatelessWidget {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 24),
-                
+
                 // Close Button
                 SizedBox(
                   width: double.infinity,
@@ -167,20 +156,20 @@ class CategoryGrid extends StatelessWidget {
 
   String _getFeatureDescription(String categoryLabel) {
     switch (categoryLabel) {
+      case 'Tiket':
+        return 'Pesan tiket pertandingan & event di Stadion Si Jalak Harupat dengan preview kursi 3D interaktif.';
+      case 'Jadwal Live':
+        return 'Cek jadwal pemakaian lapangan kosong dan agenda pertandingan hari ini di kawasan SJH secara real-time.';
       case 'Bupati Cup':
         return 'Daftarkan tim Anda untuk turnamen resmi, lihat bracket pertandingan, dan jadwal lengkap.';
-      case 'Multi Event':
-        return 'Jelajahi kalender event olahraga, festival, workshop, dan acara menarik lainnya.';
-      case 'Tiket':
-        return 'Beli tiket untuk event, pertandingan, konser, dan berbagai acara dengan mudah.';
-      case 'Moment':
-        return 'Upload dan bagikan momen olahraga Anda, lihat galeri foto dari berbagai venue.';
-      case 'Kegiatan':
-        return 'Ikuti kegiatan terbaru, baca pengumuman penting, dan update berita terkini.';
+      case 'Peta SJH':
+        return 'Jelajahi denah interaktif kawasan Stadion Si Jalak Harupat: gate masuk, GOR, parkir, musala, dan area UMKM.';
       case 'Sidora':
-        return 'Akses dokumen penting, peraturan, formulir, dan file yang Anda butuhkan.';
-      case 'Sidopa':
-        return 'Temukan lokasi venue terdekat, navigasi, dan informasi fasilitas sekitar.';
+        return 'Informasi dan monitoring Sarana Prasarana (Hibah / Pokir) untuk desa per kecamatan di Kabupaten Bandung.';
+      case 'Lapor Sarpras':
+        return 'Laporkan kerusakan atau kondisi fasilitas olahraga di kawasan venue agar segera ditindaklanjuti pengelola.';
+      case 'Kepemudaan':
+        return 'Akses dashboard kepemudaan Kabupaten Bandung, informasi OKP, pelatihan, dan pengumuman Dispora.';
       default:
         return 'Fitur ini sedang dalam pengembangan dan akan segera hadir untuk Anda!';
     }
@@ -195,9 +184,33 @@ class CategoryGrid extends StatelessWidget {
         icon: Icons.stadium_outlined,
         color: const Color(0xFF4CAF50), // Green
         onTap: () {
-          // Navigate to venue list (already functional)
-          Navigator.pushNamed(context, '/venue-list');
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const VenueListScreen()),
+          );
         },
+      ),
+      CategoryItem(
+        label: 'Tiket',
+        icon: Icons.confirmation_number_outlined,
+        color: const Color(0xFFE91E63), // Pink
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const TicketEventListScreen()),
+        ),
+      ),
+      CategoryItem(
+        label: 'Jadwal Live',
+        icon: Icons.event_available_outlined,
+        color: const Color(0xFF2196F3), // Blue
+        onTap: () => _showComingSoonDialog(
+          context,
+          const CategoryItem(
+            label: 'Jadwal Live',
+            icon: Icons.event_available_outlined,
+            color: Color(0xFF2196F3),
+          ),
+        ),
       ),
       CategoryItem(
         label: 'Bupati Cup',
@@ -205,87 +218,55 @@ class CategoryGrid extends StatelessWidget {
         color: const Color(0xFFFFB300), // Amber
         onTap: () => Navigator.push(
           context,
-          MaterialPageRoute(
-            builder: (_) => const BupatiCupScreen(),
-          ),
-        ),
-      ),
-      CategoryItem(
-        label: 'Multi Event',
-        icon: Icons.calendar_today_outlined,
-        color: const Color(0xFF2196F3), // Blue
-        onTap: () => _showComingSoonDialog(
-          context,
-          const CategoryItem(
-            label: 'Multi Event',
-            icon: Icons.calendar_today_outlined,
-            color: Color(0xFF2196F3),
-          ),
-        ),
-      ),
-      CategoryItem(
-        label: 'Tiket',
-        icon: Icons.confirmation_number_outlined,
-        color: const Color(0xFFE91E63), // Pink
-        onTap: () => _showComingSoonDialog(
-          context,
-          const CategoryItem(
-            label: 'Tiket',
-            icon: Icons.confirmation_number_outlined,
-            color: Color(0xFFE91E63),
-          ),
+          MaterialPageRoute(builder: (_) => const BupatiCupScreen()),
         ),
       ),
       // Row 2
       CategoryItem(
-        label: 'Moment',
-        icon: Icons.camera_alt_outlined,
+        label: 'Peta SJH',
+        icon: Icons.map_outlined,
         color: const Color(0xFF9C27B0), // Purple
         onTap: () => _showComingSoonDialog(
           context,
           const CategoryItem(
-            label: 'Moment',
-            icon: Icons.camera_alt_outlined,
+            label: 'Peta SJH',
+            icon: Icons.map_outlined,
             color: Color(0xFF9C27B0),
           ),
         ),
       ),
       CategoryItem(
-        label: 'Kegiatan',
-        icon: Icons.assignment_outlined,
-        color: const Color(0xFFFF5722), // Deep Orange
-        onTap: () => _showComingSoonDialog(
+        label: 'Kepemudaan',
+        icon: Icons.groups_outlined,
+        color: const Color(0xFFF44336), // Red
+        onTap: () => Navigator.push(
           context,
-          const CategoryItem(
-            label: 'Kegiatan',
-            icon: Icons.assignment_outlined,
-            color: Color(0xFFFF5722),
-          ),
+          MaterialPageRoute(builder: (_) => const KepemudaanScreen()),
         ),
       ),
       CategoryItem(
         label: 'Sidora',
-        icon: Icons.folder_outlined,
+        icon: Icons.account_balance_outlined,
         color: const Color(0xFF00BCD4), // Cyan
         onTap: () => _showComingSoonDialog(
           context,
           const CategoryItem(
             label: 'Sidora',
-            icon: Icons.folder_outlined,
+            icon: Icons.account_balance_outlined,
             color: Color(0xFF00BCD4),
           ),
         ),
       ),
       CategoryItem(
-        label: 'Sidopa',
-        icon: Icons.location_on_outlined,
-        color: const Color(0xFFF44336), // Red
+        label: 'Lapor Sarpras',
+        icon: Icons.report_problem_outlined,
+        color: const Color(0xFFFF5722), // Deep Orange
         onTap: () => _showComingSoonDialog(
           context,
           const CategoryItem(
-            label: 'Sidopa',
-            icon: Icons.location_on_outlined,
-            color: Color(0xFFF44336),
+            label: 'Lapor Sarpras',
+            icon: Icons.report_problem_outlined,
+            color: Color(0xFFFF5722),
           ),
         ),
       ),
@@ -293,7 +274,7 @@ class CategoryGrid extends StatelessWidget {
 
     return Column(
       children: [
-        // Row 1
+        // Row 1 (4 items)
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: categories.sublist(0, 4).map((category) {
@@ -301,7 +282,7 @@ class CategoryGrid extends StatelessWidget {
           }).toList(),
         ),
         const SizedBox(height: 7),
-        // Row 2
+        // Row 2 (4 items)
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: categories.sublist(4, 8).map((category) {
@@ -331,25 +312,18 @@ class _CategoryBox extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [
-                  item.color.withOpacity(0.8),
-                  item.color,
-                ],
+                colors: [item.color.withValues(alpha: 0.8), item.color],
               ),
               borderRadius: BorderRadius.circular(12),
               boxShadow: [
                 BoxShadow(
-                  color: item.color.withOpacity(0.3),
+                  color: item.color.withValues(alpha: 0.3),
                   offset: const Offset(0, 4),
                   blurRadius: 8,
                 ),
               ],
             ),
-            child: Icon(
-              item.icon,
-              size: 32,
-              color: Colors.white,
-            ),
+            child: Icon(item.icon, size: 32, color: Colors.white),
           ),
           const SizedBox(height: 7),
           Text(

@@ -16,8 +16,8 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "com.bedas.sipelor"
-    compileSdk = flutter.compileSdkVersion
+    namespace = "com.bedas.sipelorbedas2026"
+    compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -34,9 +34,9 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.bedas.sipelor"
+        applicationId = "com.bedas.sipelorbedas2026"
         minSdk = flutter.minSdkVersion
-        targetSdk = flutter.targetSdkVersion
+        targetSdk = 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         multiDexEnabled = true
@@ -64,7 +64,7 @@ android {
 
             // ── Code shrinking & obfuscation ──────────────────────────────────
             isMinifyEnabled = true
-            isShrinkResources = true
+            isShrinkResources = false  // Disabled temporarily due to R8 issues with complex dependencies
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -111,4 +111,9 @@ flutter {
 dependencies {
     implementation("androidx.multidex:multidex:2.0.1")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    
+    // ── ANDROID 15 COMPATIBILITY ──────────────────────────────────
+    // EdgeToEdge support for full-screen layouts
+    // Required for Android 15 (API 35) compliance
+    implementation("androidx.core:core:1.13.1")  // Material 3 system bar APIs
 }

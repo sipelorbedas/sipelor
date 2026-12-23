@@ -20,11 +20,15 @@ class BiometricAuthService {
           canAuthenticateWithBiometrics || await _localAuth.isDeviceSupported();
 
       if (kDebugMode) {
-        if (kDebugMode) print('✅ Biometric canCheckBiometrics: $canAuthenticateWithBiometrics');
         if (kDebugMode) {
           print(
-          '✅ Biometric isDeviceSupported: ${await _localAuth.isDeviceSupported()}',
-        );
+            '✅ Biometric canCheckBiometrics: $canAuthenticateWithBiometrics',
+          );
+        }
+        if (kDebugMode) {
+          print(
+            '✅ Biometric isDeviceSupported: ${await _localAuth.isDeviceSupported()}',
+          );
         }
         if (kDebugMode) print('✅ Biometric available: $canAuthenticate');
       }
@@ -33,14 +37,16 @@ class BiometricAuthService {
       if (kDebugMode) {
         if (kDebugMode) {
           print(
-          '❌ Error checking biometric availability: ${e.code} - ${e.message}',
-        );
+            '❌ Error checking biometric availability: ${e.code} - ${e.message}',
+          );
         }
       }
       return false;
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ Unexpected error checking biometric availability: $e');
+        if (kDebugMode) {
+          print('❌ Unexpected error checking biometric availability: $e');
+        }
       }
       return false;
     }
@@ -78,17 +84,19 @@ class BiometricAuthService {
       if (kDebugMode) {
         if (kDebugMode) {
           print(
-          didAuthenticate
-              ? '✅ Biometric authentication successful'
-              : '❌ Biometric authentication failed',
-        );
+            didAuthenticate
+                ? '✅ Biometric authentication successful'
+                : '❌ Biometric authentication failed',
+          );
         }
       }
 
       return didAuthenticate;
     } on PlatformException catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ Error during biometric authentication: ${e.message}');
+        if (kDebugMode) {
+          print('❌ Error during biometric authentication: ${e.message}');
+        }
       }
       return false;
     }
@@ -125,7 +133,9 @@ class BiometricAuthService {
       );
 
       if (kDebugMode) {
-        if (kDebugMode) print('✅ Biometric enabled and credentials saved securely');
+        if (kDebugMode) {
+          print('✅ Biometric enabled and credentials saved securely');
+        }
       }
     } catch (e) {
       if (kDebugMode) {
@@ -147,7 +157,9 @@ class BiometricAuthService {
       await SecureStorageService.deleteBiometricCredentials();
 
       if (kDebugMode) {
-        if (kDebugMode) print('✅ Biometric disabled and credentials removed securely');
+        if (kDebugMode) {
+          print('✅ Biometric disabled and credentials removed securely');
+        }
       }
     } catch (e) {
       if (kDebugMode) {
@@ -164,7 +176,9 @@ class BiometricAuthService {
       // Step 1: Ensure biometric is enabled
       final enabled = await isBiometricEnabled();
       if (!enabled) {
-        if (kDebugMode) print('⚠️ [Biometric] getSavedCredentials: biometric not enabled');
+        if (kDebugMode) {
+          print('⚠️ [Biometric] getSavedCredentials: biometric not enabled');
+        }
         return null;
       }
 
@@ -173,7 +187,9 @@ class BiometricAuthService {
         reason: 'Verifikasi identitas Anda untuk masuk',
       );
       if (!verified) {
-        if (kDebugMode) print('❌ [Biometric] getSavedCredentials: verification failed');
+        if (kDebugMode) {
+          print('❌ [Biometric] getSavedCredentials: verification failed');
+        }
         return null;
       }
 
@@ -181,9 +197,11 @@ class BiometricAuthService {
       final credentials = await SecureStorageService.getBiometricCredentials();
       if (kDebugMode) {
         if (kDebugMode) {
-          print(credentials != null
-            ? '✅ [Biometric] Credentials returned after verification'
-            : '⚠️ [Biometric] No credentials stored');
+          print(
+            credentials != null
+                ? '✅ [Biometric] Credentials returned after verification'
+                : '⚠️ [Biometric] No credentials stored',
+          );
         }
       }
       return credentials;

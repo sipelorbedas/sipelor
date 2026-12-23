@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import '../../constants/app_colors.dart';
@@ -113,8 +113,8 @@ class _AdminChatListScreenState extends State<AdminChatListScreen> {
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _conversations.isEmpty
-              ? _buildEmptyState()
-              : _buildConversationList(),
+          ? _buildEmptyState()
+          : _buildConversationList(),
     );
   }
 
@@ -150,11 +150,8 @@ class _AdminChatListScreenState extends State<AdminChatListScreen> {
       child: ListView.separated(
         padding: const EdgeInsets.symmetric(vertical: 6),
         itemCount: _conversations.length,
-        separatorBuilder: (_, __) => Divider(
-          height: 1,
-          color: Colors.grey[200],
-          indent: 76,
-        ),
+        separatorBuilder: (_, _) =>
+            Divider(height: 1, color: Colors.grey[200], indent: 76),
         itemBuilder: (context, index) {
           final conv = _conversations[index];
           return _ConversationTile(
@@ -184,10 +181,7 @@ class _ConversationTile extends StatelessWidget {
   final ChatConversation conversation;
   final VoidCallback onTap;
 
-  const _ConversationTile({
-    required this.conversation,
-    required this.onTap,
-  });
+  const _ConversationTile({required this.conversation, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -245,8 +239,7 @@ class _ConversationTile extends StatelessWidget {
                     conversation.userName,
                     style: GoogleFonts.mulish(
                       fontSize: 15,
-                      fontWeight:
-                          hasUnread ? FontWeight.w700 : FontWeight.w600,
+                      fontWeight: hasUnread ? FontWeight.w700 : FontWeight.w600,
                       color: AppColors.darkPrimaryText,
                     ),
                   ),
@@ -260,9 +253,7 @@ class _ConversationTile extends StatelessWidget {
                       color: hasUnread
                           ? AppColors.darkPrimaryText
                           : AppColors.darkLabelText,
-                      fontWeight: hasUnread
-                          ? FontWeight.w600
-                          : FontWeight.w400,
+                      fontWeight: hasUnread ? FontWeight.w600 : FontWeight.w400,
                     ),
                   ),
                 ],
@@ -281,16 +272,16 @@ class _ConversationTile extends StatelessWidget {
                     style: GoogleFonts.mulish(
                       fontSize: 11,
                       color: hasUnread ? Colors.red : AppColors.darkLabelText,
-                      fontWeight: hasUnread
-                          ? FontWeight.w600
-                          : FontWeight.w400,
+                      fontWeight: hasUnread ? FontWeight.w600 : FontWeight.w400,
                     ),
                   ),
                 if (hasUnread) ...[
                   const SizedBox(height: 5),
                   Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 6, vertical: 2),
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.red,
                       borderRadius: BorderRadius.circular(10),

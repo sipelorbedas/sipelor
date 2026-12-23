@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../utils/database_optimizer.dart';
 
 /// Database Optimizer Monitoring Screen
@@ -113,26 +113,16 @@ class _DatabaseOptimizerScreenState extends State<DatabaseOptimizerScreen> {
                 child: Column(
                   children: [
                     const SizedBox(height: 40),
-                    Icon(
-                      Icons.inbox,
-                      size: 64,
-                      color: Colors.grey[400],
-                    ),
+                    Icon(Icons.inbox, size: 64, color: Colors.grey[400]),
                     const SizedBox(height: 16),
                     Text(
                       'No cache entries',
-                      style: TextStyle(
-                        fontSize: 16,
-                        color: Colors.grey[600],
-                      ),
+                      style: TextStyle(fontSize: 16, color: Colors.grey[600]),
                     ),
                     const SizedBox(height: 8),
                     Text(
                       'Cache entries will appear here when queries are cached',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.grey[500],
-                      ),
+                      style: TextStyle(fontSize: 14, color: Colors.grey[500]),
                       textAlign: TextAlign.center,
                     ),
                   ],
@@ -185,10 +175,7 @@ class _DatabaseOptimizerScreenState extends State<DatabaseOptimizerScreen> {
             const SizedBox(height: 8),
             Text(
               value,
-              style: const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
           ],
         ),
@@ -199,10 +186,7 @@ class _DatabaseOptimizerScreenState extends State<DatabaseOptimizerScreen> {
   Widget _buildSectionHeader(String title) {
     return Text(
       title,
-      style: const TextStyle(
-        fontSize: 18,
-        fontWeight: FontWeight.bold,
-      ),
+      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
     );
   }
 
@@ -211,15 +195,10 @@ class _DatabaseOptimizerScreenState extends State<DatabaseOptimizerScreen> {
       margin: const EdgeInsets.only(bottom: 8),
       child: ListTile(
         leading: CircleAvatar(
-          backgroundColor: Colors.blue.withOpacity(0.1),
+          backgroundColor: Colors.blue.withValues(alpha: 0.1),
           child: const Icon(Icons.storage, color: Colors.blue, size: 20),
         ),
-        title: Text(
-          key,
-          style: const TextStyle(
-            fontWeight: FontWeight.w500,
-          ),
-        ),
+        title: Text(key, style: const TextStyle(fontWeight: FontWeight.w500)),
         trailing: IconButton(
           icon: const Icon(Icons.delete_outline, color: Colors.red),
           onPressed: () {
@@ -251,10 +230,7 @@ class _DatabaseOptimizerScreenState extends State<DatabaseOptimizerScreen> {
                 const SizedBox(width: 8),
                 const Text(
                   'About Database Optimizer',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
               ],
             ),
@@ -266,10 +242,7 @@ class _DatabaseOptimizerScreenState extends State<DatabaseOptimizerScreen> {
             const SizedBox(height: 8),
             const Text(
               'Features:',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-              ),
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 4),
             _buildFeatureItem('Query result caching'),
@@ -290,10 +263,7 @@ class _DatabaseOptimizerScreenState extends State<DatabaseOptimizerScreen> {
         children: [
           const Icon(Icons.check_circle, size: 16, color: Colors.green),
           const SizedBox(width: 8),
-          Text(
-            text,
-            style: const TextStyle(fontSize: 13),
-          ),
+          Text(text, style: const TextStyle(fontSize: 13)),
         ],
       ),
     );

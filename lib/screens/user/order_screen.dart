@@ -1,11 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../constants/app_colors.dart';
 import '../../widgets/animated_gradient_button.dart';
 import '../../widgets/booking_date_time_sheet.dart';
 import '../../widgets/payment_method_sheet.dart';
-import '../../models/payment_confirmation_data.dart';
 
 class OrderScreen extends StatefulWidget {
   const OrderScreen({super.key});
@@ -40,7 +39,7 @@ class _OrderScreenState extends State<OrderScreen> {
         child: BookingDateTimeSheet(
           initialDate: _selectedDate,
           fieldId: 'demo-field-id', // Placeholder for demo screen
-          onConfirm: (date, time, _, __) {
+          onConfirm: (date, time, _, _) {
             setState(() {
               _selectedDate = date;
               _selectedTime = time;
@@ -134,7 +133,7 @@ class _OrderScreenState extends State<OrderScreen> {
             child: Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.2),
+                color: Colors.white.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: SvgPicture.asset(
@@ -191,7 +190,7 @@ class _OrderScreenState extends State<OrderScreen> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -278,7 +277,7 @@ class _OrderScreenState extends State<OrderScreen> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -354,7 +353,7 @@ class _OrderScreenState extends State<OrderScreen> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -449,7 +448,7 @@ class _OrderScreenState extends State<OrderScreen> {
                           style: GoogleFonts.mulish(
                             fontSize: 12,
                             fontWeight: FontWeight.w400,
-                            color: const Color(0xFF3F414E).withOpacity(0.6),
+                            color: const Color(0xFF3F414E).withValues(alpha: 0.6),
                           ),
                         ),
                       ],
@@ -487,25 +486,6 @@ class _OrderScreenState extends State<OrderScreen> {
       'LINKAJA': 'assets/images/logo_linkaja.png',
     };
     return logos[method] ?? '';
-  }
-
-  PaymentMethod _mapToPaymentMethod(String method) {
-    switch (method) {
-      case 'BJB':
-        return PaymentMethod.bjb;
-      case 'Mandiri':
-        return PaymentMethod.mandiri;
-      case 'BRI':
-        return PaymentMethod.bri;
-      case 'GOPAY':
-        return PaymentMethod.gopay;
-      case 'OVO':
-        return PaymentMethod.ovo;
-      case 'QRIS':
-        return PaymentMethod.qris;
-      default:
-        return PaymentMethod.bjb;
-    }
   }
 
   void _handlePayment() {
@@ -602,7 +582,7 @@ class _OrderScreenState extends State<OrderScreen> {
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
+            color: Colors.black.withValues(alpha: 0.08),
             offset: const Offset(0, -4),
             blurRadius: 12,
           ),

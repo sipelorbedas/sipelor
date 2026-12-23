@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/models/staff.dart';
+import 'package:sipelorbedas2026/models/staff.dart';
 
 void main() {
   group('StaffRole Enum', () {
@@ -32,7 +32,7 @@ void main() {
 
   group('Staff Model', () {
     final testDateTime = DateTime(2024, 1, 1, 12, 0);
-    
+
     final testStaff = Staff(
       id: 'staff123',
       userId: 'user456',

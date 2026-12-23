@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../constants/app_colors.dart';
 
@@ -32,9 +32,9 @@ class SecurityTipsScreen extends StatelessWidget {
         children: [
           // Header Card
           _buildHeaderCard(),
-          
+
           const SizedBox(height: 24),
-          
+
           // Tips Section
           _buildSectionTitle('🛡️ Lindungi Akun Anda'),
           const SizedBox(height: 12),
@@ -42,30 +42,33 @@ class SecurityTipsScreen extends StatelessWidget {
             icon: Icons.password,
             iconColor: Colors.orange,
             title: 'Jangan Bagikan Password',
-            description: 'Tim SIPELOR TIDAK AKAN PERNAH meminta password Anda melalui email, telepon, WhatsApp, atau SMS. Jangan berikan password ke siapapun.',
+            description:
+                'Tim SIPELOR TIDAK AKAN PERNAH meminta password Anda melalui email, telepon, WhatsApp, atau SMS. Jangan berikan password ke siapapun.',
             importance: 'SANGAT PENTING',
           ),
-          
+
           const SizedBox(height: 16),
           _buildTipCard(
             icon: Icons.shield_outlined,
             iconColor: const Color.fromARGB(255, 0, 113, 72),
             title: 'Gunakan Password Kuat',
-            description: 'Gunakan kombinasi huruf besar, huruf kecil, angka, dan karakter khusus. Minimal 8 karakter. Contoh: Test@12345',
+            description:
+                'Gunakan kombinasi huruf besar, huruf kecil, angka, dan karakter khusus. Minimal 8 karakter. Contoh: Test@12345',
             importance: 'PENTING',
           ),
-          
+
           const SizedBox(height: 16),
           _buildTipCard(
             icon: Icons.fingerprint,
             iconColor: Colors.purple,
             title: 'Aktifkan Biometric Login',
-            description: 'Gunakan fingerprint atau Face ID untuk keamanan tambahan. Anda dapat mengaktifkannya di menu Pengaturan Keamanan.',
+            description:
+                'Gunakan fingerprint atau Face ID untuk keamanan tambahan. Anda dapat mengaktifkannya di menu Pengaturan Keamanan.',
             importance: 'DISARANKAN',
           ),
-          
+
           const SizedBox(height: 24),
-          
+
           // Phishing Warning Section
           _buildSectionTitle('🎣 Waspadai Phishing'),
           const SizedBox(height: 12),
@@ -73,21 +76,23 @@ class SecurityTipsScreen extends StatelessWidget {
             icon: Icons.security,
             iconColor: Colors.red,
             title: 'Download dari Sumber Resmi',
-            description: 'Download aplikasi SIPELOR hanya dari Google Play Store resmi. Jangan download dari link mencurigakan atau website tidak resmi.',
+            description:
+                'Download aplikasi SIPELOR hanya dari Google Play Store resmi. Jangan download dari link mencurigakan atau website tidak resmi.',
             importance: 'SANGAT PENTING',
           ),
-          
+
           const SizedBox(height: 16),
           _buildTipCard(
             icon: Icons.link_off,
             iconColor: Colors.orange.shade700,
             title: 'Hati-hati dengan Link Palsu',
-            description: 'Jangan klik link mencurigakan yang mengaku dari tim SIPELOR. Pastikan selalu menggunakan aplikasi resmi untuk login.',
+            description:
+                'Jangan klik link mencurigakan yang mengaku dari tim SIPELOR. Pastikan selalu menggunakan aplikasi resmi untuk login.',
             importance: 'PENTING',
           ),
-          
+
           const SizedBox(height: 24),
-          
+
           // Contact Warning Section
           _buildSectionTitle('📞 Verifikasi Kontak'),
           const SizedBox(height: 12),
@@ -95,22 +100,23 @@ class SecurityTipsScreen extends StatelessWidget {
             icon: Icons.verified_user,
             iconColor: Colors.blue,
             title: 'Verifikasi Identitas Penghubung',
-            description: 'Jika ada yang mengaku dari tim SIPELOR dan meminta informasi pribadi, verifikasi melalui kontak resmi kami sebelum memberikan informasi apapun.',
+            description:
+                'Jika ada yang mengaku dari tim SIPELOR dan meminta informasi pribadi, verifikasi melalui kontak resmi kami sebelum memberikan informasi apapun.',
             importance: 'PENTING',
           ),
-          
+
           const SizedBox(height: 24),
-          
+
           // Best Practices Section
           _buildSectionTitle('✅ Praktik Terbaik'),
           const SizedBox(height: 12),
           _buildBestPracticesList(),
-          
+
           const SizedBox(height: 24),
-          
+
           // Emergency Contact Card
           _buildEmergencyContactCard(context),
-          
+
           const SizedBox(height: 20),
         ],
       ),
@@ -132,7 +138,7 @@ class SecurityTipsScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: const Color.fromARGB(255, 0, 113, 72).withOpacity(0.3),
+            color: const Color.fromARGB(255, 0, 113, 72).withValues(alpha: 0.3),
             blurRadius: 20,
             offset: const Offset(0, 10),
           ),
@@ -143,14 +149,10 @@ class SecurityTipsScreen extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
+              color: Colors.white.withValues(alpha: 0.2),
               shape: BoxShape.circle,
             ),
-            child: const Icon(
-              Icons.security,
-              size: 48,
-              color: Colors.white,
-            ),
+            child: const Icon(Icons.security, size: 48, color: Colors.white),
           ),
           const SizedBox(height: 16),
           Text(
@@ -168,7 +170,7 @@ class SecurityTipsScreen extends StatelessWidget {
             style: GoogleFonts.mulish(
               fontSize: 14,
               fontWeight: FontWeight.w400,
-              color: Colors.white.withOpacity(0.9),
+              color: Colors.white.withValues(alpha: 0.9),
               height: 1.5,
             ),
             textAlign: TextAlign.center,
@@ -198,7 +200,7 @@ class SecurityTipsScreen extends StatelessWidget {
   }) {
     Color importanceColor;
     Color importanceBgColor;
-    
+
     switch (importance) {
       case 'SANGAT PENTING':
         importanceColor = Colors.red.shade700;
@@ -217,13 +219,10 @@ class SecurityTipsScreen extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: iconColor.withOpacity(0.2),
-          width: 1,
-        ),
+        border: Border.all(color: iconColor.withValues(alpha: 0.2), width: 1),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 5),
           ),
@@ -239,14 +238,10 @@ class SecurityTipsScreen extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: iconColor.withOpacity(0.1),
+                    color: iconColor.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(
-                    icon,
-                    size: 24,
-                    color: iconColor,
-                  ),
+                  child: Icon(icon, size: 24, color: iconColor),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -310,7 +305,7 @@ class SecurityTipsScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 5),
           ),
@@ -343,7 +338,7 @@ class SecurityTipsScreen extends StatelessWidget {
               ),
               if (i < practices.length - 1)
                 Divider(
-                  color: AppColors.borderGray.withOpacity(0.3),
+                  color: AppColors.borderGray.withValues(alpha: 0.3),
                   height: 1,
                 ),
             ],
@@ -359,10 +354,7 @@ class SecurityTipsScreen extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.red.shade50,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: Colors.red.shade200,
-          width: 1,
-        ),
+        border: Border.all(color: Colors.red.shade200, width: 1),
       ),
       child: Column(
         children: [

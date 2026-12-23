@@ -4,21 +4,21 @@ import 'audit_service.dart';
 
 /// Service for social authentication (Google OAuth)
 /// Handles OAuth flows via Supabase Auth
-/// 
+///
 /// Note: Only Google OAuth is currently supported.
 /// Apple and Facebook methods are available but not used in UI.
 class SocialAuthService {
   static SupabaseClient get _client => Supabase.instance.client;
 
   /// Sign in with Google OAuth
-  /// 
+  ///
   /// This uses Supabase's built-in OAuth support
   /// Make sure to configure Google OAuth in Supabase Dashboard:
   /// 1. Go to Authentication > Providers > Google
   /// 2. Enable Google provider
   /// 3. Add your Google OAuth Client ID and Secret
   /// 4. Add authorized redirect URIs
-  /// 
+  ///
   /// Returns:
   /// - Success: true
   /// - Error: false (with error logged)
@@ -26,7 +26,9 @@ class SocialAuthService {
     try {
       if (kDebugMode) {
         if (kDebugMode) print('🔵 [SocialAuth] Starting Google OAuth flow');
-        if (kDebugMode) print('🔵 [SocialAuth] Platform: ${kIsWeb ? "Web" : "Mobile"}');
+        if (kDebugMode) {
+          print('🔵 [SocialAuth] Platform: ${kIsWeb ? "Web" : "Mobile"}');
+        }
       }
 
       // Use external application (native browser) for proper mobile viewport handling
@@ -38,8 +40,8 @@ class SocialAuthService {
       final response = await _client.auth.signInWithOAuth(
         OAuthProvider.google,
         redirectTo: _getOAuthRedirectUrl(),
-        authScreenLaunchMode: kIsWeb 
-            ? LaunchMode.platformDefault 
+        authScreenLaunchMode: kIsWeb
+            ? LaunchMode.platformDefault
             : LaunchMode.externalApplication,
       );
 
@@ -54,7 +56,9 @@ class SocialAuthService {
       return true;
     } on AuthException catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [SocialAuth] Google OAuth error: ${e.message}');
+        if (kDebugMode) {
+          print('❌ [SocialAuth] Google OAuth error: ${e.message}');
+        }
         if (kDebugMode) print('❌ [SocialAuth] Status code: ${e.statusCode}');
       }
       return false;
@@ -67,15 +71,15 @@ class SocialAuthService {
   }
 
   /// Sign in with Apple OAuth
-  /// 
+  ///
   /// ⚠️ DEPRECATED: Not currently used in the application
-  /// 
+  ///
   /// This uses Supabase's built-in OAuth support
   /// Make sure to configure Apple OAuth in Supabase Dashboard:
   /// 1. Go to Authentication > Providers > Apple
   /// 2. Enable Apple provider
   /// 3. Add your Apple OAuth credentials
-  /// 
+  ///
   /// Note: Apple OAuth requires iOS/macOS or web with HTTPS
   @Deprecated('Apple sign-in not currently supported')
   static Future<bool> signInWithApple() async {
@@ -84,11 +88,11 @@ class SocialAuthService {
         if (kDebugMode) print('🔵 [SocialAuth] Starting Apple OAuth flow');
       }
 
-      final response = await _client.auth.signInWithOAuth(
+      await _client.auth.signInWithOAuth(
         OAuthProvider.apple,
         redirectTo: _getOAuthRedirectUrl(),
-        authScreenLaunchMode: kIsWeb 
-            ? LaunchMode.platformDefault 
+        authScreenLaunchMode: kIsWeb
+            ? LaunchMode.platformDefault
             : LaunchMode.externalApplication,
       );
 
@@ -111,9 +115,9 @@ class SocialAuthService {
   }
 
   /// Sign in with Facebook OAuth
-  /// 
+  ///
   /// ⚠️ DEPRECATED: Not currently used in the application
-  /// 
+  ///
   /// This uses Supabase's built-in OAuth support
   /// Make sure to configure Facebook OAuth in Supabase Dashboard:
   /// 1. Go to Authentication > Providers > Facebook
@@ -126,11 +130,11 @@ class SocialAuthService {
         if (kDebugMode) print('🔵 [SocialAuth] Starting Facebook OAuth flow');
       }
 
-      final response = await _client.auth.signInWithOAuth(
+      await _client.auth.signInWithOAuth(
         OAuthProvider.facebook,
         redirectTo: _getOAuthRedirectUrl(),
-        authScreenLaunchMode: kIsWeb 
-            ? LaunchMode.platformDefault 
+        authScreenLaunchMode: kIsWeb
+            ? LaunchMode.platformDefault
             : LaunchMode.externalApplication,
       );
 
@@ -141,12 +145,16 @@ class SocialAuthService {
       return true;
     } on AuthException catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [SocialAuth] Facebook OAuth error: ${e.message}');
+        if (kDebugMode) {
+          print('❌ [SocialAuth] Facebook OAuth error: ${e.message}');
+        }
       }
       return false;
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [SocialAuth] Facebook OAuth unknown error: $e');
+        if (kDebugMode) {
+          print('❌ [SocialAuth] Facebook OAuth unknown error: $e');
+        }
       }
       return false;
     }
@@ -187,12 +195,18 @@ class SocialAuthService {
       }
 
       if (kDebugMode) {
-        if (kDebugMode) print('⚠️  [SocialAuth] OAuth callback received but user not signed in');
+        if (kDebugMode) {
+          print(
+            '⚠️  [SocialAuth] OAuth callback received but user not signed in',
+          );
+        }
       }
       return false;
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [SocialAuth] Error handling OAuth callback: $e');
+        if (kDebugMode) {
+          print('❌ [SocialAuth] Error handling OAuth callback: $e');
+        }
       }
       return false;
     }
@@ -200,31 +214,66 @@ class SocialAuthService {
 
   /// Get OAuth redirect URL
   /// Using direct deep link for seamless redirect without intermediate page
-  /// 
+  ///
   /// IMPORTANT: Make sure Supabase Dashboard is configured with ONLY this URL:
   /// - io.supabase.sipelor://login-callback/
-  /// 
+  ///
   /// Remove any other URLs (Netlify, Vercel, GitHub Pages, etc.) from Supabase
   /// to prevent redirect issues.
   static String _getOAuthRedirectUrl() {
     // Always use direct deep link - no intermediate web page
-    return 'io.supabase.sipelor://login-callback/';
+    return 'io.supabase.sipelorbedas2026://login-callback/';
   }
 
   /// Check if user signed in via OAuth
   static bool isOAuthUser() {
-    final user = _client.auth.currentUser;
-    if (user == null) return false;
+    try {
+      final user = _client.auth.currentUser;
+      if (user == null) return false;
 
-    final provider = user.appMetadata['provider'] as String?;
-    return provider != null && provider != 'email';
+      final provider = user.appMetadata['provider'] as String?;
+      return provider != null && provider != 'email';
+    } catch (_) {
+      return false;
+    }
   }
 
   /// Get OAuth provider name
   static String? getOAuthProvider() {
-    final user = _client.auth.currentUser;
-    if (user == null) return null;
+    try {
+      final user = _client.auth.currentUser;
+      if (user == null) return null;
 
-    return user.appMetadata['provider'] as String?;
+      return user.appMetadata['provider'] as String?;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Sign out current user
+  static Future<void> signOut() async {
+    try {
+      await _client.auth.signOut();
+    } catch (e) {
+      if (kDebugMode) print('❌ [SocialAuth] signOut error: $e');
+    }
+  }
+
+  /// Get current user
+  static User? getCurrentUser() {
+    try {
+      return _client.auth.currentUser;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Check if user is authenticated
+  static bool isAuthenticated() {
+    try {
+      return _client.auth.currentUser != null;
+    } catch (_) {
+      return false;
+    }
   }
 }

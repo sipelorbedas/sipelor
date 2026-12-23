@@ -37,12 +37,16 @@ void main() {
       expect(true, true);
     });
 
-    testWidgets('shows loading indicator while saving', (WidgetTester tester) async {
+    testWidgets('shows loading indicator while saving', (
+      WidgetTester tester,
+    ) async {
       // TODO: Test loading state
       expect(true, true);
     });
 
-    testWidgets('shows success message after save', (WidgetTester tester) async {
+    testWidgets('shows success message after save', (
+      WidgetTester tester,
+    ) async {
       // TODO: Test success feedback
       expect(true, true);
     });

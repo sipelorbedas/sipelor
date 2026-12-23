@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/utils/payment_formatters.dart';
-import 'package:sipelor/models/payment_confirmation_data.dart';
+import 'package:sipelorbedas2026/utils/payment_formatters.dart';
+import 'package:sipelorbedas2026/models/payment_confirmation_data.dart';
 
 void main() {
   group('PaymentFormatters.formatCurrency', () {
@@ -34,7 +34,10 @@ void main() {
 
   group('PaymentFormatters.formatCurrencyCompact', () {
     test('billions → B', () {
-      expect(PaymentFormatters.formatCurrencyCompact(2500000000), contains('B'));
+      expect(
+        PaymentFormatters.formatCurrencyCompact(2500000000),
+        contains('B'),
+      );
     });
 
     test('millions → M', () {
@@ -91,7 +94,10 @@ void main() {
     });
 
     test('BJB returns transfer name', () {
-      expect(PaymentFormatters.getPaymentMethodName(PaymentMethod.bjb), contains('BJB'));
+      expect(
+        PaymentFormatters.getPaymentMethodName(PaymentMethod.bjb),
+        contains('BJB'),
+      );
     });
   });
 
@@ -135,7 +141,10 @@ void main() {
   group('PaymentFormatters.formatBookingStatus', () {
     test('all known statuses translated to Indonesian', () {
       expect(PaymentFormatters.formatBookingStatus('pending'), 'Menunggu');
-      expect(PaymentFormatters.formatBookingStatus('confirmed'), 'Dikonfirmasi');
+      expect(
+        PaymentFormatters.formatBookingStatus('confirmed'),
+        'Dikonfirmasi',
+      );
       expect(PaymentFormatters.formatBookingStatus('completed'), 'Selesai');
       expect(PaymentFormatters.formatBookingStatus('cancelled'), 'Dibatalkan');
     });
@@ -147,8 +156,14 @@ void main() {
 
   group('PaymentFormatters.formatPaymentStatus', () {
     test('all known statuses translated', () {
-      expect(PaymentFormatters.formatPaymentStatus('pending'), 'Menunggu Verifikasi');
-      expect(PaymentFormatters.formatPaymentStatus('verified'), 'Terverifikasi');
+      expect(
+        PaymentFormatters.formatPaymentStatus('pending'),
+        'Menunggu Verifikasi',
+      );
+      expect(
+        PaymentFormatters.formatPaymentStatus('verified'),
+        'Terverifikasi',
+      );
       expect(PaymentFormatters.formatPaymentStatus('rejected'), 'Ditolak');
     });
 

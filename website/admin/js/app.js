@@ -3,12 +3,24 @@
 // Router · Auth Guard · Navigation · Utilities
 // =============================================
 
+// Global HTML Escaper
+window.escapeHtml = window.escapeHtml || function (str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+};
+var escapeHtml = window.escapeHtml;
+
 /* ── State ──────────────────────────────────── */
-let supabaseClient  = null;
-let currentUser     = null;
-let currentView     = 'dashboard';
-let api             = null;
-let _pendingCount   = 0;
+let supabaseClient = null;
+let currentUser = null;
+let currentView = 'dashboard';
+let api = null;
+let _pendingCount = 0;
 
 /* ── Init ───────────────────────────────────── */
 document.addEventListener('DOMContentLoaded', async () => {
@@ -19,9 +31,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (url && url !== 'YOUR_SUPABASE_URL' && key && key !== 'YOUR_SUPABASE_ANON_KEY') {
       supabaseClient = supabase.createClient(url, key);
     }
-  } catch(e) { console.warn('[SIPELOR] Supabase init error:', e); }
+  } catch (e) { console.warn('[SIPELOR] Supabase init error:', e); }
 
-  api = new AdminAPI(supabaseClient);
+  api = createCachedAdminAPI(new AdminAPI(supabaseClient));
 
   // Auth check
   await checkAuth();
@@ -29,44 +41,66 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 async function checkAuth() {
   if (!supabaseClient) {
-    // No Supabase, no demo → back to login
     window.location.href = 'login.html';
     return;
   }
 
-  const { data: { session } } = await supabaseClient.auth.getSession();
-  if (!session) { window.location.href = 'login.html'; return; }
+  try {
+    // Timeout 5s: jika Supabase lambat, tetap lanjut
+    const sessionResult = await Promise.race([
+      supabaseClient.auth.getSession(),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 5000))
+    ]);
 
-  const { data: profile } = await supabaseClient
-    .from('profiles').select('*').eq('id', session.user.id).single();
-  const role = profile?.role || '';
+    const session = sessionResult?.data?.session;
+    if (!session) { window.location.href = 'login.html'; return; }
 
-  if (!['admin','superadmin','manager','operator','wasit','opd'].includes(role)) {
-    await supabaseClient.auth.signOut();
+    let profile = null;
+    try {
+      const { data: p } = await supabaseClient
+        .from('profiles').select('*').eq('id', session.user.id).maybeSingle();
+      profile = p;
+    } catch (_) { }
+
+    const role = profile?.role || '';
+    if (!['admin', 'superadmin', 'manager', 'operator', 'wasit', 'opd', 'staff', 'operator_satudata', 'operator_data'].includes(role)) {
+      try { await supabaseClient.auth.signOut(); } catch (_) { }
+      window.location.href = 'login.html';
+      return;
+    }
+
+    currentUser = {
+      id: session.user.id,
+      email: session.user.email,
+      name: profile?.full_name || session.user.email.split('@')[0],
+      role: role,
+      avatar: (profile?.full_name || 'A')[0].toUpperCase(),
+    };
+    bootApp();
+  } catch (e) {
+    console.warn('[SIPELOR] Auth check error or unverified role:', e?.message);
+    try {
+      if (supabaseClient) await supabaseClient.auth.signOut();
+    } catch (_) { }
     window.location.href = 'login.html';
-    return;
   }
-
-  currentUser = {
-    id:     session.user.id,
-    email:  session.user.email,
-    name:   profile?.full_name || session.user.email.split('@')[0],
-    role:   role,
-    avatar: (profile?.full_name || 'A')[0].toUpperCase(),
-  };
-  bootApp();
 }
+
 
 function bootApp() {
   renderShell();
+  initBankingInactivityTimeout();
 
   // OPD role: hide everything except Turnamen & Cup, force route to tournament
   if (currentUser.role === 'opd') {
     applyOPDRestrictions();
     navigate('tournament');
+  } else if (isSatuDataOperator()) {
+    applySatuDataRestrictions();
+    navigate('sarpras_desa');
   } else {
     // Route to hash or dashboard
-    const hash = location.hash.replace('#','') || 'dashboard';
+    const hash = location.hash.replace('#', '') || 'dashboard';
     navigate(hash);
   }
 
@@ -117,7 +151,7 @@ async function refreshChatUnreadCount() {
   } catch (_) { /* silent */ }
 }
 
-window.updateChatUnreadBadge = function(count) {
+window.updateChatUnreadBadge = function (count) {
   // Sidebar — badge di nav item Chat
   const sidebarBadge = document.getElementById('nav-badge-chat');
   if (sidebarBadge) {
@@ -133,14 +167,19 @@ window.updateChatUnreadBadge = function(count) {
 
 /* ── Shell Render ───────────────────────────── */
 function renderShell() {
-  const initials = (currentUser.name || 'A').split(' ').map(w => w[0]).join('').toUpperCase().substring(0,2);
+  const initials = (currentUser.name || 'A').split(' ').map(w => w[0]).join('').toUpperCase().substring(0, 2);
 
   document.getElementById('app').innerHTML = `
   <div class="app-shell">
+    <!-- Mobile Backdrop -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop" onclick="closeMobileSidebar()"></div>
+
     <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-logo">
-        <div class="logo-icon">🏟️</div>
+        <div class="logo-icon" style="background:none;padding:0;overflow:hidden;">
+          <img src="images/sipelor.png" alt="Logo SIPELOR" style="width:100%;height:100%;object-fit:contain;border-radius:10px;" />
+        </div>
         <div class="logo-text">
           <div class="logo-title">SIPELOR</div>
           <div class="logo-sub">Admin Panel</div>
@@ -157,6 +196,13 @@ function renderShell() {
           <span class="nav-label">Turnamen & Cup</span>
         </div>
 
+        <div class="nav-item" data-view="tickets" onclick="navigate('tickets')">
+          <span class="nav-icon">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>
+          </span>
+          <span class="nav-label">Tiket Stadion 3D</span>
+        </div>
+
         <div class="nav-item active" data-view="dashboard" onclick="navigate('dashboard')">
           <span class="nav-icon">
             <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
@@ -171,6 +217,13 @@ function renderShell() {
           </span>
           <span class="nav-label">Pemesanan</span>
           <span class="nav-badge" id="nav-badge-bookings" style="display:none;">0</span>
+        </div>
+
+        <div class="nav-item" data-view="checkin" onclick="navigate('checkin')">
+          <span class="nav-icon">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          </span>
+          <span class="nav-label">Scan Check-In</span>
         </div>
 
         <div class="nav-item" data-view="fields" onclick="navigate('fields')">
@@ -192,6 +245,13 @@ function renderShell() {
             <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/></svg>
           </span>
           <span class="nav-label">Popup Banner</span>
+        </div>
+
+        <div class="nav-item" data-view="splash" onclick="navigate('splash')">
+          <span class="nav-icon">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+          </span>
+          <span class="nav-label">Splash Screen</span>
         </div>
 
         <div class="nav-item" data-view="users" onclick="navigate('users')">
@@ -254,6 +314,38 @@ function renderShell() {
           </span>
           <span class="nav-label">Audit Log</span>
         </div>
+
+        <div class="nav-section-title">Ekosistem Satu Data</div>
+
+        <div class="nav-item" data-view="sarpras_desa" onclick="navigate('sarpras_desa')">
+          <span class="nav-icon">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          </span>
+          <span class="nav-label">Sarpras 270 Desa</span>
+        </div>
+
+        <div class="nav-item" data-view="atlet" onclick="navigate('atlet')">
+          <span class="nav-icon">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+          </span>
+          <span class="nav-label">Atlet & Cabor (KONI)</span>
+        </div>
+
+        <div class="nav-item" data-view="kepemudaan" onclick="navigate('kepemudaan')">
+          <span class="nav-icon">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </span>
+          <span class="nav-label">Bidang Kepemudaan</span>
+        </div>
+
+        <div class="nav-section-title">Bidang Terkait</div>
+
+        <a href="../admin-pemuda/index.html" class="nav-item" style="text-decoration:none;" title="Buka Dashboard Bidang Kepemudaan">
+          <span class="nav-icon">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </span>
+          <span class="nav-label" style="color:#38BDF8;font-weight:700;">Admin Kepemudaan ↗</span>
+        </a>
       </nav>
 
       <div class="sidebar-footer">
@@ -332,28 +424,87 @@ function renderShell() {
   });
 }
 
+/* ── Fast Read Cache for Sidebar Views ─────── */
+const _adminApiCache = new Map();
+const ADMIN_CACHE_TTL_MS = 30000;
+
+function createCachedAdminAPI(target) {
+  return new Proxy(target, {
+    get(obj, prop) {
+      const val = obj[prop];
+      if (typeof val !== 'function') return val;
+      const name = String(prop);
+
+      // Clear cache on any write/mutation method
+      if (/^(create|update|delete|verify|approve|reject|set|save|toggle|checkin|send|upload|remove|add)/i.test(name)) {
+        return function (...args) {
+          _adminApiCache.clear();
+          return val.apply(obj, args);
+        };
+      }
+
+      // Cache read methods (get*, fetch*) for 30 seconds for instant sidebar switching
+      if (/^(get|fetch)/i.test(name)) {
+        return function (...args) {
+          const key = name + ':' + JSON.stringify(args);
+          const hit = _adminApiCache.get(key);
+          if (hit && Date.now() - hit.ts < ADMIN_CACHE_TTL_MS) {
+            return hit.promise;
+          }
+          const promise = Promise.resolve(val.apply(obj, args)).catch(err => {
+            _adminApiCache.delete(key);
+            throw err;
+          });
+          _adminApiCache.set(key, { ts: Date.now(), promise });
+          return promise;
+        };
+      }
+
+      return val.bind(obj);
+    }
+  });
+}
+
+window.clearAdminCache = () => _adminApiCache.clear();
+
 /* ── Router ─────────────────────────────────── */
 const VIEWS = {
-  dashboard:  { title: 'Dashboard',        fn: (a, c) => renderDashboard(a, c) },
-  tournament: { title: 'Turnamen',         fn: (a, c) => renderTournament(a, c) },
-  bookings:   { title: 'Pemesanan',        fn: (a, c) => renderBookings(a, c) },
-  fields:    { title: 'Lapangan',          fn: (a, c) => renderFields(a, c) },
-  carousel:  { title: 'Carousel Banner',   fn: (a, c) => renderCarousel(a, c) },
-  popup:     { title: 'Popup Banner',      fn: (a, c) => renderPopup(a, c) },
-  staff:     { title: 'Staff',             fn: (a, c) => renderStaff(a, c) },
-  opd:       { title: 'OPD / Pimpinan',   fn: (a, c) => renderOPD(a, c) },
-  analytics: { title: 'Analitik',          fn: (a, c) => renderAnalytics(a, c) },
-  reports:   { title: 'Cetak Laporan',     fn: (a, c) => renderReports(a, c) },
-  reviews:   { title: 'Review',            fn: (a, c) => renderReviews(a, c) },
-  audit:     { title: 'Audit Log',         fn: (a, c) => renderAudit(a, c) },
-  users:     { title: 'Pengguna',          fn: (a, c) => renderUsers(a, c) },
-  chat:      { title: 'Chat',              fn: (a, c) => renderChat(a, c) },
+  dashboard: { title: 'Dashboard', fn: (a, c) => renderDashboard(a, c) },
+  tournament: { title: 'Turnamen', fn: (a, c) => renderTournament(a, c) },
+  tickets: { title: 'Tiket Stadion 3D', fn: (a, c) => renderTickets(a, c) },
+  bookings: { title: 'Pemesanan', fn: (a, c) => renderBookings(a, c) },
+  checkin: { title: 'Scan Check-In', fn: (a, c) => renderCheckin(a, c) },
+  fields: { title: 'Lapangan', fn: (a, c) => renderFields(a, c) },
+  carousel: { title: 'Carousel Banner', fn: (a, c) => renderCarousel(a, c) },
+  popup: { title: 'Popup Banner', fn: (a, c) => renderPopup(a, c) },
+  staff: { title: 'Staff', fn: (a, c) => renderStaff(a, c) },
+  opd: { title: 'OPD / Pimpinan', fn: (a, c) => renderOPD(a, c) },
+  analytics: { title: 'Analitik', fn: (a, c) => renderAnalytics(a, c) },
+  reports: { title: 'Cetak Laporan', fn: (a, c) => renderReports(a, c) },
+  reviews: { title: 'Review', fn: (a, c) => renderReviews(a, c) },
+  audit: { title: 'Audit Log', fn: (a, c) => renderAudit(a, c) },
+  users: { title: 'Pengguna', fn: (a, c) => renderUsers(a, c) },
+  chat: { title: 'Chat', fn: (a, c) => renderChat(a, c) },
+  splash: { title: 'Splash Screen', fn: (a, c) => renderSplash(a, c) },
+  sarpras_desa: { title: 'Sarpras 270 Desa', fn: (a, c) => renderSarprasDesa(a, c) },
+  atlet: { title: 'Basis Data Atlet & Cabor', fn: (a, c) => renderAtlet(a, c) },
+  kepemudaan: { title: 'Satu Data Kepemudaan', fn: (a, c) => renderKepemudaan(a, c) },
 };
 
-window.navigate = function(view) {
+window.navigate = function (view) {
+  // Close mobile drawer on navigation
+  if (window.innerWidth <= 768) {
+    closeMobileSidebar();
+  }
+
   // OPD role can only access Turnamen & Cup
   if (currentUser && currentUser.role === 'opd' && view !== 'tournament') {
     view = 'tournament';
+  }
+
+  // Satu Data Operator can only access Ekosistem Satu Data views
+  if (isSatuDataOperator() && !['sarpras_desa', 'atlet', 'kepemudaan'].includes(view)) {
+    view = 'sarpras_desa';
   }
 
   const v = VIEWS[view];
@@ -377,14 +528,19 @@ window.navigate = function(view) {
     if (dot) dot.style.display = 'none';
   }
 
-  // Render page
+  // Render page with subtle transition
   const content = document.getElementById('page-content');
-  if (content) v.fn(api, content);
+  if (content) {
+    content.style.animation = 'none';
+    void content.offsetWidth;
+    content.style.animation = 'adminFadeIn 0.22s ease';
+    v.fn(api, content);
+  }
 
   // Close any open dropdown
   document.querySelectorAll('.dropdown-menu.open').forEach(d => d.classList.remove('open'));
-  // Scroll top
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  // Instant scroll top without smooth-scroll lag
+  window.scrollTo({ top: 0, behavior: 'auto' });
 };
 
 /* ── OPD Restrictions ───────────────────────── */
@@ -401,15 +557,59 @@ function applyOPDRestrictions() {
   });
 }
 
+/* ── Satu Data Operator Restrictions ────────── */
+function isSatuDataOperator() {
+  return currentUser && (currentUser.role === 'operator_satudata' || currentUser.role === 'operator_data');
+}
+
+function applySatuDataRestrictions() {
+  const allowed = ['sarpras_desa', 'atlet', 'kepemudaan'];
+  document.querySelectorAll('.nav-item').forEach(item => {
+    if (!allowed.includes(item.dataset.view)) {
+      item.style.display = 'none';
+    } else {
+      item.style.display = '';
+    }
+  });
+
+  // Keep only the "Ekosistem Satu Data" section title visible
+  document.querySelectorAll('.nav-section-title').forEach(el => {
+    if (el.textContent.includes('Ekosistem Satu Data')) {
+      el.style.display = '';
+    } else {
+      el.style.display = 'none';
+    }
+  });
+
+  // Hide the "Admin Kepemudaan ↗" external link
+  document.querySelectorAll('a.nav-item').forEach(el => {
+    el.style.display = 'none';
+  });
+}
+
 /* ── Sidebar Toggle ─────────────────────────── */
-window.toggleSidebar = function() {
+window.toggleSidebar = function () {
   const sb = document.getElementById('sidebar');
-  const mc = document.getElementById('main-content');
-  sb?.classList.toggle('collapsed');
+  const backdrop = document.getElementById('sidebar-backdrop');
+  const isMobile = window.innerWidth <= 768;
+
+  if (isMobile) {
+    const isOpen = sb?.classList.toggle('mobile-open');
+    if (backdrop) backdrop.classList.toggle('active', !!isOpen);
+  } else {
+    sb?.classList.toggle('collapsed');
+  }
+};
+
+window.closeMobileSidebar = function () {
+  const sb = document.getElementById('sidebar');
+  const backdrop = document.getElementById('sidebar-backdrop');
+  sb?.classList.remove('mobile-open');
+  backdrop?.classList.remove('active');
 };
 
 /* ── Dropdown ───────────────────────────────── */
-window.toggleDropdown = function(id) {
+window.toggleDropdown = function (id) {
   const el = document.getElementById(id);
   if (!el) return;
   const wasOpen = el.classList.contains('open');
@@ -418,28 +618,28 @@ window.toggleDropdown = function(id) {
 };
 
 /* ── Modal ──────────────────────────────────── */
-window.openModal = function(id) {
+window.openModal = function (id) {
   document.getElementById(id)?.classList.add('open');
   document.body.style.overflow = 'hidden';
 };
-window.closeModal = function(id) {
+window.closeModal = function (id) {
   document.getElementById(id)?.classList.remove('open');
   document.body.style.overflow = '';
 };
 
 /* ── Logout ─────────────────────────────────── */
-window.handleLogout = async function() {
+window.handleLogout = async function () {
   if (!confirm('Keluar dari panel admin?')) return;
   if (supabaseClient) await supabaseClient.auth.signOut();
   window.location.href = 'login.html';
 };
 
-window.toggleUserMenu = function() {
+window.toggleUserMenu = function () {
   toggleDropdown('user-dropdown');
 };
 
 /* ── Toast ──────────────────────────────────── */
-window.showToast = function(message, type = 'info', duration = 3500) {
+window.showToast = function (message, type = 'info', duration = 3500) {
   const container = document.getElementById('toast-container')
     || (() => { const el = document.createElement('div'); el.id = 'toast-container'; el.className = 'toast-container'; document.body.appendChild(el); return el; })();
   const icons = { success: '✅', error: '❌', info: 'ℹ️', warning: '⚠️' };
@@ -459,7 +659,7 @@ window.showToast = function(message, type = 'info', duration = 3500) {
 function renderPagination(page, totalPages, totalCount, callbackName) {
   if (totalPages <= 1) return '';
   const start = 1;
-  const end   = Math.min(totalPages, totalCount);
+  const end = Math.min(totalPages, totalCount);
   const pages = [];
   for (let p = Math.max(1, page - 2); p <= Math.min(totalPages, page + 2); p++) {
     pages.push(p);
@@ -468,11 +668,11 @@ function renderPagination(page, totalPages, totalCount, callbackName) {
     `<button class="page-btn ${p === page ? 'active' : ''}" onclick="${callbackName}(${p})">${p}</button>`
   ).join('');
   return `<div class="pagination">
-    <span>Menampilkan ${((page-1)*10)+1}–${Math.min(page*10, totalCount)} dari ${totalCount} data</span>
+    <span>Menampilkan ${((page - 1) * 10) + 1}–${Math.min(page * 10, totalCount)} dari ${totalCount} data</span>
     <div class="page-btns">
-      <button class="page-btn" onclick="${callbackName}(${Math.max(1, page-1)})" ${page===1?'disabled':''}>‹</button>
+      <button class="page-btn" onclick="${callbackName}(${Math.max(1, page - 1)})" ${page === 1 ? 'disabled' : ''}>‹</button>
       ${btns}
-      <button class="page-btn" onclick="${callbackName}(${Math.min(totalPages, page+1)})" ${page===totalPages?'disabled':''}>›</button>
+      <button class="page-btn" onclick="${callbackName}(${Math.min(totalPages, page + 1)})" ${page === totalPages ? 'disabled' : ''}>›</button>
     </div>
   </div>`;
 }
@@ -520,12 +720,15 @@ function capitalize(str) {
 }
 
 /* ── Status Badge Helpers ───────────────────── */
-function bookingStatusBadge(status) {
+function bookingStatusBadge(status, checkedIn) {
+  if (checkedIn || status === 'checked_in') {
+    return `<span class="badge" style="background:#7C3AED;color:#fff;">📱 Check-In</span>`;
+  }
   const map = {
-    pending:   ['badge-warning', 'Menunggu'],
+    pending: ['badge-warning', 'Menunggu'],
     confirmed: ['badge-success', 'Dikonfirmasi'],
-    completed: ['badge-info',    'Selesai'],
-    cancelled: ['badge-danger',  'Dibatalkan'],
+    completed: ['badge-info', 'Selesai'],
+    cancelled: ['badge-danger', 'Dibatalkan'],
   };
   const [cls, label] = map[status] || ['badge-gray', status];
   return `<span class="badge ${cls}">${label}</span>`;
@@ -533,10 +736,73 @@ function bookingStatusBadge(status) {
 
 function paymentStatusBadge(status) {
   const map = {
-    pending:  ['badge-warning', '⏳ Menunggu'],
+    pending: ['badge-warning', '⏳ Menunggu'],
     verified: ['badge-success', '✓ Terverifikasi'],
-    rejected: ['badge-danger',  '✕ Ditolak'],
+    rejected: ['badge-danger', '✕ Ditolak'],
   };
   const [cls, label] = map[status] || ['badge-gray', status];
   return `<span class="badge ${cls}">${label}</span>`;
 }
+
+/* ── Banking-Grade Session Inactivity Timeout ── */
+function initBankingInactivityTimeout() {
+  const IDLE_LIMIT_MS = 15 * 60 * 1000; // 15 Menit (Standar Perbankan)
+  const WARNING_LIMIT_MS = 14 * 60 * 1000; // Warning pada menit ke-14
+  let idleTimer = null;
+  let warningTimer = null;
+  let warningToast = null;
+
+  function resetTimers() {
+    clearTimeout(idleTimer);
+    clearTimeout(warningTimer);
+    if (warningToast) {
+      warningToast.remove();
+      warningToast = null;
+    }
+
+    warningTimer = setTimeout(showWarningModal, WARNING_LIMIT_MS);
+    idleTimer = setTimeout(forceLogout, IDLE_LIMIT_MS);
+  }
+
+  function showWarningModal() {
+    if (warningToast) return;
+    warningToast = document.createElement('div');
+    warningToast.id = 'session-inactivity-warning';
+    warningToast.style.cssText = `
+      position: fixed; bottom: 24px; right: 24px; z-index: 99999;
+      background: #1e293b; color: #fff; border-left: 4px solid #f59e0b;
+      padding: 16px 20px; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      font-size: 14px; display: flex; align-items: center; gap: 12px;
+    `;
+    warningToast.innerHTML = `
+      <span>⚠️ Sesi Anda akan berakhir dalam <strong>1 menit</strong> karena tidak ada aktivitas. Gerakkan mouse atau klik untuk memperpanjang sesi.</span>
+      <button id="btn-extend-session" style="background:#3b82f6;color:#fff;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-weight:600;">Tetap Masuk</button>
+    `;
+    document.body.appendChild(warningToast);
+
+    document.getElementById('btn-extend-session')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      resetTimers();
+    });
+  }
+
+  async function forceLogout() {
+    console.warn('🔒 [BANKING SECURITY] Sesi admin kedaluwarsa karena tidak ada aktivitas.');
+    try {
+      if (supabaseClient) {
+        await supabaseClient.auth.signOut();
+      }
+    } catch (_) { }
+    sessionStorage.clear();
+    window.location.href = 'login.html?reason=inactivity';
+  }
+
+  // Intercept all user interactions
+  const events = ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll'];
+  events.forEach(evt => {
+    window.addEventListener(evt, resetTimers, { passive: true });
+  });
+
+  resetTimers();
+}
+

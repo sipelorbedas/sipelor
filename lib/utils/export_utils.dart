@@ -31,26 +31,28 @@ class ExportUtils {
           'Created At',
         ],
         // Data rows
-        ...bookings.map((booking) => [
-          booking.bookingId,
-          booking.userId,
-          booking.venueName ?? 'N/A',
-          booking.venueType ?? 'N/A',
-          booking.fieldArea ?? 'N/A',
-          DateFormat('yyyy-MM-dd').format(booking.bookingDate),
-          booking.startTime,
-          booking.endTime,
-          booking.durationHours,
-          booking.totalAmount,
-          booking.status.displayName,
-          booking.paymentStatus.displayName,
-          booking.notes ?? '',
-          DateFormat('yyyy-MM-dd HH:mm:ss').format(booking.createdAt),
-        ]),
+        ...bookings.map(
+          (booking) => [
+            booking.bookingId,
+            booking.userId,
+            booking.venueName ?? 'N/A',
+            booking.venueType ?? 'N/A',
+            booking.fieldArea ?? 'N/A',
+            DateFormat('yyyy-MM-dd').format(booking.bookingDate),
+            booking.startTime,
+            booking.endTime,
+            booking.durationHours,
+            booking.totalAmount,
+            booking.status.displayName,
+            booking.paymentStatus.displayName,
+            booking.notes ?? '',
+            DateFormat('yyyy-MM-dd HH:mm:ss').format(booking.createdAt),
+          ],
+        ),
       ];
 
       // Convert to CSV string
-      String csv = const ListToCsvConverter().convert(csvData);
+      String csv = Csv().encode(csvData);
 
       // Get documents directory
       final directory = await getApplicationDocumentsDirectory();
@@ -62,7 +64,9 @@ class ExportUtils {
       await file.writeAsString(csv);
 
       if (kDebugMode) {
-        if (kDebugMode) print('✅ [ExportUtils] Bookings exported to: $filePath');
+        if (kDebugMode) {
+          print('✅ [ExportUtils] Bookings exported to: $filePath');
+        }
       }
 
       return file;
@@ -91,20 +95,22 @@ class ExportUtils {
           'Created At',
         ],
         // Data rows
-        ...logs.map((log) => [
-          log.id,
-          log.userName,
-          log.userId,
-          log.action,
-          log.entityType,
-          log.entityId ?? 'N/A',
-          log.changes != null ? jsonEncode(log.changes) : 'N/A',
-          DateFormat('yyyy-MM-dd HH:mm:ss').format(log.createdAt),
-        ]),
+        ...logs.map(
+          (log) => [
+            log.id,
+            log.userName,
+            log.userId,
+            log.action,
+            log.entityType,
+            log.entityId ?? 'N/A',
+            log.changes != null ? jsonEncode(log.changes) : 'N/A',
+            DateFormat('yyyy-MM-dd HH:mm:ss').format(log.createdAt),
+          ],
+        ),
       ];
 
       // Convert to CSV string
-      String csv = const ListToCsvConverter().convert(csvData);
+      String csv = Csv().encode(csvData);
 
       // Get documents directory
       final directory = await getApplicationDocumentsDirectory();
@@ -116,7 +122,9 @@ class ExportUtils {
       await file.writeAsString(csv);
 
       if (kDebugMode) {
-        if (kDebugMode) print('✅ [ExportUtils] Audit logs exported to: $filePath');
+        if (kDebugMode) {
+          print('✅ [ExportUtils] Audit logs exported to: $filePath');
+        }
       }
 
       return file;
@@ -129,21 +137,20 @@ class ExportUtils {
   }
 
   /// Export revenue report to CSV
-  static Future<File> exportRevenueReportToCSV(Map<String, double> monthlyRevenue) async {
+  static Future<File> exportRevenueReportToCSV(
+    Map<String, double> monthlyRevenue,
+  ) async {
     try {
       // Prepare CSV data
       List<List<dynamic>> csvData = [
         // Headers
         ['Month', 'Revenue (Rp)'],
         // Data rows
-        ...monthlyRevenue.entries.map((entry) => [
-          entry.key,
-          entry.value,
-        ]),
+        ...monthlyRevenue.entries.map((entry) => [entry.key, entry.value]),
       ];
 
       // Convert to CSV string
-      String csv = const ListToCsvConverter().convert(csvData);
+      String csv = Csv().encode(csvData);
 
       // Get documents directory
       final directory = await getApplicationDocumentsDirectory();
@@ -155,13 +162,17 @@ class ExportUtils {
       await file.writeAsString(csv);
 
       if (kDebugMode) {
-        if (kDebugMode) print('✅ [ExportUtils] Revenue report exported to: $filePath');
+        if (kDebugMode) {
+          print('✅ [ExportUtils] Revenue report exported to: $filePath');
+        }
       }
 
       return file;
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [ExportUtils] Error exporting revenue report: $e');
+        if (kDebugMode) {
+          print('❌ [ExportUtils] Error exporting revenue report: $e');
+        }
       }
       throw Exception('Failed to export revenue report: $e');
     }

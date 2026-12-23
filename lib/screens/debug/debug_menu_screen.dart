@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'database_optimizer_screen.dart';
 import 'memory_leak_detector_screen.dart';
 import 'performance_monitor_screen.dart';
@@ -57,10 +57,7 @@ class DebugMenuScreen extends StatelessWidget {
                 SizedBox(height: 8),
                 Text(
                   'Monitor and optimize application performance',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Colors.white70,
-                  ),
+                  style: TextStyle(fontSize: 14, color: Colors.white70),
                 ),
               ],
             ),
@@ -97,9 +94,8 @@ class DebugMenuScreen extends StatelessWidget {
             icon: Icons.memory,
             color: Colors.purple,
             stats: '${trackedResources.length} tracked resources',
-            statusColor: trackedResources.any(
-              (r) => (r['age_seconds'] as int) > 600,
-            )
+            statusColor:
+                trackedResources.any((r) => (r['age_seconds'] as int) > 600)
                 ? Colors.red
                 : Colors.green,
             onTap: () {
@@ -239,10 +235,7 @@ class DebugMenuScreen extends StatelessWidget {
   Widget _buildSectionHeader(String title) {
     return Text(
       title,
-      style: const TextStyle(
-        fontSize: 18,
-        fontWeight: FontWeight.bold,
-      ),
+      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
     );
   }
 
@@ -270,7 +263,7 @@ class DebugMenuScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: color.withOpacity(0.1),
+                  color: color.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(icon, color: color, size: 28),
@@ -292,10 +285,7 @@ class DebugMenuScreen extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       description,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: Colors.grey[600],
-                      ),
+                      style: TextStyle(fontSize: 13, color: Colors.grey[600]),
                     ),
                     const SizedBox(height: 8),
                     Row(
@@ -325,11 +315,7 @@ class DebugMenuScreen extends StatelessWidget {
               ),
 
               // Arrow
-              Icon(
-                Icons.arrow_forward_ios,
-                size: 16,
-                color: Colors.grey[400],
-              ),
+              Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey[400]),
             ],
           ),
         ),
@@ -351,9 +337,7 @@ class DebugMenuScreen extends StatelessWidget {
         backgroundColor: color,
         foregroundColor: Colors.white,
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
     );
   }

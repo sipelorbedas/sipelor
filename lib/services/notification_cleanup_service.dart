@@ -10,10 +10,10 @@ class NotificationCleanupService {
   static bool _isInitialized = false;
 
   /// Initialize auto-cleanup for old notifications
-  /// 
+  ///
   /// [hoursOld] - Delete notifications older than this many hours (default: 24)
   /// [checkIntervalHours] - Run cleanup check every X hours (default: 6)
-  /// 
+  ///
   /// Example:
   /// ```dart
   /// // Delete notifications older than 24 hours, check every 6 hours
@@ -32,9 +32,19 @@ class NotificationCleanupService {
 
     try {
       if (kDebugMode) {
-        if (kDebugMode) print('🧹 [NotificationCleanup] Initializing auto-cleanup service');
-        if (kDebugMode) print('🧹 [NotificationCleanup] Will delete notifications older than $hoursOld hours');
-        if (kDebugMode) print('🧹 [NotificationCleanup] Check interval: every $checkIntervalHours hours');
+        if (kDebugMode) {
+          print('🧹 [NotificationCleanup] Initializing auto-cleanup service');
+        }
+        if (kDebugMode) {
+          print(
+            '🧹 [NotificationCleanup] Will delete notifications older than $hoursOld hours',
+          );
+        }
+        if (kDebugMode) {
+          print(
+            '🧹 [NotificationCleanup] Check interval: every $checkIntervalHours hours',
+          );
+        }
       }
 
       // Run immediate cleanup on initialization
@@ -49,11 +59,15 @@ class NotificationCleanupService {
       _isInitialized = true;
 
       if (kDebugMode) {
-        if (kDebugMode) print('✅ [NotificationCleanup] Auto-cleanup service initialized');
+        if (kDebugMode) {
+          print('✅ [NotificationCleanup] Auto-cleanup service initialized');
+        }
       }
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [NotificationCleanup] Error initializing service: $e');
+        if (kDebugMode) {
+          print('❌ [NotificationCleanup] Error initializing service: $e');
+        }
       }
     }
   }
@@ -66,7 +80,9 @@ class NotificationCleanupService {
 
       if (kDebugMode) {
         if (kDebugMode) print('🧹 [NotificationCleanup] Starting cleanup...');
-        if (kDebugMode) print('🧹 [NotificationCleanup] Cutoff time: $cutoffString');
+        if (kDebugMode) {
+          print('🧹 [NotificationCleanup] Cutoff time: $cutoffString');
+        }
       }
 
       // Count notifications to be deleted (for logging)
@@ -79,13 +95,19 @@ class NotificationCleanupService {
 
       if (count == 0) {
         if (kDebugMode) {
-          if (kDebugMode) print('✅ [NotificationCleanup] No old notifications to delete');
+          if (kDebugMode) {
+            print('✅ [NotificationCleanup] No old notifications to delete');
+          }
         }
         return;
       }
 
       if (kDebugMode) {
-        if (kDebugMode) print('🧹 [NotificationCleanup] Found $count notifications to delete');
+        if (kDebugMode) {
+          print(
+            '🧹 [NotificationCleanup] Found $count notifications to delete',
+          );
+        }
       }
 
       // Delete old notifications
@@ -95,19 +117,25 @@ class NotificationCleanupService {
           .lt('created_at', cutoffString);
 
       if (kDebugMode) {
-        if (kDebugMode) print('✅ [NotificationCleanup] Successfully deleted $count old notifications');
+        if (kDebugMode) {
+          print(
+            '✅ [NotificationCleanup] Successfully deleted $count old notifications',
+          );
+        }
       }
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [NotificationCleanup] Error during cleanup: $e');
+        if (kDebugMode) {
+          print('❌ [NotificationCleanup] Error during cleanup: $e');
+        }
       }
     }
   }
 
   /// Manually trigger cleanup (for testing or manual cleanup)
-  /// 
+  ///
   /// [hoursOld] - Delete notifications older than this many hours
-  /// 
+  ///
   /// Returns the number of notifications deleted
   static Future<int> manualCleanup({int hoursOld = 24}) async {
     try {
@@ -115,8 +143,14 @@ class NotificationCleanupService {
       final cutoffString = cutoffTime.toIso8601String();
 
       if (kDebugMode) {
-        if (kDebugMode) print('🧹 [NotificationCleanup] Manual cleanup triggered');
-        if (kDebugMode) print('🧹 [NotificationCleanup] Deleting notifications older than $hoursOld hours');
+        if (kDebugMode) {
+          print('🧹 [NotificationCleanup] Manual cleanup triggered');
+        }
+        if (kDebugMode) {
+          print(
+            '🧹 [NotificationCleanup] Deleting notifications older than $hoursOld hours',
+          );
+        }
       }
 
       // Count before deletion
@@ -129,7 +163,9 @@ class NotificationCleanupService {
 
       if (count == 0) {
         if (kDebugMode) {
-          if (kDebugMode) print('✅ [NotificationCleanup] No old notifications to delete');
+          if (kDebugMode) {
+            print('✅ [NotificationCleanup] No old notifications to delete');
+          }
         }
         return 0;
       }
@@ -141,13 +177,17 @@ class NotificationCleanupService {
           .lt('created_at', cutoffString);
 
       if (kDebugMode) {
-        if (kDebugMode) print('✅ [NotificationCleanup] Deleted $count notifications');
+        if (kDebugMode) {
+          print('✅ [NotificationCleanup] Deleted $count notifications');
+        }
       }
 
       return count;
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [NotificationCleanup] Manual cleanup failed: $e');
+        if (kDebugMode) {
+          print('❌ [NotificationCleanup] Manual cleanup failed: $e');
+        }
       }
       return 0;
     }
@@ -157,9 +197,7 @@ class NotificationCleanupService {
   static Future<Map<String, dynamic>> getStatistics() async {
     try {
       // Total notifications
-      final totalResponse = await _supabase
-          .from('notifications')
-          .select('id');
+      final totalResponse = await _supabase.from('notifications').select('id');
       final total = (totalResponse as List).length;
 
       // Unread notifications
@@ -201,7 +239,9 @@ class NotificationCleanupService {
       return stats;
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [NotificationCleanup] Error getting statistics: $e');
+        if (kDebugMode) {
+          print('❌ [NotificationCleanup] Error getting statistics: $e');
+        }
       }
       return {
         'error': e.toString(),

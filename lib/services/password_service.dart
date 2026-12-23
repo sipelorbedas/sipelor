@@ -12,14 +12,14 @@ class PasswordService {
   static final RateLimiterService _rateLimiter = RateLimiterService();
 
   /// Change user password with validation and security measures
-  /// 
+  ///
   /// Security features:
   /// - Rate limiting: 3 attempts per hour
   /// - Old password verification
   /// - New password validation
   /// - Audit logging
   /// - Session management (Supabase auto-invalidates other sessions)
-  /// 
+  ///
   /// Returns:
   /// - Success: null
   /// - Error: Error message string
@@ -43,7 +43,9 @@ class PasswordService {
       );
 
       if (!canProceed) {
-        final blockedDuration = _rateLimiter.getBlockedDuration('password_change_${user.id}');
+        final blockedDuration = _rateLimiter.getBlockedDuration(
+          'password_change_${user.id}',
+        );
         if (blockedDuration != null) {
           final minutes = blockedDuration.inMinutes;
           return 'Terlalu banyak percobaan. Coba lagi dalam $minutes menit';
@@ -52,7 +54,9 @@ class PasswordService {
       }
 
       // Validate inputs
-      if (oldPassword.isEmpty || newPassword.isEmpty || confirmPassword.isEmpty) {
+      if (oldPassword.isEmpty ||
+          newPassword.isEmpty ||
+          confirmPassword.isEmpty) {
         return 'Semua field harus diisi';
       }
 
@@ -65,7 +69,10 @@ class PasswordService {
       }
 
       // Validate new password strength
-      final validationError = PasswordValidator.validate(newPassword, isSignUp: true);
+      final validationError = PasswordValidator.validate(
+        newPassword,
+        isSignUp: true,
+      );
       if (validationError != null) {
         return validationError;
       }
@@ -85,7 +92,9 @@ class PasswordService {
         );
       } catch (e) {
         if (kDebugMode) {
-          if (kDebugMode) print('❌ [PasswordService] Old password verification failed: $e');
+          if (kDebugMode) {
+            print('❌ [PasswordService] Old password verification failed: $e');
+          }
         }
         return 'Password lama tidak sesuai';
       }
@@ -93,12 +102,12 @@ class PasswordService {
       // Update password using Supabase auth
       // This automatically invalidates all other sessions except current one
       try {
-        await _client.auth.updateUser(
-          UserAttributes(password: newPassword),
-        );
+        await _client.auth.updateUser(UserAttributes(password: newPassword));
       } catch (e) {
         if (kDebugMode) {
-          if (kDebugMode) print('❌ [PasswordService] Password update failed: $e');
+          if (kDebugMode) {
+            print('❌ [PasswordService] Password update failed: $e');
+          }
         }
         return 'Gagal mengubah password. Silakan coba lagi';
       }
@@ -124,32 +133,36 @@ class PasswordService {
       _rateLimiter.resetAttempts('password_change_${user.id}');
 
       if (kDebugMode) {
-        if (kDebugMode) print('✅ [PasswordService] Password changed successfully for user: ${user.id}');
+        if (kDebugMode) {
+          print(
+            '✅ [PasswordService] Password changed successfully for user: ${user.id}',
+          );
+        }
       }
 
       return null; // Success
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [PasswordService] Error changing password: $e');
+        if (kDebugMode) {
+          print('❌ [PasswordService] Error changing password: $e');
+        }
       }
       return 'Terjadi kesalahan. Silakan coba lagi';
     }
   }
 
   /// Request password reset via email
-  /// 
+  ///
   /// Security features:
   /// - Rate limiting: 3 requests per hour per email
   /// - No user enumeration (same response whether email exists or not)
   /// - Token expires in 1 hour (configured in Supabase)
   /// - Audit logging of all attempts
-  /// 
+  ///
   /// Returns:
   /// - Success: null
   /// - Error: Error message string
-  static Future<String?> requestPasswordReset({
-    required String email,
-  }) async {
+  static Future<String?> requestPasswordReset({required String email}) async {
     try {
       // Validate email format
       if (email.isEmpty) {
@@ -169,7 +182,9 @@ class PasswordService {
       );
 
       if (!canProceed) {
-        final blockedDuration = _rateLimiter.getBlockedDuration('password_reset_$email');
+        final blockedDuration = _rateLimiter.getBlockedDuration(
+          'password_reset_$email',
+        );
         if (blockedDuration != null) {
           final minutes = blockedDuration.inMinutes;
           return 'Terlalu banyak percobaan. Coba lagi dalam $minutes menit';
@@ -200,13 +215,17 @@ class PasswordService {
         // Don't reveal whether the email exists or not (prevent user enumeration)
         // Log the error but return success message
         if (kDebugMode) {
-          if (kDebugMode) print('❌ [PasswordService] Password reset request error: $e');
+          if (kDebugMode) {
+            print('❌ [PasswordService] Password reset request error: $e');
+          }
         }
         // Still return success to prevent user enumeration
       }
 
       if (kDebugMode) {
-        if (kDebugMode) print('✅ [PasswordService] Password reset requested for: $email');
+        if (kDebugMode) {
+          print('✅ [PasswordService] Password reset requested for: $email');
+        }
       }
 
       // Always return success to prevent user enumeration
@@ -214,7 +233,9 @@ class PasswordService {
       return null; // Success
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [PasswordService] Error requesting password reset: $e');
+        if (kDebugMode) {
+          print('❌ [PasswordService] Error requesting password reset: $e');
+        }
       }
       // Even on error, return success message to prevent user enumeration
       return null;
@@ -238,7 +259,7 @@ class PasswordService {
     // - android/app/src/main/AndroidManifest.xml
     // - ios/Runner/Info.plist
     // - Supabase Project Settings > Authentication > URL Configuration > Redirect URLs
-    
+
     return 'sipelor://reset-password';
   }
 

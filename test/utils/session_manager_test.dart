@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/utils/session_manager.dart';
+import 'package:sipelorbedas2026/utils/session_manager.dart';
 
 void main() {
   setUp(() {
@@ -103,7 +103,10 @@ void main() {
 
   group('SessionManager.defaultTimeout', () {
     test('default timeout is 30 minutes', () {
-      expect(SessionManager.defaultTimeout, equals(const Duration(minutes: 30)));
+      expect(
+        SessionManager.defaultTimeout,
+        equals(const Duration(minutes: 30)),
+      );
     });
   });
 }

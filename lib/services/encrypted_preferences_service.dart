@@ -43,11 +43,17 @@ class EncryptedPreferencesService {
       _initialized = true;
 
       if (kDebugMode) {
-        if (kDebugMode) print('✅ [EncryptedPreferences] Encryption service initialized (random IV mode)');
+        if (kDebugMode) {
+          print(
+            '✅ [EncryptedPreferences] Encryption service initialized (random IV mode)',
+          );
+        }
       }
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [EncryptedPreferences] Failed to initialize: $e');
+        if (kDebugMode) {
+          print('❌ [EncryptedPreferences] Failed to initialize: $e');
+        }
       }
       rethrow;
     }
@@ -80,12 +86,18 @@ class EncryptedPreferencesService {
       final result = await prefs.setString(key, storedValue);
 
       if (kDebugMode) {
-        if (kDebugMode) print('✅ [EncryptedPreferences] Encrypted (random IV) and saved: $key');
+        if (kDebugMode) {
+          print(
+            '✅ [EncryptedPreferences] Encrypted (random IV) and saved: $key',
+          );
+        }
       }
       return result;
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [EncryptedPreferences] Error saving encrypted string: $e');
+        if (kDebugMode) {
+          print('❌ [EncryptedPreferences] Error saving encrypted string: $e');
+        }
       }
       return false;
     }
@@ -105,7 +117,11 @@ class EncryptedPreferencesService {
       final combined = base64.decode(storedValue);
       if (combined.length <= _ivLength) {
         if (kDebugMode) {
-          if (kDebugMode) print('⚠️ [EncryptedPreferences] Stored data too short for key: $key');
+          if (kDebugMode) {
+            print(
+              '⚠️ [EncryptedPreferences] Stored data too short for key: $key',
+            );
+          }
         }
         return null;
       }
@@ -127,7 +143,9 @@ class EncryptedPreferencesService {
       return decrypted;
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [EncryptedPreferences] Error reading encrypted string: $e');
+        if (kDebugMode) {
+          print('❌ [EncryptedPreferences] Error reading encrypted string: $e');
+        }
       }
       return null;
     }
@@ -185,7 +203,9 @@ class EncryptedPreferencesService {
       return decoded.map((e) => e.toString()).toList();
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [EncryptedPreferences] Error parsing string list: $e');
+        if (kDebugMode) {
+          print('❌ [EncryptedPreferences] Error parsing string list: $e');
+        }
       }
       return null;
     }
@@ -206,7 +226,9 @@ class EncryptedPreferencesService {
       return jsonDecode(jsonString) as Map<String, dynamic>;
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [EncryptedPreferences] Error parsing JSON: $e');
+        if (kDebugMode) {
+          print('❌ [EncryptedPreferences] Error parsing JSON: $e');
+        }
       }
       return null;
     }
@@ -223,7 +245,9 @@ class EncryptedPreferencesService {
       return result;
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [EncryptedPreferences] Error removing key: $e');
+        if (kDebugMode) {
+          print('❌ [EncryptedPreferences] Error removing key: $e');
+        }
       }
       return false;
     }
@@ -236,7 +260,9 @@ class EncryptedPreferencesService {
       return prefs.containsKey(key);
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [EncryptedPreferences] Error checking key: $e');
+        if (kDebugMode) {
+          print('❌ [EncryptedPreferences] Error checking key: $e');
+        }
       }
       return false;
     }
@@ -248,12 +274,16 @@ class EncryptedPreferencesService {
       final prefs = await SharedPreferences.getInstance();
       final result = await prefs.clear();
       if (kDebugMode) {
-        if (kDebugMode) print('✅ [EncryptedPreferences] Cleared all preferences');
+        if (kDebugMode) {
+          print('✅ [EncryptedPreferences] Cleared all preferences');
+        }
       }
       return result;
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [EncryptedPreferences] Error clearing preferences: $e');
+        if (kDebugMode) {
+          print('❌ [EncryptedPreferences] Error clearing preferences: $e');
+        }
       }
       return false;
     }
@@ -266,7 +296,9 @@ class EncryptedPreferencesService {
       return prefs.getKeys();
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [EncryptedPreferences] Error getting keys: $e');
+        if (kDebugMode) {
+          print('❌ [EncryptedPreferences] Error getting keys: $e');
+        }
       }
       return {};
     }

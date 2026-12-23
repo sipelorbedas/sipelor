@@ -23,7 +23,10 @@ class RateLimiterService {
   /// Secara otomatis membersihkan entry expired setiap 5 menit.
   void startCleanupTimer() {
     _cleanupTimer?.cancel();
-    _cleanupTimer = Timer.periodic(const Duration(minutes: 5), (_) => _cleanupExpired());
+    _cleanupTimer = Timer.periodic(
+      const Duration(minutes: 5),
+      (_) => _cleanupExpired(),
+    );
   }
 
   /// Bersihkan semua entry yang sudah expired dari _attempts dan _blockedUntil.
@@ -40,7 +43,9 @@ class RateLimiterService {
     });
 
     if (kDebugMode) {
-      print('🧹 [RateLimiter] Cleanup: ${_attempts.length} keys, ${_blockedUntil.length} blocks remaining');
+      print(
+        '🧹 [RateLimiter] Cleanup: ${_attempts.length} keys, ${_blockedUntil.length} blocks remaining',
+      );
     }
   }
 
@@ -67,7 +72,11 @@ class RateLimiterService {
         if (now.isBefore(blockedUntil)) {
           final remaining = blockedUntil.difference(now);
           if (kDebugMode) {
-            if (kDebugMode) print('🚫 Rate limit: $key is blocked for ${remaining.inSeconds}s');
+            if (kDebugMode) {
+              print(
+                '🚫 Rate limit: $key is blocked for ${remaining.inSeconds}s',
+              );
+            }
           }
           return false;
         } else {
@@ -93,7 +102,9 @@ class RateLimiterService {
         if (blockDuration != null) {
           _blockedUntil[key] = now.add(blockDuration);
           if (kDebugMode) {
-            if (kDebugMode) print('🚫 Blocked $key for ${blockDuration.inMinutes} minutes');
+            if (kDebugMode) {
+              print('🚫 Blocked $key for ${blockDuration.inMinutes} minutes');
+            }
           }
         }
 
@@ -105,7 +116,11 @@ class RateLimiterService {
       _attempts[key] = attempts;
 
       if (kDebugMode) {
-        if (kDebugMode) print('✅ Rate limit check passed: $key (${attempts.length}/$maxAttempts)');
+        if (kDebugMode) {
+          print(
+            '✅ Rate limit check passed: $key (${attempts.length}/$maxAttempts)',
+          );
+        }
       }
 
       return true; // Allowed

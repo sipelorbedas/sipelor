@@ -1,14 +1,14 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:app_links/app_links.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../main.dart';
 
 /// Service untuk handle deep links dan URL schemes
-/// 
+///
 /// Supported schemes:
 /// - sipelor:// (custom scheme)
-/// - io.supabase.sipelor:// (Supabase auth callback)
-/// 
+/// - io.supabase.sipelorbedas2026:// (Supabase auth callback)
+///
 /// Example links:
 /// - sipelor://reset-password?token=xxx
 /// - sipelor://verify-email?token=xxx
@@ -38,12 +38,15 @@ class DeepLinkService {
       }
 
       // Handle deep links while app is running
-      _appLinks.uriLinkStream.listen((Uri uri) {
-        debugPrint('[DeepLink] Received while running: ${uri.toString()}');
-        _handleDeepLink(uri);
-      }, onError: (error) {
-        debugPrint('[DeepLink] Error: $error');
-      });
+      _appLinks.uriLinkStream.listen(
+        (Uri uri) {
+          debugPrint('[DeepLink] Received while running: ${uri.toString()}');
+          _handleDeepLink(uri);
+        },
+        onError: (error) {
+          debugPrint('[DeepLink] Error: $error');
+        },
+      );
     } catch (e) {
       debugPrint('[DeepLink] Initialization error: $e');
     }
@@ -65,7 +68,7 @@ class DeepLinkService {
         case 'sipelor':
           await _handleSipelorLink(uri);
           break;
-        case 'io.supabase.sipelor':
+        case 'io.supabase.sipelorbedas2026':
           await _handleSupabaseLink(uri);
           break;
         default:
@@ -90,10 +93,9 @@ class DeepLinkService {
       case 'reset-password':
         final token = params['token'];
         if (token != null && token.isNotEmpty) {
-          Navigator.of(_context!).pushNamed(
-            '/reset-password',
-            arguments: {'token': token},
-          );
+          Navigator.of(
+            _context!,
+          ).pushNamed('/reset-password', arguments: {'token': token});
         } else {
           _showErrorSnackbar('Token reset password tidak valid');
         }
@@ -109,19 +111,19 @@ class DeepLinkService {
         break;
 
       case 'booking':
-        final bookingId = uri.pathSegments.isNotEmpty 
-            ? uri.pathSegments[0] 
+        final bookingId = uri.pathSegments.isNotEmpty
+            ? uri.pathSegments[0]
             : params['id'];
         if (bookingId != null && bookingId.isNotEmpty) {
           // Check if user is logged in
-          if (!isSupabaseInitialized || Supabase.instance.client.auth.currentSession == null) {
+          if (!isSupabaseInitialized ||
+              Supabase.instance.client.auth.currentSession == null) {
             _showErrorSnackbar('Silakan login terlebih dahulu');
             Navigator.of(_context!).pushReplacementNamed('/');
           } else {
-            Navigator.of(_context!).pushNamed(
-              '/booking-detail',
-              arguments: {'bookingId': bookingId},
-            );
+            Navigator.of(
+              _context!,
+            ).pushNamed('/booking-detail', arguments: {'bookingId': bookingId});
           }
         } else {
           _showErrorSnackbar('ID booking tidak valid');
@@ -129,18 +131,18 @@ class DeepLinkService {
         break;
 
       case 'ticket':
-        final bookingId = uri.pathSegments.isNotEmpty 
-            ? uri.pathSegments[0] 
+        final bookingId = uri.pathSegments.isNotEmpty
+            ? uri.pathSegments[0]
             : params['id'];
         if (bookingId != null && bookingId.isNotEmpty) {
-          if (!isSupabaseInitialized || Supabase.instance.client.auth.currentSession == null) {
+          if (!isSupabaseInitialized ||
+              Supabase.instance.client.auth.currentSession == null) {
             _showErrorSnackbar('Silakan login terlebih dahulu');
             Navigator.of(_context!).pushReplacementNamed('/');
           } else {
-            Navigator.of(_context!).pushNamed(
-              '/e-ticket',
-              arguments: {'bookingId': bookingId},
-            );
+            Navigator.of(
+              _context!,
+            ).pushNamed('/e-ticket', arguments: {'bookingId': bookingId});
           }
         } else {
           _showErrorSnackbar('ID booking tidak valid');
@@ -148,32 +150,31 @@ class DeepLinkService {
         break;
 
       case 'venue':
-        final venueId = uri.pathSegments.isNotEmpty 
-            ? uri.pathSegments[0] 
+        final venueId = uri.pathSegments.isNotEmpty
+            ? uri.pathSegments[0]
             : params['id'];
         if (venueId != null && venueId.isNotEmpty) {
-          Navigator.of(_context!).pushNamed(
-            '/venue-detail',
-            arguments: {'venueId': venueId},
-          );
+          Navigator.of(
+            _context!,
+          ).pushNamed('/venue-detail', arguments: {'venueId': venueId});
         } else {
           _showErrorSnackbar('ID venue tidak valid');
         }
         break;
 
       case 'chat':
-        final bookingId = uri.pathSegments.isNotEmpty 
-            ? uri.pathSegments[0] 
+        final bookingId = uri.pathSegments.isNotEmpty
+            ? uri.pathSegments[0]
             : params['bookingId'];
         if (bookingId != null && bookingId.isNotEmpty) {
-          if (!isSupabaseInitialized || Supabase.instance.client.auth.currentSession == null) {
+          if (!isSupabaseInitialized ||
+              Supabase.instance.client.auth.currentSession == null) {
             _showErrorSnackbar('Silakan login terlebih dahulu');
             Navigator.of(_context!).pushReplacementNamed('/');
           } else {
-            Navigator.of(_context!).pushNamed(
-              '/user-chat',
-              arguments: {'bookingId': bookingId},
-            );
+            Navigator.of(
+              _context!,
+            ).pushNamed('/user-chat', arguments: {'bookingId': bookingId});
           }
         } else {
           _showErrorSnackbar('ID booking tidak valid');
@@ -200,62 +201,63 @@ class DeepLinkService {
     }
   }
 
-  /// Handle io.supabase.sipelor:// scheme (auth callbacks)
+  /// Handle io.supabase.sipelorbedas2026:// scheme (auth callbacks)
   Future<void> _handleSupabaseLink(Uri uri) async {
     debugPrint('[DeepLink] Supabase auth callback received');
     debugPrint('[DeepLink] Full URI: $uri');
-    
+
     if (uri.host == 'login-callback') {
       // OAuth callback - Supabase SDK will process the URL automatically
       // We need to wait for the session to be established
-      
+
       debugPrint('[DeepLink] OAuth callback detected, waiting for session...');
-      
+
       // Wait a bit for Supabase to process the OAuth callback
       await Future.delayed(const Duration(milliseconds: 800));
-      
+
       // Check session with retry mechanism (max 3 attempts)
       int attempts = 0;
       const maxAttempts = 3;
-      
+
       while (attempts < maxAttempts) {
         final session = Supabase.instance.client.auth.currentSession;
-        
+
         if (session != null) {
           debugPrint('[DeepLink] OAuth successful! Session found.');
           debugPrint('[DeepLink] User ID: ${session.user.id}');
           debugPrint('[DeepLink] User email: ${session.user.email}');
-          
+
           if (_context != null && _context!.mounted) {
             _showSuccessSnackbar('Login berhasil!');
-            
+
             // Wait a bit for UI to be ready
             await Future.delayed(const Duration(milliseconds: 200));
-            
+
             if (_context != null && _context!.mounted) {
               // Use pushNamedAndRemoveUntil to clear the navigation stack
-              Navigator.of(_context!).pushNamedAndRemoveUntil(
-                '/home',
-                (route) => false,
-              );
+              Navigator.of(
+                _context!,
+              ).pushNamedAndRemoveUntil('/home', (route) => false);
             }
           }
           return;
         }
-        
+
         // Session not found yet, retry
         attempts++;
-        debugPrint('[DeepLink] Session not found yet, attempt $attempts/$maxAttempts');
-        
+        debugPrint(
+          '[DeepLink] Session not found yet, attempt $attempts/$maxAttempts',
+        );
+
         if (attempts < maxAttempts) {
           await Future.delayed(const Duration(milliseconds: 500));
         }
       }
-      
+
       // If we get here, session was not established
       debugPrint('[DeepLink] OAuth callback processed but no session found');
       _showErrorSnackbar('Login gagal. Silakan coba lagi.');
-      
+
       if (_context != null && _context!.mounted) {
         Navigator.of(_context!).pushReplacementNamed('/');
       }
@@ -266,18 +268,18 @@ class DeepLinkService {
   Future<void> _verifyEmail(String token) async {
     try {
       debugPrint('[DeepLink] Verifying email with token');
-      
+
       // Supabase automatically handles email verification when the link is clicked
       // We just need to check if the user is now verified
-      
+
       final user = Supabase.instance.client.auth.currentUser;
       if (user != null) {
         await Supabase.instance.client.auth.refreshSession();
-        
+
         final updatedUser = Supabase.instance.client.auth.currentUser;
         if (updatedUser?.emailConfirmedAt != null) {
           _showSuccessSnackbar('Email berhasil diverifikasi!');
-          
+
           // Navigate to home if logged in
           if (_context != null) {
             Navigator.of(_context!).pushReplacementNamed('/home');
@@ -300,7 +302,7 @@ class DeepLinkService {
   /// Show success snackbar
   void _showSuccessSnackbar(String message) {
     if (_context == null) return;
-    
+
     ScaffoldMessenger.of(_context!).showSnackBar(
       SnackBar(
         content: Row(
@@ -319,7 +321,7 @@ class DeepLinkService {
   /// Show error snackbar
   void _showErrorSnackbar(String message) {
     if (_context == null) return;
-    
+
     ScaffoldMessenger.of(_context!).showSnackBar(
       SnackBar(
         content: Row(
@@ -338,7 +340,7 @@ class DeepLinkService {
   /// Show info snackbar
   void _showInfoSnackbar(String message) {
     if (_context == null) return;
-    
+
     ScaffoldMessenger.of(_context!).showSnackBar(
       SnackBar(
         content: Row(
@@ -356,11 +358,7 @@ class DeepLinkService {
 
   /// Generate deep link for sharing
   static String generateDeepLink(String path, {Map<String, String>? params}) {
-    final uri = Uri(
-      scheme: 'sipelor',
-      host: path,
-      queryParameters: params,
-    );
+    final uri = Uri(scheme: 'sipelor', host: path, queryParameters: params);
     return uri.toString();
   }
 

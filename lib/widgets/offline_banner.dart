@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../services/connectivity_service.dart';
 import '../services/offline_cache_service.dart';
 
@@ -77,14 +77,16 @@ class _OfflineBannerState extends State<OfflineBanner>
   Widget build(BuildContext context) {
     return SizeTransition(
       sizeFactor: _heightAnim,
-      axisAlignment: -1,
+      alignment: Alignment.topCenter,
       child: Material(
         color: Colors.transparent,
         child: Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           decoration: BoxDecoration(
-            color: const Color(0xFF5D4037), // coklat gelap — tidak konflik dgn warna brand
+            color: const Color(
+              0xFF5D4037,
+            ), // coklat gelap — tidak konflik dgn warna brand
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.15),
@@ -95,11 +97,7 @@ class _OfflineBannerState extends State<OfflineBanner>
           ),
           child: Row(
             children: [
-              const Icon(
-                Icons.wifi_off_rounded,
-                color: Colors.white,
-                size: 18,
-              ),
+              const Icon(Icons.wifi_off_rounded, color: Colors.white, size: 18),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
@@ -153,9 +151,10 @@ class _PulsingDotState extends State<_PulsingDot>
       vsync: this,
       duration: const Duration(milliseconds: 900),
     )..repeat(reverse: true);
-    _anim = Tween(begin: 0.4, end: 1.0).animate(
-      CurvedAnimation(parent: _ctrl, curve: Curves.easeInOut),
-    );
+    _anim = Tween(
+      begin: 0.4,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeInOut));
   }
 
   @override

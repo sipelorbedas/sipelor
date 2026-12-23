@@ -168,25 +168,25 @@ function _renderPopupList() {
       <tbody>
         ${_popupBanners.map(p => `
         <tr>
-          <td>
+          <td data-label="Preview">
             <div style="width:80px;height:56px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);background:var(--bg-page);display:flex;align-items:center;justify-content:center;">
               ${p.image_url
                 ? `<img src="${_pEsc(p.image_url)}" alt="popup" style="width:100%;height:100%;object-fit:cover;" />`
                 : `<span style="font-size:20px;opacity:.4;">🖼️</span>`}
             </div>
           </td>
-          <td style="font-size:13px;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+          <td data-label="Link URL" style="font-size:13px;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
             ${p.link_url
               ? `<a href="${_pEsc(p.link_url)}" target="_blank" style="color:var(--info);word-break:break-all;">${_pEscHtml(p.link_url)}</a>`
               : `<span style="color:var(--text-muted);">— tanpa link —</span>`}
           </td>
-          <td>
+          <td data-label="Status">
             ${p.is_active
               ? `<span class="badge badge-success">Aktif</span>`
               : `<span class="badge badge-gray">Nonaktif</span>`}
           </td>
-          <td style="font-size:12px;color:var(--text-muted);">${fmtDateTime(p.created_at)}</td>
-          <td>
+          <td data-label="Dibuat" style="font-size:12px;color:var(--text-muted);">${fmtDateTime(p.created_at)}</td>
+          <td data-label="Aksi">
             <div class="flex gap-2">
               <button class="btn btn-outline btn-sm" onclick="openPopupModal('${p.id}')" title="Edit">
                 <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>

@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../constants/app_colors.dart';
@@ -12,7 +12,6 @@ import '../../services/rate_limiter_service.dart';
 import '../../services/server_rate_limiter_service.dart';
 import '../../services/security_education_service.dart';
 import '../../services/social_auth_service.dart';
-import '../../services/password_service.dart';
 import '../../services/security_event_notification_service.dart';
 import '../../services/onboarding_service.dart';
 import '../../utils/auth_guard.dart';
@@ -82,91 +81,100 @@ class _SignInScreenState extends State<SignInScreen> {
           constraints: BoxConstraints(maxHeight: availableHeight),
           child: SingleChildScrollView(
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 24, vertical: 1),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 1),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   // Logo
-                  SizedBox(height: 0),
+                  const SizedBox(height: 0),
                   Image.asset(
                     'assets/images/sipelor.png',
                     width: 150,
                     height: 150,
                     fit: BoxFit.contain,
                   ),
-                  SizedBox(height: 0),
+                  const SizedBox(height: 0),
 
-                  // Welcome text
+                  // Teks sambutan
                   Text(
                     'SELAMAT DATANG',
                     style: AppTextStyles.lightHeadingLarge,
                     textAlign: TextAlign.center,
                   ),
-                  SizedBox(height: 8),
+                  const SizedBox(height: 8),
                   Text(
                     'Sistem Informasi Penyewaan Lapangan Olahraga \n di Kabupaten Bandung',
                     style: AppTextStyles.lightLabelText,
                     textAlign: TextAlign.center,
                   ),
-                  SizedBox(height: 32),
+                  const SizedBox(height: 32),
 
-                  // Form
+                  // Formulir
                   Form(
                     key: _formKey,
                     child: Column(
                       children: [
-                        // Username field
+                        // Field Username
                         CustomInputField(
                           label: 'Username',
-                          placeholder: 'Enter your username',
+                          placeholder: 'Masukkan username Anda',
                           iconPath: 'assets/icons/user_icon.svg',
                           controller: _usernameController,
                           isLightTheme: true,
                           validator: (value) {
                             if (value == null || value.isEmpty) {
-                              return 'Username is required';
+                              return 'Username tidak boleh kosong';
                             }
                             if (value.length < 3) {
-                              return 'Username must be at least 3 characters';
+                              return 'Username minimal 3 karakter';
                             }
                             return null;
                           },
                         ),
-                        SizedBox(height: 20),
+                        const SizedBox(height: 20),
 
-                        // Password field
+                        // Field Password
                         CustomInputField(
-                          label: 'Password',
+                          label: 'Kata Sandi',
                           placeholder: '••••••••',
                           iconPath: 'assets/icons/lock_icon.svg',
                           isPassword: true,
                           controller: _passwordController,
                           isLightTheme: true,
                           validator: (value) {
-                            // Use new password validator (less strict for sign in)
                             return PasswordValidator.validate(
                               value,
                               isSignUp: false,
                             );
                           },
                         ),
-                        SizedBox(height: 12),
+                        const SizedBox(height: 12),
 
-                        // Forgot Password — disabled, contact admin instead
+                        // Lupa password — mengarah ke ForgotPasswordScreen secara langsung
                         Align(
                           alignment: Alignment.centerRight,
-                          child: Text(
-                            'Lupa password? Hubungi Admin Support',
-                            style: AppTextStyles.lightForgotPasswordText.copyWith(
-                              color: Colors.grey,
+                          child: GestureDetector(
+                            onTap: () {
+                              Navigator.of(context).pushNamed('/forgot-password');
+                            },
+                            behavior: HitTestBehavior.opaque,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+                              child: Text(
+                                'Lupa kata sandi?',
+                                style: AppTextStyles.lightForgotPasswordText.copyWith(
+                                  color: const Color.fromARGB(255, 0, 14, 212),
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
                             ),
                           ),
                         ),
-                        SizedBox(height: 24),
+                        const SizedBox(height: 24),
 
-                        // Sign In button
+                        // Tombol Masuk
                         AnimatedGradientButton(
-                          text: 'Sign in',
+                          text: 'Masuk',
                           onPressed: _handleSignIn,
                           isLoading: _isLoading,
                           gradientColors: const [
@@ -175,9 +183,9 @@ class _SignInScreenState extends State<SignInScreen> {
                           ],
                         ),
 
-                        // Biometric Login button
+                        // Tombol Login Biometrik
                         if (_biometricEnabled) ...[
-                          SizedBox(height: 16),
+                          const SizedBox(height: 16),
                           OutlinedButton.icon(
                             onPressed: _isLoading
                                 ? null
@@ -189,7 +197,7 @@ class _SignInScreenState extends State<SignInScreen> {
                               color: const Color.fromARGB(255, 0, 113, 72),
                             ),
                             label: Text(
-                              'Login dengan $_biometricTypeName',
+                              'Masuk dengan $_biometricTypeName',
                               style: AppTextStyles.lightLabelText.copyWith(
                                 color: const Color.fromARGB(255, 0, 113, 72),
                                 fontWeight: FontWeight.w600,
@@ -213,34 +221,34 @@ class _SignInScreenState extends State<SignInScreen> {
                       ],
                     ),
                   ),
-                  SizedBox(height: 32),
+                  const SizedBox(height: 32),
 
-                  // Or continue with
+                  // Atau lanjutkan dengan
                   Row(
                     children: [
                       Expanded(
                         child: Container(
                           height: 1,
-                          color: AppColors.darkLabelText.withOpacity(0.3),
+                          color: AppColors.darkLabelText.withValues(alpha: 0.3),
                         ),
                       ),
-                      SizedBox(width: 12),
+                      const SizedBox(width: 12),
                       Text(
-                        'Or continue with',
+                        'Atau lanjutkan dengan',
                         style: AppTextStyles.lightDividerText,
                       ),
-                      SizedBox(width: 12),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: Container(
                           height: 1,
-                          color: AppColors.darkLabelText.withOpacity(0.3),
+                          color: AppColors.darkLabelText.withValues(alpha: 0.3),
                         ),
                       ),
                     ],
                   ),
-                  SizedBox(height: 20),
+                  const SizedBox(height: 20),
 
-                  // Gmail sign in button
+                  // Tombol masuk dengan Gmail
                   SizedBox(
                     width: double.infinity,
                     height: 56,
@@ -252,7 +260,7 @@ class _SignInScreenState extends State<SignInScreen> {
                         height: 24,
                       ),
                       label: Text(
-                        'Sign In With Gmail',
+                        'Masuk dengan Gmail',
                         style: AppTextStyles.lightLabelText.copyWith(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
@@ -262,7 +270,7 @@ class _SignInScreenState extends State<SignInScreen> {
                       style: OutlinedButton.styleFrom(
                         backgroundColor: Colors.white,
                         side: BorderSide(
-                          color: AppColors.darkLabelText.withOpacity(0.3),
+                          color: AppColors.darkLabelText.withValues(alpha: 0.3),
                           width: 1.5,
                         ),
                         shape: RoundedRectangleBorder(
@@ -275,31 +283,35 @@ class _SignInScreenState extends State<SignInScreen> {
                       ),
                     ),
                   ),
-                  SizedBox(height: 20),
+                  const SizedBox(height: 20),
 
-                  // Sign up link
+                  // Tautan daftar akun
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        "Don't have an account? ",
+                        'Belum punya akun? ',
                         style: AppTextStyles.lightLabelText,
                       ),
                       GestureDetector(
                         onTap: widget.onSwitchToSignUp,
-                        child: Text(
-                          'Sign up',
-                          style: AppTextStyles.lightLabelText.copyWith(
-                            color: const Color.fromARGB(255, 0, 14, 212),
-                            fontWeight: FontWeight.w600,
+                        behavior: HitTestBehavior.opaque,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          child: Text(
+                            'Daftar',
+                            style: AppTextStyles.lightLabelText.copyWith(
+                              color: const Color.fromARGB(255, 0, 14, 212),
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ),
                     ],
                   ),
-                  SizedBox(height: 20),
+                  const SizedBox(height: 20),
 
-                  // Service Agreement and Privacy Statement
+                  // Persetujuan Layanan dan Kebijakan Privasi
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 4),
                     child: RichText(
@@ -313,7 +325,7 @@ class _SignInScreenState extends State<SignInScreen> {
                         ),
                         children: [
                           const TextSpan(
-                            text: 'By selecting Sign In, I agree to the ',
+                            text: 'Dengan memilih Masuk, saya menyetujui ',
                           ),
                           WidgetSpan(
                             child: GestureDetector(
@@ -327,7 +339,7 @@ class _SignInScreenState extends State<SignInScreen> {
                                 );
                               },
                               child: Text(
-                                'Sipelor Bedas Services Agreement',
+                                'Perjanjian Layanan Sipelor Bedas',
                                 style: GoogleFonts.mulish(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
@@ -338,7 +350,7 @@ class _SignInScreenState extends State<SignInScreen> {
                               ),
                             ),
                           ),
-                          const TextSpan(text: ' and '),
+                          const TextSpan(text: ' dan '),
                           WidgetSpan(
                             child: GestureDetector(
                               onTap: () {
@@ -351,7 +363,7 @@ class _SignInScreenState extends State<SignInScreen> {
                                 );
                               },
                               child: Text(
-                                'Privacy Statement',
+                                'Pernyataan Privasi',
                                 style: GoogleFonts.mulish(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
@@ -367,19 +379,19 @@ class _SignInScreenState extends State<SignInScreen> {
                       ),
                     ),
                   ),
-                  SizedBox(height: 16),
+                  const SizedBox(height: 16),
 
-                  // Copyright text
+                  // Teks hak cipta
                   Text(
                     '© 2026 Dev Dispora Kabupaten Bandung',
                     style: GoogleFonts.mulish(
                       fontSize: 12,
                       fontWeight: FontWeight.w400,
-                      color: AppColors.secondaryDark.withOpacity(0.6),
+                      color: AppColors.secondaryDark.withValues(alpha: 0.6),
                     ),
                     textAlign: TextAlign.center,
                   ),
-                  SizedBox(height: 30),
+                  const SizedBox(height: 30),
                 ],
               ),
             ),
@@ -390,32 +402,26 @@ class _SignInScreenState extends State<SignInScreen> {
   }
 
   Future<void> _handleSignIn() async {
-    if (kDebugMode) {
-      if (kDebugMode) print('🔵 [SignInScreen] _handleSignIn called');
-    }
+    if (kDebugMode) print('🔵 [SignInScreen] _handleSignIn dipanggil');
 
     if (!_formKey.currentState!.validate()) {
-      if (kDebugMode) {
-        if (kDebugMode) print('❌ [SignInScreen] Form validation failed');
-      }
+      if (kDebugMode) print('❌ [SignInScreen] Validasi formulir gagal');
       return;
     }
 
-    if (kDebugMode) {
-      if (kDebugMode) print('✅ [SignInScreen] Form validation passed');
-    }
+    if (kDebugMode) print('✅ [SignInScreen] Validasi formulir berhasil');
 
     setState(() {
       _isLoading = true;
     });
 
-    // Sanitize username input (declare outside try-catch for error handling access)
+    // Sanitasi input username (deklarasi di luar try-catch agar bisa diakses di error handler)
     final username = InputSanitizer.sanitizeUsername(
       _usernameController.text.trim(),
     );
     final password = _passwordController.text.trim();
 
-    // Check for malicious patterns
+    // Periksa pola berbahaya
     if (InputSanitizer.containsMaliciousPattern(username) ||
         InputSanitizer.containsMaliciousPattern(password)) {
       if (mounted) {
@@ -433,7 +439,7 @@ class _SignInScreenState extends State<SignInScreen> {
     }
 
     try {
-      // Check rate limit before attempting login (server-side primary, local fallback)
+      // Periksa rate limit sebelum percobaan login (server-side utama, lokal sebagai cadangan)
       final serverRateLimiter = ServerRateLimiterService();
       final canAttempt = await serverRateLimiter.checkLogin(username);
       final rateLimiter = RateLimiterService();
@@ -450,110 +456,103 @@ class _SignInScreenState extends State<SignInScreen> {
       }
 
       if (kDebugMode) {
-        if (kDebugMode) print('📝 [SignInScreen] Attempting signin:');
-        if (kDebugMode) print('   - Username: $username');
-        if (kDebugMode) print('   - Password: ${password.replaceAll(RegExp(r'.'), '*')}');
+        print('📝 [SignInScreen] Mencoba masuk:');
+        print('   - Username: $username');
+        print('   - Password: ${password.replaceAll(RegExp(r'.'), '*')}');
         final remaining = rateLimiter.getRemainingAttempts(
           key: 'login_$username',
           maxAttempts: 5,
           window: const Duration(minutes: 15),
         );
-        if (kDebugMode) print('   - Remaining attempts: $remaining');
+        print('   - Sisa percobaan: $remaining');
       }
 
-      await SupabaseService.signIn(username: username, password: password);
+      await SupabaseService.signIn(identifier: username, password: password);
 
-      // Reset rate limit on successful login (synchronous, no await needed)
+      // Reset rate limit setelah login berhasil
       rateLimiter.resetAttempts('login_$username');
 
-      // FIX: Run tracking in background — don't await so we don't delay navigation
+      // Jalankan tracking di background — tidak di-await agar tidak menunda navigasi
       final currentUser = SupabaseService.currentUser;
       if (currentUser != null && currentUser.email != null) {
-        // Fire-and-forget: security tracking should not block navigation
-        SecurityEventNotificationService.resetFailedLoginCount().catchError((_) {});
+        SecurityEventNotificationService.resetFailedLoginCount().catchError(
+          (_) {},
+        );
         SecurityEventNotificationService.trackLogin(
           userId: currentUser.id,
           email: currentUser.email!,
         ).catchError((_) {});
       }
 
-      if (kDebugMode) {
-        if (kDebugMode) print('✅ [SignInScreen] Signin successful!');
-      }
+      if (kDebugMode) print('✅ [SignInScreen] Login berhasil!');
 
       if (mounted) {
-        // Check if this is first login and show security warning
+        // Periksa apakah ini login pertama dan tampilkan peringatan keamanan
         final isFirstLogin = await SecurityEducationService.isFirstLogin();
 
-        if (isFirstLogin) {
-          // Show security warning dialog
+        if (isFirstLogin && mounted) {
           await SecurityWarningDialog.show(context);
-          // Mark as shown
+          if (!mounted) return;
           await SecurityEducationService.markFirstLoginShown();
         }
 
-        // Check if user has seen onboarding
+        // Periksa apakah pengguna sudah melihat onboarding
         final hasSeenOnboarding = await OnboardingService.hasSeenOnboarding();
 
         if (!hasSeenOnboarding && mounted) {
-          // Show onboarding for first-time users
           if (kDebugMode) {
-            if (kDebugMode) print('📚 [SignInScreen] First-time user, showing onboarding');
+            print('📚 [SignInScreen] Pengguna baru, menampilkan onboarding');
           }
 
           Navigator.of(context).pushReplacement(
             MaterialPageRoute(
               builder: (context) => OnboardingScreen(
                 onFinish: () {
-                  // After onboarding, navigate based on role
                   AuthGuard.navigateByRole(context);
                 },
               ),
             ),
           );
         } else {
-          // FIX: `onAuthStateChange` in MyApp already handles navigation to /home.
-          // Only navigate here if the auth listener hasn't fired yet (i.e., still mounted).
-          // Using pushNamedAndRemoveUntil to be consistent with onAuthStateChange behaviour.
+          // onAuthStateChange di MyApp sudah menangani navigasi ke /home.
+          // Navigasi manual di sini hanya sebagai fallback jika listener belum terpicu.
           if (mounted) {
-            Navigator.of(context).pushNamedAndRemoveUntil(
-              '/home',
-              (route) => false,
-            );
+            Navigator.of(
+              context,
+            ).pushNamedAndRemoveUntil('/home', (route) => false);
           }
         }
       }
     } catch (e) {
-      if (kDebugMode) {
-        if (kDebugMode) print('❌ [SignInScreen] Error: $e');
-      }
+      if (kDebugMode) print('❌ [SignInScreen] Error: $e');
 
       if (mounted) {
         String errorMessage = e.toString();
 
-        // Clean up error message formatting
+        // Bersihkan format pesan error
         errorMessage = errorMessage
             .replaceAll('Exception: ', '')
             .replaceAll('AuthException: ', '')
             .replaceAll('PostgrestException: ', '');
 
-        // Track failed login attempts for invalid credentials
+        // Tangani error kredensial tidak valid
         if (errorMessage.contains('Invalid login') ||
             errorMessage.contains('Invalid password') ||
             errorMessage.contains('Invalid email or password')) {
-          errorMessage = 'Invalid username or password';
+          errorMessage = 'Username atau kata sandi salah';
 
-          // Track failed login attempt
+          // Catat percobaan login gagal
           await SecurityEventNotificationService.trackFailedLogin(
             email: username,
           );
         }
 
+        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(errorMessage),
             backgroundColor: Colors.red,
-            duration: Duration(seconds: 4),
+            duration: const Duration(seconds: 4),
           ),
         );
       }
@@ -567,24 +566,20 @@ class _SignInScreenState extends State<SignInScreen> {
   }
 
   Future<void> _handleBiometricLogin() async {
-    if (kDebugMode) {
-      if (kDebugMode) print('🔵 [SignInScreen] _handleBiometricLogin called');
-    }
+    if (kDebugMode) print('🔵 [SignInScreen] _handleBiometricLogin dipanggil');
 
     setState(() {
       _isLoading = true;
     });
 
     try {
-      // Authenticate with biometric
+      // Autentikasi dengan biometrik
       final authenticated = await BiometricAuthService.authenticate(
-        reason: 'Login ke akun Anda',
+        reason: 'Masuk ke akun Anda',
       );
 
       if (!authenticated) {
-        if (kDebugMode) {
-          if (kDebugMode) print('❌ [SignInScreen] Biometric authentication failed');
-        }
+        if (kDebugMode) print('❌ [SignInScreen] Autentikasi biometrik gagal');
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
@@ -597,12 +592,10 @@ class _SignInScreenState extends State<SignInScreen> {
         return;
       }
 
-      // Get saved credentials
+      // Ambil kredensial tersimpan
       final credentials = await BiometricAuthService.getSavedCredentials();
       if (credentials == null) {
-        if (kDebugMode) {
-          if (kDebugMode) print('❌ [SignInScreen] No saved credentials found');
-        }
+        if (kDebugMode) print('❌ [SignInScreen] Kredensial tersimpan tidak ditemukan');
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
@@ -617,76 +610,64 @@ class _SignInScreenState extends State<SignInScreen> {
         return;
       }
 
-      if (kDebugMode) {
-        if (kDebugMode) print('✅ [SignInScreen] Credentials retrieved, attempting signin');
-      }
+      if (kDebugMode) print('✅ [SignInScreen] Kredensial ditemukan, mencoba masuk');
 
-      // Sign in with saved credentials
+      // Masuk dengan kredensial tersimpan
       await SupabaseService.signIn(
-        username: credentials['username']!,
+        identifier: credentials['username']!,
         password: credentials['password']!,
       );
 
-      if (kDebugMode) {
-        if (kDebugMode) print('✅ [SignInScreen] Biometric signin successful!');
-      }
+      if (kDebugMode) print('✅ [SignInScreen] Login biometrik berhasil!');
 
       if (mounted) {
-        // Check if this is first login and show security warning
+        // Periksa apakah ini login pertama dan tampilkan peringatan keamanan
         final isFirstLogin = await SecurityEducationService.isFirstLogin();
 
-        if (isFirstLogin) {
-          // Show security warning dialog
+        if (isFirstLogin && mounted) {
           await SecurityWarningDialog.show(context);
-          // Mark as shown
+          if (!mounted) return;
           await SecurityEducationService.markFirstLoginShown();
         }
 
-        // Check if user has seen onboarding
+        // Periksa apakah pengguna sudah melihat onboarding
         final hasSeenOnboarding = await OnboardingService.hasSeenOnboarding();
 
         if (!hasSeenOnboarding && mounted) {
-          // Show onboarding for first-time users
           if (kDebugMode) {
-            if (kDebugMode) {
-              print(
-              '📚 [SignInScreen] First-time user (biometric), showing onboarding',
+            print(
+              '📚 [SignInScreen] Pengguna baru (biometrik), menampilkan onboarding',
             );
-            }
           }
 
           Navigator.of(context).pushReplacement(
             MaterialPageRoute(
               builder: (context) => OnboardingScreen(
                 onFinish: () {
-                  // After onboarding, navigate based on role
                   AuthGuard.navigateByRole(context);
                 },
               ),
             ),
           );
         } else {
-          // Navigate based on user role
           if (mounted) {
             await AuthGuard.navigateByRole(context);
           }
         }
       }
     } catch (e) {
-      if (kDebugMode) {
-        if (kDebugMode) print('❌ [SignInScreen] Biometric login error: $e');
-      }
+      if (kDebugMode) print('❌ [SignInScreen] Error login biometrik: $e');
 
       if (mounted) {
         String errorMessage = e.toString();
 
-        // Clean up error message formatting
+        // Bersihkan format pesan error
         errorMessage = errorMessage
             .replaceAll('Exception: ', '')
             .replaceAll('AuthException: ', '')
             .replaceAll('PostgrestException: ', '');
 
-        // Handle specific error messages for biometric login
+        // Tangani pesan error spesifik untuk login biometrik
         if (errorMessage.contains('Username not found') ||
             errorMessage.contains('Invalid login') ||
             errorMessage.contains('Invalid password') ||
@@ -713,9 +694,7 @@ class _SignInScreenState extends State<SignInScreen> {
   }
 
   Future<void> _handleGoogleSignIn() async {
-    if (kDebugMode) {
-      if (kDebugMode) print('🔵 [SignInScreen] Google sign-in initiated');
-    }
+    if (kDebugMode) print('🔵 [SignInScreen] Login Google dimulai');
 
     setState(() {
       _isLoading = true;
@@ -728,21 +707,19 @@ class _SignInScreenState extends State<SignInScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Google sign-in failed. Please try again.'),
+              content: Text('Login Google gagal. Silakan coba lagi.'),
               backgroundColor: Colors.red,
             ),
           );
         }
       }
     } catch (e) {
-      if (kDebugMode) {
-        if (kDebugMode) print('❌ [SignInScreen] Google sign-in error: $e');
-      }
+      if (kDebugMode) print('❌ [SignInScreen] Error login Google: $e');
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error: ${e.toString()}'),
+            content: Text('Terjadi kesalahan: ${e.toString()}'),
             backgroundColor: Colors.red,
           ),
         );
@@ -754,85 +731,5 @@ class _SignInScreenState extends State<SignInScreen> {
         });
       }
     }
-  }
-
-  Future<void> _handleForgotPassword() async {
-    final emailController = TextEditingController();
-    bool isLoading = false;
-
-    showDialog(
-      context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDialogState) {
-          return AlertDialog(
-            title: const Text('Reset Password'),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text('Enter your email to receive a password reset link'),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: emailController,
-                  enabled: !isLoading,
-                  decoration: InputDecoration(
-                    hintText: 'Email',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            actions: [
-              TextButton(
-                onPressed: isLoading ? null : () => Navigator.pop(context),
-                child: const Text('Cancel'),
-              ),
-              TextButton(
-                onPressed: isLoading
-                    ? null
-                    : () async {
-                        setDialogState(() => isLoading = true);
-
-                        final error =
-                            await PasswordService.requestPasswordReset(
-                              email: emailController.text.trim(),
-                            );
-
-                        if (mounted) {
-                          Navigator.pop(context);
-
-                          if (error == null) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text(
-                                  'Password reset link sent to your email (if registered)',
-                                ),
-                                backgroundColor: Colors.green,
-                              ),
-                            );
-                          } else {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(error),
-                                backgroundColor: Colors.red,
-                              ),
-                            );
-                          }
-                        }
-                      },
-                child: isLoading
-                    ? const SizedBox(
-                        height: 16,
-                        width: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Text('Send Link'),
-              ),
-            ],
-          );
-        },
-      ),
-    );
   }
 }

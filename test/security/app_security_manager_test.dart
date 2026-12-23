@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/security/app_security_manager.dart';
+import 'package:sipelorbedas2026/security/app_security_manager.dart';
 
 void main() {
   setUpAll(() {
@@ -82,7 +82,10 @@ void main() {
 
     test('red posture message indicates critical threat', () {
       final msg = AppSecurityManager.getStatusMessage(SecurityPosture.red);
-      expect(msg.toLowerCase(), anyOf(contains('kritis'), contains('dibatasi')));
+      expect(
+        msg.toLowerCase(),
+        anyOf(contains('kritis'), contains('dibatasi')),
+      );
     });
   });
 

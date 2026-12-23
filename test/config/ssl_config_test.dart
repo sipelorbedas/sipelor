@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/config/ssl_config.dart';
+import 'package:sipelorbedas2026/config/ssl_config.dart';
 
 void main() {
   group('SSLConfig - Certificate Pins', () {
@@ -7,8 +7,8 @@ void main() {
       expect(SSLConfig.primaryCertificatePin.startsWith('sha256/'), true);
     });
 
-    test('backupCertificatePin starts with sha256/', () {
-      expect(SSLConfig.backupCertificatePin.startsWith('sha256/'), true);
+    test('secondaryCertificatePin starts with sha256/', () {
+      expect(SSLConfig.secondaryCertificatePin.startsWith('sha256/'), true);
     });
 
     test('certificatePins contains at least 2 pins for redundancy', () {
@@ -21,10 +21,10 @@ void main() {
       }
     });
 
-    test('primary and backup pins are different', () {
+    test('primary and secondary pins are different', () {
       expect(
         SSLConfig.primaryCertificatePin,
-        isNot(SSLConfig.backupCertificatePin),
+        isNot(SSLConfig.secondaryCertificatePin),
       );
     });
   });
@@ -40,7 +40,10 @@ void main() {
 
     test('pinnedDomains includes main domain and wildcard', () {
       expect(SSLConfig.pinnedDomains, contains(SSLConfig.supabaseDomain));
-      expect(SSLConfig.pinnedDomains.any((d) => d.contains('*.supabase')), true);
+      expect(
+        SSLConfig.pinnedDomains.any((d) => d.contains('*.supabase')),
+        true,
+      );
     });
   });
 
@@ -69,7 +72,7 @@ void main() {
       expect(info.containsKey('ssl_pinning_enabled'), true);
       expect(info.containsKey('pinned_domain'), true);
       expect(info.containsKey('primary_pin'), true);
-      expect(info.containsKey('backup_pin'), true);
+      expect(info.containsKey('secondary_pin'), true);
       expect(info.containsKey('last_updated'), true);
       expect(info.containsKey('next_review'), true);
     });

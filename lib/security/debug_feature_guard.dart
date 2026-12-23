@@ -8,6 +8,7 @@
 /// - Debug menu is only accessible to admin users in debug builds
 /// - Email testing is debug-only and logs to console
 /// - Never expose sensitive debug features in production
+library;
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 

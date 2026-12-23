@@ -21,6 +21,7 @@ function createWindow() {
     minWidth: 1100,
     minHeight: 650,
     title: 'SIPELOR BEDAS — Admin Panel',
+    icon: path.join(__dirname, 'images', 'app_icon.ico'),
     autoHideMenuBar: true,      // Sembunyikan menu bar (Alt untuk tampilkan)
     webPreferences: {
       nodeIntegration: false,
@@ -33,9 +34,30 @@ function createWindow() {
   // Load halaman login sebagai entry point
   mainWindow.loadFile(path.join(__dirname, 'login.html'));
 
-  // Buka link eksternal di browser default (bukan di Electron)
+  // Tangani pembukaan jendela baru (Cetak Laporan & Link Eksternal)
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-    if (url.startsWith('http')) shell.openExternal(url);
+    // Izinkan jendela popup lokal/blank untuk fitur Cetak Laporan (window.print / print preview)
+    if (!url || url === 'about:blank' || url.startsWith('about:') || url.startsWith('file://')) {
+      return {
+        action: 'allow',
+        overrideBrowserWindowOptions: {
+          width: 1100,
+          height: 850,
+          title: 'Cetak Laporan — SIPELOR BEDAS',
+          autoHideMenuBar: true,
+          webPreferences: {
+            nodeIntegration: false,
+            contextIsolation: true,
+            sandbox: true,
+          },
+        },
+      };
+    }
+
+    // Buka link web eksternal di browser default (Chrome/Edge sistem)
+    if (url.startsWith('http://') || url.startsWith('https://')) {
+      shell.openExternal(url);
+    }
     return { action: 'deny' };
   });
 
@@ -56,7 +78,7 @@ function createWindow() {
 // ── App Events ────────────────────────────────
 
 app.on('ready', () => {
-  // Izinkan CDN resources (Supabase, Chart.js, Google Fonts) via CSP
+  // Izinkan CDN resources (Supabase, Chart.js, Google Fonts, Peta OpenStreetMap & CartoDB) via CSP
   session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
     callback({
       responseHeaders: {
@@ -66,7 +88,13 @@ app.on('ready', () => {
           "https://*.supabase.co wss://*.supabase.co " +
           "https://cdn.jsdelivr.net " +
           "https://fonts.googleapis.com https://fonts.gstatic.com " +
-          "data: blob:;"
+          "https://*.google.com https://*.googleapis.com https://*.gstatic.com " +
+          "https://*.basemaps.cartocdn.com https://basemaps.cartocdn.com " +
+          "https://server.arcgisonline.com https://*.arcgisonline.com " +
+          "https://*.tile.openstreetmap.org https://tile.openstreetmap.org https://*.openstreetmap.org " +
+          "data: blob:; " +
+          "img-src 'self' data: blob: https:; " +
+          "connect-src 'self' https: wss:;"
         ],
       },
     });

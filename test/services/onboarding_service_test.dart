@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/services/onboarding_service.dart';
+import 'package:sipelorbedas2026/services/onboarding_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

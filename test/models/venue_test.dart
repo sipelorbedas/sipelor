@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/models/venue.dart';
+import 'package:sipelorbedas2026/models/venue.dart';
 
 void main() {
   group('Venue Model', () {
     final testDateTime = DateTime(2024, 1, 1, 12, 0);
-    
+
     final testVenue = Venue(
       id: 'venue123',
       name: 'Best Futsal Arena',
@@ -24,7 +24,10 @@ void main() {
       expect(testVenue.id, 'venue123');
       expect(testVenue.name, 'Best Futsal Arena');
       expect(testVenue.venueType, 'Futsal');
-      expect(testVenue.description, 'Premium futsal venue with modern facilities');
+      expect(
+        testVenue.description,
+        'Premium futsal venue with modern facilities',
+      );
       expect(testVenue.address, 'Jl. Sports No. 123');
       expect(testVenue.city, 'Jakarta');
       expect(testVenue.imageUrl, 'https://example.com/venue.jpg');
@@ -123,7 +126,10 @@ void main() {
       expect(json['id'], 'venue123');
       expect(json['name'], 'Best Futsal Arena');
       expect(json['venue_type'], 'Futsal');
-      expect(json['description'], 'Premium futsal venue with modern facilities');
+      expect(
+        json['description'],
+        'Premium futsal venue with modern facilities',
+      );
       expect(json['address'], 'Jl. Sports No. 123');
       expect(json['city'], 'Jakarta');
       expect(json['image_url'], 'https://example.com/venue.jpg');
@@ -157,7 +163,7 @@ void main() {
 
     test('should handle different venue types', () {
       final types = ['Futsal', 'Badminton', 'Basketball', 'Volleyball'];
-      
+
       for (final type in types) {
         final venue = Venue(
           id: 'venue-$type',

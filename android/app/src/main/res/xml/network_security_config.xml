@@ -34,30 +34,33 @@
     </domain-config>
 
     <!-- 
-        Development/Debug configuration (OPTIONAL - COMMENT OUT IN PRODUCTION!)
-        Uncomment hanya untuk testing di local server
+        Local in-app server for Admin Panel
     -->
-    <!--
     <domain-config cleartextTrafficPermitted="true">
         <domain includeSubdomains="true">localhost</domain>
         <domain includeSubdomains="true">127.0.0.1</domain>
         <domain includeSubdomains="true">10.0.2.2</domain>
     </domain-config>
-    -->
 
-    <!-- 
-        Certificate Pinning (ADVANCED - OPTIONAL)
-        Uncomment dan configure jika ingin add certificate pinning
+    <!--
+        Certificate Pinning for Supabase
+        
+        Pins are SPKI SHA-256 hashes matching ssl_config.dart.
+        Updated: 2026-10-07
+        Expiration set after leaf cert expiry to allow graceful fallback.
         
         WARNING: Certificate pinning memerlukan app update jika certificate expired!
+        Android will fail-open after the pin-set expiration date.
     -->
-    <!--
-    <domain-config>
+    <domain-config cleartextTrafficPermitted="false">
         <domain includeSubdomains="true">gbhprmibbcqfwjgrkfzq.supabase.co</domain>
-        <pin-set expiration="2027-01-01">
-            <pin digest="SHA-256">BASE64_ENCODED_PUBLIC_KEY_HASH_HERE</pin>
-            <pin digest="SHA-256">BACKUP_PIN_HERE</pin>
+        <pin-set expiration="2026-12-31">
+            <!-- Primary: Leaf SPKI (valid until 2026-11-24) -->
+            <pin digest="SHA-256">yyBDqvMo9Jc2CwnVJBDj8TE8u5xHielbUS/+h7VM2xs=</pin>
+            <!-- Secondary: Intermediate CA — Google Trust Services WE1 (valid until 2029-02-20) -->
+            <pin digest="SHA-256">kIdp6NNEd8wsugYyyIYFsi1ylMCED3hZbSR8ZFsa/A4=</pin>
+            <!-- Tertiary: Root CA — GTS Root R4 (valid until 2028-01-28) -->
+            <pin digest="SHA-256">mEflZT5enoR1FuXLgYYGqnVEoZvmf9c2bVBpiOjYQ0c=</pin>
         </pin-set>
     </domain-config>
-    -->
 </network-security-config>

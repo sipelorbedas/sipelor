@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../constants/app_colors.dart';
 import '../../services/supabase_service.dart';
@@ -33,7 +33,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   void initState() {
     super.initState();
-    
+
     // Use addPostFrameCallback to ensure navigation happens after build
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkAuthentication();
@@ -43,24 +43,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
   // Check if user is authenticated before loading any data
   Future<void> _checkAuthentication() async {
     if (!mounted) return;
-    
+
     final isLoggedIn = SupabaseService.isLoggedIn;
-    
+
     if (kDebugMode) {
-      if (kDebugMode) print('🔐 [ProfileScreen] Checking authentication: $isLoggedIn');
+      if (kDebugMode) {
+        print('🔐 [ProfileScreen] Checking authentication: $isLoggedIn');
+      }
     }
 
     if (!isLoggedIn) {
       // User is not logged in, redirect to sign-in screen
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [ProfileScreen] Not authenticated, redirecting to sign-in');
+        if (kDebugMode) {
+          print('❌ [ProfileScreen] Not authenticated, redirecting to sign-in');
+        }
       }
-      
+
       if (mounted) {
-        Navigator.of(context).pushNamedAndRemoveUntil(
-          '/',
-          (route) => false,
-        );
+        Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
       }
       return;
     }
@@ -69,7 +70,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (kDebugMode) {
       if (kDebugMode) print('✅ [ProfileScreen] Authenticated, loading data');
     }
-    
+
     _loadUserData();
   }
 
@@ -78,21 +79,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
       final user = SupabaseService.currentUser;
 
       if (user != null) {
-        if (kDebugMode) print('[ProfileScreen] Loading user data for: ${user.id}');
-        
+        if (kDebugMode) {
+          print('[ProfileScreen] Loading user data for: ${user.id}');
+        }
+
         // Get user profile
         Map<String, dynamic>? profile;
         try {
           profile = await SupabaseService.getUserProfile(user.id);
           if (kDebugMode) print('[ProfileScreen] Profile loaded: $profile');
         } catch (profileError) {
-          if (kDebugMode) print('[ProfileScreen] Error fetching profile: $profileError');
-          
+          if (kDebugMode) {
+            print('[ProfileScreen] Error fetching profile: $profileError');
+          }
+
           // Check if it's a policy error
           if (profileError.toString().contains('infinite recursion') ||
               profileError.toString().contains('policy')) {
-            if (kDebugMode) print('⚠️  [ProfileScreen] DATABASE RLS POLICY ERROR detected');
-            
+            if (kDebugMode) {
+              print('⚠️  [ProfileScreen] DATABASE RLS POLICY ERROR detected');
+            }
+
             // Show error to user
             if (mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
@@ -112,7 +119,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               );
             }
-            
+
             // Use fallback data from auth user
             profile = {
               'username': user.email?.split('@').first ?? 'User',
@@ -133,21 +140,29 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
         if (profile != null && mounted) {
           final newAvatarUrl = profile['avatar_url'] as String?;
-          
+
           // Explicitly evict old avatar from cache if it exists
           if (_avatarUrl != null && _avatarUrl != newAvatarUrl) {
-            if (kDebugMode) print('[ProfileScreen] Avatar changed, evicting old from cache: $_avatarUrl');
+            if (kDebugMode) {
+              print(
+                '[ProfileScreen] Avatar changed, evicting old from cache: $_avatarUrl',
+              );
+            }
             final oldImageProvider = NetworkImage(_avatarUrl!);
             oldImageProvider.evict();
           }
-          
+
           // Evict new avatar too to force fresh load
           if (newAvatarUrl != null && newAvatarUrl.isNotEmpty) {
-            if (kDebugMode) print('[ProfileScreen] Evicting new avatar from cache: $newAvatarUrl');
+            if (kDebugMode) {
+              print(
+                '[ProfileScreen] Evicting new avatar from cache: $newAvatarUrl',
+              );
+            }
             final newImageProvider = NetworkImage(newAvatarUrl);
             newImageProvider.evict();
           }
-          
+
           setState(() {
             _userName = profile!['username'] as String? ?? 'User';
             _userFullName = profile['full_name'] as String? ?? '';
@@ -158,7 +173,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             _isLoading = false;
             _avatarKey = UniqueKey(); // Force image widget to rebuild
           });
-          if (kDebugMode) print('[ProfileScreen] State updated with new avatar: $_avatarUrl');
+          if (kDebugMode) {
+            print('[ProfileScreen] State updated with new avatar: $_avatarUrl');
+          }
         }
       } else {
         setState(() => _isLoading = false);
@@ -166,7 +183,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     } catch (e) {
       if (kDebugMode) print('Error loading user data: $e');
       setState(() => _isLoading = false);
-      
+
       // Show generic error if not already shown
       if (mounted && !e.toString().contains('policy')) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -178,14 +195,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
       }
     }
   }
-  
+
   void _showPolicyErrorDialog() {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: [
             Icon(Icons.info_outline, color: Colors.blue[700], size: 28),
@@ -208,10 +223,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             children: [
               Text(
                 'Profil memerlukan perbaikan konfigurasi database oleh administrator.',
-                style: GoogleFonts.mulish(
-                  fontSize: 14,
-                  height: 1.5,
-                ),
+                style: GoogleFonts.mulish(fontSize: 14, height: 1.5),
               ),
               const SizedBox(height: 16),
               Container(
@@ -423,19 +435,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
         child: SafeArea(
           bottom: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 40),
+            padding: const EdgeInsets.fromLTRB(10, 10, 20, 40),
             child: Column(
               children: [
-                // Title
-                Text(
-                  'Profil Saya',
-                  style: GoogleFonts.mulish(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
-                  ),
+                // Title with back button
+                Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: IconButton(
+                        icon: const Icon(Icons.arrow_back, color: Colors.white),
+                        onPressed: () => Navigator.of(context).pop(),
+                      ),
+                    ),
+                    Text(
+                      'Profil Saya',
+                      style: GoogleFonts.mulish(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 30),
+                const SizedBox(height: 20),
 
                 // Avatar
                 Container(
@@ -444,7 +468,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     border: Border.all(color: Colors.white, width: 4),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.2),
+                        color: Colors.black.withValues(alpha: 0.2),
                         blurRadius: 10,
                         offset: const Offset(0, 5),
                       ),
@@ -484,10 +508,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   style: GoogleFonts.mulish(
                     fontSize: 14,
                     fontWeight: FontWeight.w400,
-                    color: Colors.white.withOpacity(0.9),
+                    color: Colors.white.withValues(alpha: 0.9),
                   ),
                 ),
-                
+
                 // Phone Number (if available)
                 if (_userPhone.isNotEmpty) ...[
                   const SizedBox(height: 4),
@@ -497,7 +521,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       Icon(
                         Icons.phone_outlined,
                         size: 14,
-                        color: Colors.white.withOpacity(0.9),
+                        color: Colors.white.withValues(alpha: 0.9),
                       ),
                       const SizedBox(width: 6),
                       Text(
@@ -505,7 +529,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         style: GoogleFonts.mulish(
                           fontSize: 13,
                           fontWeight: FontWeight.w400,
-                          color: Colors.white.withOpacity(0.9),
+                          color: Colors.white.withValues(alpha: 0.9),
                         ),
                       ),
                     ],
@@ -522,26 +546,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _buildStatsCards() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: Row(
-        children: [
-          Expanded(
-            child: _buildStatCard(
-              icon: Icons.event_available,
-              title: 'Total Booking',
-              value: '$_totalBookings',
-              color: const Color.fromARGB(255, 0, 113, 72),
-            ),
-          ),
-          const SizedBox(width: 15),
-          Expanded(
-            child: _buildStatCard(
-              icon: Icons.workspace_premium,
-              title: 'Status',
-              value: 'Member',
-              color: const Color.fromARGB(255, 0, 117, 164),
-            ),
-          ),
-        ],
+      child: _buildStatCard(
+        icon: Icons.event_available,
+        title: 'Total Booking',
+        value: '$_totalBookings',
+        color: const Color.fromARGB(255, 0, 113, 72),
       ),
     );
   }
@@ -553,13 +562,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
     required Color color,
   }) {
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 5),
           ),
@@ -570,7 +580,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: color.withOpacity(0.1),
+              color: color.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
             child: Icon(icon, size: 28, color: color),
@@ -622,31 +632,39 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                 // Reload user data if profile was updated
                 if (result == true) {
-                  if (kDebugMode) print('[ProfileScreen] Returned from edit, clearing cache and reloading...');
-                  
+                  if (kDebugMode) {
+                    print(
+                      '[ProfileScreen] Returned from edit, clearing cache and reloading...',
+                    );
+                  }
+
                   // Aggressive cache clearing
                   PaintingBinding.instance.imageCache.clear();
                   PaintingBinding.instance.imageCache.clearLiveImages();
-                  
+
                   // Also evict specific image if we know the URL
                   if (_avatarUrl != null && _avatarUrl!.isNotEmpty) {
-                    if (kDebugMode) print('[ProfileScreen] Evicting current avatar from cache: $_avatarUrl');
+                    if (kDebugMode) {
+                      print(
+                        '[ProfileScreen] Evicting current avatar from cache: $_avatarUrl',
+                      );
+                    }
                     final imageProvider = NetworkImage(_avatarUrl!);
                     await imageProvider.evict();
                   }
-                  
+
                   // Small delay to ensure database has propagated
                   await Future.delayed(const Duration(milliseconds: 300));
-                  
+
                   await _loadUserData();
-                  
+
                   // Force another rebuild after load
                   if (mounted) {
                     setState(() {
                       _avatarKey = UniqueKey();
                     });
                   }
-                  
+
                   if (kDebugMode) print('[ProfileScreen] Reload complete');
                 }
               },
@@ -785,7 +803,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 5),
           ),
@@ -799,7 +817,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Divider(
-                  color: AppColors.borderGray.withOpacity(0.5),
+                  color: AppColors.borderGray.withValues(alpha: 0.5),
                   height: 1,
                 ),
               ),
@@ -820,7 +838,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: const Color.fromARGB(255, 0, 113, 72).withOpacity(0.1),
+                color: const Color.fromARGB(255, 0, 113, 72).withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(
@@ -858,7 +876,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             Icon(
               Icons.chevron_right,
-              color: AppColors.secondaryDark.withOpacity(0.5),
+              color: AppColors.secondaryDark.withValues(alpha: 0.5),
               size: 24,
             ),
           ],
@@ -901,91 +919,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ),
       ),
-    );
-  }
-
-  void _showAboutDialog() {
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          title: Column(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: const Color.fromARGB(255, 0, 113, 72).withOpacity(0.1),
-                  shape: BoxShape.circle,
-                ),
-                child: ClipOval(
-                  child: Image.asset(
-                    'assets/images/sipelor.png',
-                    width: 48,
-                    height: 48,
-                    fit: BoxFit.cover,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'SIPELOR BEDAS',
-                style: GoogleFonts.mulish(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.primaryDark,
-                ),
-              ),
-            ],
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'Sistem Informasi Penyewaan Lapangan Olahraga Kabupaten Bandung',
-                style: GoogleFonts.mulish(
-                  fontSize: 14,
-                  color: AppColors.secondaryDark,
-                  height: 1.5,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 20),
-              Text(
-                'Versi 1.0.0',
-                style: GoogleFonts.mulish(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.secondaryDark,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                '© 2026 SIPELOR BEDAS KABUPATEN BANDUNG',
-                style: GoogleFonts.mulish(
-                  fontSize: 11,
-                  color: AppColors.secondaryDark.withOpacity(0.7),
-                ),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(
-                'Tutup',
-                style: GoogleFonts.mulish(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: const Color.fromARGB(255, 0, 113, 72),
-                ),
-              ),
-            ),
-          ],
-        );
-      },
     );
   }
 }

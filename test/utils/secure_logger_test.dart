@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/utils/secure_logger.dart';
+import 'package:sipelorbedas2026/utils/secure_logger.dart';
 
 void main() {
   group('SecureLogger', () {

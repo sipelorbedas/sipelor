@@ -3,9 +3,9 @@
 library;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/models/booking.dart';
-import 'package:sipelor/models/field.dart';
-import 'package:sipelor/config/ssl_config.dart';
+import 'package:sipelorbedas2026/models/booking.dart';
+import 'package:sipelorbedas2026/models/field.dart';
+import 'package:sipelorbedas2026/config/ssl_config.dart';
 
 void main() {
   // ─── App Metadata ────────────────────────────────────────────────────────
@@ -16,7 +16,10 @@ void main() {
     });
 
     test('environment is development or production', () {
-      const env = String.fromEnvironment('ENVIRONMENT', defaultValue: 'development');
+      const env = String.fromEnvironment(
+        'ENVIRONMENT',
+        defaultValue: 'development',
+      );
       expect(env, isIn(['development', 'staging', 'production']));
     });
   });
@@ -142,7 +145,11 @@ void main() {
         'payment_status': 'pending',
         'created_at': '2026-01-01T00:00:00Z',
         'updated_at': '2026-01-01T00:00:00Z',
-        'fields': {'venue_name': 'Lapangan A', 'area': 'BDG', 'venue_type': 'Futsal'},
+        'fields': {
+          'venue_name': 'Lapangan A',
+          'area': 'BDG',
+          'venue_type': 'Futsal',
+        },
       };
       final b = Booking.fromJson(json);
       expect(b.venueName, 'Lapangan A');

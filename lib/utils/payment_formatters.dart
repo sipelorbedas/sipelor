@@ -140,7 +140,12 @@ class PaymentFormatters {
   /// Format amount only without currency symbol
   /// Example: 150000 -> 150.000
   static String formatAmountOnly(double amount) {
-    return amount.toStringAsFixed(0).replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]}.');
+    return amount
+        .toStringAsFixed(0)
+        .replaceAllMapped(
+          RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
+          (Match m) => '${m[1]}.',
+        );
   }
 
   /// Format booking status display text

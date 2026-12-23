@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/models/booking.dart';
+import 'package:sipelorbedas2026/models/booking.dart';
 
 void main() {
   // ─── Helper ─────────────────────────────────────────────────────────────────
@@ -10,28 +10,27 @@ void main() {
     String? opdId,
     String? bookedForLabel,
     bool? hasPaymentProof,
-  }) =>
-      {
-        'id': 'uuid-001',
-        'booking_id': 'SJH-20260301-0001',
-        'user_id': 'user-uuid',
-        'field_id': 'field-uuid',
-        'venue_id': 'venue-uuid',
-        'booking_date': '2026-03-01',
-        'start_time': '08:00',
-        'end_time': '10:00',
-        'duration_hours': 2,
-        'total_amount': 300000,
-        'status': status,
-        'payment_status': paymentStatus,
-        'notes': 'Test booking',
-        'created_at': '2026-03-01T08:00:00Z',
-        'updated_at': '2026-03-01T08:00:00Z',
-        'booking_type': bookingType,
-        'opd_id': ?opdId,
-        'booked_for_label': ?bookedForLabel,
-        'has_payment_proof': ?hasPaymentProof,
-      };
+  }) => {
+    'id': 'uuid-001',
+    'booking_id': 'SJH-20260301-0001',
+    'user_id': 'user-uuid',
+    'field_id': 'field-uuid',
+    'venue_id': 'venue-uuid',
+    'booking_date': '2026-03-01',
+    'start_time': '08:00',
+    'end_time': '10:00',
+    'duration_hours': 2,
+    'total_amount': 300000,
+    'status': status,
+    'payment_status': paymentStatus,
+    'notes': 'Test booking',
+    'created_at': '2026-03-01T08:00:00Z',
+    'updated_at': '2026-03-01T08:00:00Z',
+    'booking_type': bookingType,
+    'opd_id': ?opdId,
+    'booked_for_label': ?bookedForLabel,
+    'has_payment_proof': ?hasPaymentProof,
+  };
 
   // ─── Booking.fromJson ────────────────────────────────────────────────────────
   group('Booking.fromJson', () {
@@ -79,11 +78,13 @@ void main() {
     });
 
     test('parses OPD booking type', () {
-      final b = Booking.fromJson(baseJson(
-        bookingType: 'opd',
-        opdId: 'opd-uuid',
-        bookedForLabel: 'Acara Bupati Cup 2026',
-      ));
+      final b = Booking.fromJson(
+        baseJson(
+          bookingType: 'opd',
+          opdId: 'opd-uuid',
+          bookedForLabel: 'Acara Bupati Cup 2026',
+        ),
+      );
       expect(b.bookingType, BookingType.opd);
       expect(b.opdId, 'opd-uuid');
       expect(b.bookedForLabel, 'Acara Bupati Cup 2026');

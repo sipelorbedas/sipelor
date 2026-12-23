@@ -5,7 +5,7 @@ void main() {
     testWidgets('displays app bar with title', (tester) async {
       // TODO: Mock dependencies (Supabase)
       // await pumpWidgetWithMaterial(tester, const HomeScreen());
-      
+
       // expect(find.text('SIPELOR BEDAS'), findsOneWidget);
       expect(true, true); // Placeholder
     });

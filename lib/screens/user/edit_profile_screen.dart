@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:file_picker/file_picker.dart';
@@ -19,7 +19,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   final _formKey = GlobalKey<FormState>();
   final _fullNameController = TextEditingController();
   final _phoneController = TextEditingController();
-  
+
   String _userName = '';
   String _userEmail = '';
   bool _isLoading = true;
@@ -32,7 +32,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   void initState() {
     super.initState();
     _loadUserData();
-    
+
     // Listen for changes
     _fullNameController.addListener(_onFieldChanged);
     _phoneController.addListener(_onFieldChanged);
@@ -54,10 +54,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   Future<void> _loadUserData() async {
     try {
       final user = SupabaseService.currentUser;
-      
+
       if (user != null) {
         final profile = await SupabaseService.getUserProfile(user.id);
-        
+
         if (profile != null && mounted) {
           setState(() {
             _userName = profile['username'] as String? ?? '';
@@ -80,7 +80,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   Future<void> _pickImage() async {
     try {
-      final result = await FilePicker.platform.pickFiles(
+      final result = await FilePicker.pickFiles(
         type: FileType.image,
         allowMultiple: false,
       );
@@ -134,7 +134,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         }
         return;
       }
-      
+
       final currentProfile = await SupabaseService.getUserProfile(user.id);
       if (currentProfile != null) {
         // Only add changed fields
@@ -149,18 +149,21 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       // Upload image if selected
       if (_selectedImage != null) {
         try {
-          if (kDebugMode) print('[EditProfile] Starting image upload...');
+          final ext = _selectedImage!.path.split('.').last.toLowerCase();
           final imageUrl = await SupabaseService.uploadProfileImage(
             userId: user.id,
-            file: _selectedImage!,
+            imageFile: _selectedImage!,
+            fileExtension: ext.isNotEmpty ? ext : 'jpg',
           );
           if (kDebugMode) print('[EditProfile] Image uploaded, URL: $imageUrl');
           updates['avatar_url'] = imageUrl;
-          
+
           // Delete old avatar if exists
           if (_currentAvatarUrl != null && _currentAvatarUrl!.isNotEmpty) {
             try {
-              if (kDebugMode) print('[EditProfile] Deleting old avatar: $_currentAvatarUrl');
+              if (kDebugMode) {
+                print('[EditProfile] Deleting old avatar: $_currentAvatarUrl');
+              }
               await SupabaseService.deleteProfileImage(_currentAvatarUrl!);
               if (kDebugMode) print('[EditProfile] Old avatar deleted');
             } catch (e) {
@@ -183,17 +186,23 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         if (kDebugMode) print('[EditProfile] Updating profile with: $updates');
         await SupabaseService.updateUserProfile(
           userId: user.id,
-          updates: updates,
+          fullName: updates['full_name'] as String?,
+          phone: updates['phone_number'] as String?,
+          avatarUrl: updates['avatar_url'] as String?,
         );
         if (kDebugMode) print('[EditProfile] Profile updated successfully');
-        
+
         // Wait a bit for database to propagate
         await Future.delayed(const Duration(milliseconds: 300));
-        
+
         // Verify the update
         final updatedProfile = await SupabaseService.getUserProfile(user.id);
-        if (kDebugMode) print('[EditProfile] Verified avatar_url in DB: ${updatedProfile?['avatar_url']}');
-        
+        if (kDebugMode) {
+          print(
+            '[EditProfile] Verified avatar_url in DB: ${updatedProfile?['avatar_url']}',
+          );
+        }
+
         // Update local state with new avatar URL if it was changed
         if (updates.containsKey('avatar_url')) {
           _currentAvatarUrl = updates['avatar_url'] as String?;
@@ -206,13 +215,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           _isSaving = false;
           _hasChanges = false;
         });
-        
+
         _showSuccessSnackBar('Profil berhasil diperbarui');
-        
+
         // Wait a bit then go back
         await Future.delayed(const Duration(milliseconds: 800));
         if (mounted) {
-          Navigator.pop(context, true); // Return true to indicate profile was updated
+          Navigator.pop(
+            context,
+            true,
+          ); // Return true to indicate profile was updated
         }
       }
     } catch (e) {
@@ -266,7 +278,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 10,
+                ),
               ),
               child: Text(
                 'Simpan',
@@ -360,9 +375,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         ),
         backgroundColor: const Color.fromARGB(255, 0, 113, 72),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         margin: const EdgeInsets.all(16),
       ),
     );
@@ -389,9 +402,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         ),
         backgroundColor: Colors.red.shade600,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         margin: const EdgeInsets.all(16),
       ),
     );
@@ -411,22 +422,22 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     if (value == null || value.trim().isEmpty) {
       return null; // Phone is optional
     }
-    
+
     // Remove all non-digit characters for validation
     final digitsOnly = value.replaceAll(RegExp(r'[^\d]'), '');
-    
+
     // Check if it's a valid Indonesian phone number
     if (digitsOnly.length < 10 || digitsOnly.length > 13) {
       return 'Nomor telepon tidak valid (10-13 digit)';
     }
-    
+
     // Check if starts with valid Indonesian prefix
-    if (!digitsOnly.startsWith('08') && 
+    if (!digitsOnly.startsWith('08') &&
         !digitsOnly.startsWith('628') &&
         !digitsOnly.startsWith('62')) {
       return 'Nomor harus dimulai dengan 08 atau 62';
     }
-    
+
     return null;
   }
 
@@ -434,10 +445,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   Widget build(BuildContext context) {
     return PopScope(
       canPop: !_hasChanges,
-      onPopInvoked: (didPop) async {
+      onPopInvokedWithResult: (didPop, _) async {
         if (!didPop && _hasChanges) {
           final shouldPop = await _onWillPop();
-          if (shouldPop && mounted) {
+          if (shouldPop && context.mounted) {
             Navigator.of(context).pop();
           }
         }
@@ -451,7 +462,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 slivers: [
                   // App Bar with Gradient
                   _buildAppBar(),
-                  
+
                   // Form Content
                   SliverToBoxAdapter(
                     child: Padding(
@@ -463,18 +474,26 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           children: [
                             // Profile Picture Section
                             _buildProfilePictureSection(),
-                            
+
                             const SizedBox(height: 32),
-                            
+
                             // Read-only Info Section
                             _buildSectionTitle('Informasi Akun'),
                             const SizedBox(height: 12),
-                            _buildReadOnlyField('Username', _userName, Icons.person_outline),
+                            _buildReadOnlyField(
+                              'Username',
+                              _userName,
+                              Icons.person_outline,
+                            ),
                             const SizedBox(height: 12),
-                            _buildReadOnlyField('Email', _userEmail, Icons.email_outlined),
-                            
+                            _buildReadOnlyField(
+                              'Email',
+                              _userEmail,
+                              Icons.email_outlined,
+                            ),
+
                             const SizedBox(height: 32),
-                            
+
                             // Editable Fields Section
                             _buildSectionTitle('Informasi Pribadi'),
                             const SizedBox(height: 12),
@@ -494,15 +513,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               hint: 'Contoh: 08123456789',
                               keyboardType: TextInputType.phone,
                               inputFormatters: [
-                                FilteringTextInputFormatter.allow(RegExp(r'[\d+]')),
+                                FilteringTextInputFormatter.allow(
+                                  RegExp(r'[\d+]'),
+                                ),
                               ],
                             ),
-                            
+
                             const SizedBox(height: 40),
-                            
+
                             // Save Button
                             _buildSaveButton(),
-                            
+
                             const SizedBox(height: 20),
                           ],
                         ),
@@ -575,7 +596,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
+                      color: Colors.black.withValues(alpha: 0.1),
                       blurRadius: 15,
                       offset: const Offset(0, 5),
                     ),
@@ -589,50 +610,53 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           height: 120,
                           fit: BoxFit.cover,
                         )
-                      : (_currentAvatarUrl != null && _currentAvatarUrl!.isNotEmpty)
-                          ? Image.network(
-                              _currentAvatarUrl!,
-                              width: 120,
-                              height: 120,
-                              fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) {
-                                return Image.asset(
-                                  'assets/images/user_avatar.png',
-                                  width: 120,
-                                  height: 120,
-                                  fit: BoxFit.cover,
-                                );
-                              },
-                              loadingBuilder: (context, child, loadingProgress) {
-                                if (loadingProgress == null) return child;
-                                return Container(
-                                  width: 120,
-                                  height: 120,
-                                  color: Colors.grey.shade200,
-                                  child: Center(
-                                    child: CircularProgressIndicator(
-                                      value: loadingProgress.expectedTotalBytes != null
-                                          ? loadingProgress.cumulativeBytesLoaded /
-                                              loadingProgress.expectedTotalBytes!
-                                          : null,
-                                      strokeWidth: 2,
-                                      valueColor: const AlwaysStoppedAnimation<Color>(
-                                        Color.fromARGB(255, 0, 113, 72),
-                                      ),
-                                    ),
-                                  ),
-                                );
-                              },
-                            )
-                          : Image.asset(
+                      : (_currentAvatarUrl != null &&
+                            _currentAvatarUrl!.isNotEmpty)
+                      ? Image.network(
+                          _currentAvatarUrl!,
+                          width: 120,
+                          height: 120,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Image.asset(
                               'assets/images/user_avatar.png',
                               width: 120,
                               height: 120,
                               fit: BoxFit.cover,
-                            ),
+                            );
+                          },
+                          loadingBuilder: (context, child, loadingProgress) {
+                            if (loadingProgress == null) return child;
+                            return Container(
+                              width: 120,
+                              height: 120,
+                              color: Colors.grey.shade200,
+                              child: Center(
+                                child: CircularProgressIndicator(
+                                  value:
+                                      loadingProgress.expectedTotalBytes != null
+                                      ? loadingProgress.cumulativeBytesLoaded /
+                                            loadingProgress.expectedTotalBytes!
+                                      : null,
+                                  strokeWidth: 2,
+                                  valueColor:
+                                      const AlwaysStoppedAnimation<Color>(
+                                        Color.fromARGB(255, 0, 113, 72),
+                                      ),
+                                ),
+                              ),
+                            );
+                          },
+                        )
+                      : Image.asset(
+                          'assets/images/user_avatar.png',
+                          width: 120,
+                          height: 120,
+                          fit: BoxFit.cover,
+                        ),
                 ),
               ),
-              
+
               // Edit Button Overlay
               Positioned(
                 bottom: 0,
@@ -644,13 +668,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     decoration: BoxDecoration(
                       color: const Color.fromARGB(255, 0, 113, 72),
                       shape: BoxShape.circle,
-                      border: Border.all(
-                        color: Colors.white,
-                        width: 3,
-                      ),
+                      border: Border.all(color: Colors.white, width: 3),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.2),
+                          color: Colors.black.withValues(alpha: 0.2),
                           blurRadius: 8,
                           offset: const Offset(0, 2),
                         ),
@@ -680,7 +701,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             style: GoogleFonts.mulish(
               fontSize: 12,
               fontWeight: FontWeight.w400,
-              color: AppColors.secondaryDark.withOpacity(0.7),
+              color: AppColors.secondaryDark.withValues(alpha: 0.7),
             ),
           ),
         ],
@@ -705,10 +726,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       decoration: BoxDecoration(
         color: Colors.grey.shade100,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: Colors.grey.shade300,
-          width: 1,
-        ),
+        border: Border.all(color: Colors.grey.shade300, width: 1),
       ),
       child: Row(
         children: [
@@ -718,11 +736,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               color: Colors.grey.shade300,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Icon(
-              icon,
-              size: 20,
-              color: Colors.grey.shade600,
-            ),
+            child: Icon(icon, size: 20, color: Colors.grey.shade600),
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -749,11 +763,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               ],
             ),
           ),
-          Icon(
-            Icons.lock_outline,
-            size: 18,
-            color: Colors.grey.shade500,
-          ),
+          Icon(Icons.lock_outline, size: 18, color: Colors.grey.shade500),
         ],
       ),
     );
@@ -794,7 +804,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             hintText: hint,
             hintStyle: GoogleFonts.mulish(
               fontSize: 14,
-              color: AppColors.secondaryDark.withOpacity(0.5),
+              color: AppColors.secondaryDark.withValues(alpha: 0.5),
             ),
             prefixIcon: Icon(
               icon,
@@ -805,17 +815,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             fillColor: Colors.white,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(
-                color: AppColors.borderGray,
-                width: 1,
-              ),
+              borderSide: BorderSide(color: AppColors.borderGray, width: 1),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(
-                color: AppColors.borderGray,
-                width: 1,
-              ),
+              borderSide: BorderSide(color: AppColors.borderGray, width: 1),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
@@ -826,17 +830,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             ),
             errorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(
-                color: Colors.red.shade400,
-                width: 1,
-              ),
+              borderSide: BorderSide(color: Colors.red.shade400, width: 1),
             ),
             focusedErrorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(
-                color: Colors.red.shade600,
-                width: 2,
-              ),
+              borderSide: BorderSide(color: Colors.red.shade600, width: 2),
             ),
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 16,

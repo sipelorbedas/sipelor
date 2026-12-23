@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../constants/app_colors.dart';
@@ -165,8 +165,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             'Passwords must have at least 8 characters and include a mix of uppercase letters, lowercase letters, numbers, and symbols.',
                             style: AppTextStyles.lightSubLabelText.copyWith(
                               fontSize: 11,
-                              color: AppColors.darkSecondaryText.withOpacity(
-                                0.8,
+                              color: AppColors.darkSecondaryText.withValues(
+                                alpha: 0.8,
                               ),
                               height: 1.4,
                             ),
@@ -199,7 +199,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       Expanded(
                         child: Container(
                           height: 1,
-                          color: AppColors.darkLabelText.withOpacity(0.3),
+                          color: AppColors.darkLabelText.withValues(alpha: 0.3),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -216,7 +216,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             95,
                             94,
                             94,
-                          ).withOpacity(0.3),
+                          ).withValues(alpha: 0.3),
                         ),
                       ),
                     ],
@@ -245,7 +245,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       style: OutlinedButton.styleFrom(
                         backgroundColor: Colors.white,
                         side: BorderSide(
-                          color: AppColors.darkLabelText.withOpacity(0.3),
+                          color: AppColors.darkLabelText.withValues(alpha: 0.3),
                           width: 1.5,
                         ),
                         shape: RoundedRectangleBorder(
@@ -270,11 +270,15 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       ),
                       GestureDetector(
                         onTap: widget.onSwitchToSignIn,
-                        child: Text(
-                          'Sign in',
-                          style: AppTextStyles.lightLabelText.copyWith(
-                            color: const Color.fromARGB(255, 0, 14, 212),
-                            fontWeight: FontWeight.w600,
+                        behavior: HitTestBehavior.opaque,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          child: Text(
+                            'Sign in',
+                            style: AppTextStyles.lightLabelText.copyWith(
+                              color: const Color.fromARGB(255, 0, 14, 212),
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ),
@@ -588,7 +592,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 width: 80,
                 height: 80,
                 decoration: BoxDecoration(
-                  color: backgroundColor.withOpacity(0.1),
+                  color: backgroundColor.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(icon, size: 48, color: backgroundColor),
@@ -659,7 +663,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 width: 80,
                 height: 80,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF25D366).withOpacity(0.1),
+                  color: const Color(0xFF25D366).withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(

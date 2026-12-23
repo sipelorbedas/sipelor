@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:sipelor/main.dart' as app;
+import 'package:sipelorbedas2026/main.dart' as app;
 
 /// Integration test for authentication flows
-/// 
+///
 /// This test covers:
 /// 1. Sign up
 /// 2. Email verification
@@ -11,7 +11,7 @@ import 'package:sipelor/main.dart' as app;
 /// 4. Password reset
 /// 5. Biometric authentication
 /// 6. Auto logout
-/// 
+///
 /// Run with: flutter test integration_test/authentication_flow_test.dart
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -27,7 +27,7 @@ void main() {
       // 2. Fill form
       // 3. Submit
       // 4. Verify email verification prompt
-      
+
       expect(true, true); // Placeholder
     });
 

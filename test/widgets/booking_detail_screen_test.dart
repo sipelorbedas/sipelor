@@ -12,7 +12,9 @@ void main() {
       expect(true, true);
     });
 
-    testWidgets('displays venue and field details', (WidgetTester tester) async {
+    testWidgets('displays venue and field details', (
+      WidgetTester tester,
+    ) async {
       // TODO: Test venue info
       expect(true, true);
     });
@@ -37,7 +39,9 @@ void main() {
       expect(true, true);
     });
 
-    testWidgets('navigates to e-ticket for confirmed bookings', (WidgetTester tester) async {
+    testWidgets('navigates to e-ticket for confirmed bookings', (
+      WidgetTester tester,
+    ) async {
       // TODO: Test navigation
       expect(true, true);
     });

@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/models/review.dart';
+import 'package:sipelorbedas2026/models/review.dart';
 
 void main() {
   group('Review Model', () {
     final testDateTime = DateTime(2024, 1, 1, 12, 0);
-    
+
     final testReview = Review(
       id: 'review123',
       bookingId: 'booking456',
@@ -138,8 +138,10 @@ void main() {
       expect(reconstructed.userId, testReview.userId);
       expect(reconstructed.rating, testReview.rating);
       expect(reconstructed.comment, testReview.comment);
-      expect(reconstructed.createdAt.toIso8601String(), 
-             testReview.createdAt.toIso8601String());
+      expect(
+        reconstructed.createdAt.toIso8601String(),
+        testReview.createdAt.toIso8601String(),
+      );
     });
   });
 }

@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:shimmer/shimmer.dart';
@@ -28,7 +28,7 @@ class _VenueGridState extends State<VenueGrid> {
 
     try {
       final fields = await SupabaseService.fetchFields();
-      
+
       if (mounted) {
         setState(() {
           // Filter only available/active fields and take first 8
@@ -64,7 +64,7 @@ class _VenueGridState extends State<VenueGrid> {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  const Color(0xFF4CAF50).withOpacity(0.1),
+                  const Color(0xFF4CAF50).withValues(alpha: 0.1),
                   Colors.white,
                 ],
               ),
@@ -80,15 +80,12 @@ class _VenueGridState extends State<VenueGrid> {
                     gradient: const LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: [
-                        Color(0xFF66BB6A),
-                        Color(0xFF4CAF50),
-                      ],
+                      colors: [Color(0xFF66BB6A), Color(0xFF4CAF50)],
                     ),
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF4CAF50).withOpacity(0.3),
+                        color: const Color(0xFF4CAF50).withValues(alpha: 0.3),
                         offset: const Offset(0, 4),
                         blurRadius: 12,
                       ),
@@ -101,7 +98,7 @@ class _VenueGridState extends State<VenueGrid> {
                   ),
                 ),
                 const SizedBox(height: 20),
-                
+
                 // Title
                 Text(
                   field.venueName,
@@ -113,7 +110,7 @@ class _VenueGridState extends State<VenueGrid> {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 12),
-                
+
                 // Coming Soon Badge
                 Container(
                   padding: const EdgeInsets.symmetric(
@@ -121,10 +118,10 @@ class _VenueGridState extends State<VenueGrid> {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF4CAF50).withOpacity(0.15),
+                    color: const Color(0xFF4CAF50).withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: const Color(0xFF4CAF50).withOpacity(0.3),
+                      color: const Color(0xFF4CAF50).withValues(alpha: 0.3),
                       width: 1.5,
                     ),
                   ),
@@ -149,7 +146,7 @@ class _VenueGridState extends State<VenueGrid> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                
+
                 // Description
                 Text(
                   'Fitur detail venue ${field.venueName} akan segera hadir! Anda akan dapat melihat informasi lengkap, fasilitas, dan jadwal tersedia.',
@@ -161,7 +158,7 @@ class _VenueGridState extends State<VenueGrid> {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 24),
-                
+
                 // Close Button
                 SizedBox(
                   width: double.infinity,
@@ -204,18 +201,11 @@ class _VenueGridState extends State<VenueGrid> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.stadium_outlined,
-              size: 64,
-              color: Colors.grey[400],
-            ),
+            Icon(Icons.stadium_outlined, size: 64, color: Colors.grey[400]),
             const SizedBox(height: 16),
             Text(
               'Belum ada venue tersedia',
-              style: GoogleFonts.mulish(
-                fontSize: 16,
-                color: Colors.grey[600],
-              ),
+              style: GoogleFonts.mulish(fontSize: 16, color: Colors.grey[600]),
             ),
           ],
         ),
@@ -231,7 +221,9 @@ class _VenueGridState extends State<VenueGrid> {
         mainAxisSpacing: 8,
         childAspectRatio: 0.85, // Adjust based on design
       ),
-      itemCount: _fields.length > 8 ? 8 : _fields.length, // Max 8 items (2 rows x 4 cols)
+      itemCount: _fields.length > 8
+          ? 8
+          : _fields.length, // Max 8 items (2 rows x 4 cols)
       itemBuilder: (context, index) {
         final field = _fields[index];
         return _VenueCard(
@@ -273,15 +265,12 @@ class _VenueCard extends StatelessWidget {
   final Field field;
   final VoidCallback onTap;
 
-  const _VenueCard({
-    required this.field,
-    required this.onTap,
-  });
+  const _VenueCard({required this.field, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    final imageUrl = field.imageUrls?.isNotEmpty == true 
-        ? field.imageUrls!.first 
+    final imageUrl = field.imageUrls?.isNotEmpty == true
+        ? field.imageUrls!.first
         : null;
 
     return GestureDetector(
@@ -291,7 +280,7 @@ class _VenueCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.08),
+              color: Colors.black.withValues(alpha: 0.08),
               offset: const Offset(0, 2),
               blurRadius: 6,
             ),
@@ -310,9 +299,7 @@ class _VenueCard extends StatelessWidget {
                     placeholder: (context, url) => Container(
                       color: Colors.grey[200],
                       child: const Center(
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                        ),
+                        child: CircularProgressIndicator(strokeWidth: 2),
                       ),
                     ),
                     errorWidget: (context, url, error) => _buildFallbackImage(),
@@ -320,7 +307,7 @@ class _VenueCard extends StatelessWidget {
                 )
               else
                 Positioned.fill(child: _buildFallbackImage()),
-              
+
               // Gradient Overlay
               Positioned.fill(
                 child: Container(
@@ -330,14 +317,14 @@ class _VenueCard extends StatelessWidget {
                       end: Alignment.bottomCenter,
                       colors: [
                         Colors.transparent,
-                        Colors.black.withOpacity(0.7),
+                        Colors.black.withValues(alpha: 0.7),
                       ],
                       stops: const [0.5, 1.0],
                     ),
                   ),
                 ),
               ),
-              
+
               // Content
               Positioned(
                 left: 8,
@@ -359,14 +346,14 @@ class _VenueCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 2),
-                    
+
                     // Venue Type
                     Row(
                       children: [
                         Icon(
                           Icons.sports_soccer,
                           size: 10,
-                          color: Colors.white.withOpacity(0.9),
+                          color: Colors.white.withValues(alpha: 0.9),
                         ),
                         const SizedBox(width: 3),
                         Expanded(
@@ -374,7 +361,7 @@ class _VenueCard extends StatelessWidget {
                             field.venueType,
                             style: GoogleFonts.mulish(
                               fontSize: 9,
-                              color: Colors.white.withOpacity(0.9),
+                              color: Colors.white.withValues(alpha: 0.9),
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -396,11 +383,7 @@ class _VenueCard extends StatelessWidget {
     return Container(
       color: const Color(0xFF4CAF50),
       child: const Center(
-        child: Icon(
-          Icons.stadium_outlined,
-          size: 32,
-          color: Colors.white,
-        ),
+        child: Icon(Icons.stadium_outlined, size: 32, color: Colors.white),
       ),
     );
   }

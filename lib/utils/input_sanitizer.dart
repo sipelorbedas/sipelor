@@ -6,7 +6,7 @@ class InputSanitizer {
   /// Sanitize HTML to prevent XSS attacks
   static String sanitizeHtml(String input) {
     if (input.isEmpty) return input;
-    
+
     final sanitized = input
         .replaceAll('&', '&amp;')
         .replaceAll('<', '&lt;')
@@ -14,7 +14,7 @@ class InputSanitizer {
         .replaceAll('"', '&quot;')
         .replaceAll("'", '&#x27;')
         .replaceAll('/', '&#x2F;');
-    
+
     return sanitized;
   }
 
@@ -23,7 +23,10 @@ class InputSanitizer {
     if (input.isEmpty) return input;
 
     final sanitized = input
-        .replaceAll("'", '') // Remove single quotes (not escape — prevents injection)
+        .replaceAll(
+          "'",
+          '',
+        ) // Remove single quotes (not escape — prevents injection)
         .replaceAll('"', '') // Remove double quotes
         .replaceAll(';', '') // Remove statement terminators
         .replaceAll('--', '') // Remove SQL line comments
@@ -38,34 +41,34 @@ class InputSanitizer {
       'EXEC', 'EXECUTE', 'UNION', 'INSERT', 'UPDATE', 'CREATE', // Manipulation
       'SCRIPT', 'JAVASCRIPT', // Injection
     ];
-    
+
     var result = sanitized;
     for (final keyword in dangerousKeywords) {
       result = result.replaceAll(RegExp(keyword, caseSensitive: false), '');
     }
-    
+
     return result.trim();
   }
 
   /// Validate email format
   static bool isValidEmail(String email) {
     if (email.isEmpty) return false;
-    
+
     final emailRegex = RegExp(
       r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
       caseSensitive: false,
     );
-    
+
     return emailRegex.hasMatch(email) && email.length <= 254;
   }
 
   /// Validate Indonesian phone number
   static bool isValidPhone(String phone) {
     if (phone.isEmpty) return false;
-    
+
     final cleaned = phone.replaceAll(RegExp(r'[\s-]'), '');
     final phoneRegex = RegExp(r'^(\+62|62|0)8[0-9]{8,11}$');
-    
+
     return phoneRegex.hasMatch(cleaned);
   }
 
@@ -143,9 +146,7 @@ class InputSanitizer {
 
     // Indonesian phone number patterns
     // Starting with 08, +62, or 62
-    final phoneRegex = RegExp(
-      r'^(08|^\+?62|62)[0-9]{8,13}$',
-    );
+    final phoneRegex = RegExp(r'^(08|^\+?62|62)[0-9]{8,13}$');
 
     if (!phoneRegex.hasMatch(sanitized.replaceAll(RegExp(r'[\s\-()]'), ''))) {
       return 'Format nomor telepon Indonesia tidak valid';
@@ -162,7 +163,7 @@ class InputSanitizer {
 
     try {
       final uri = Uri.parse(url.trim());
-      
+
       if (!uri.hasScheme || (uri.scheme != 'http' && uri.scheme != 'https')) {
         return 'URL harus dimulai dengan http:// atau https://';
       }
@@ -256,8 +257,10 @@ class InputSanitizer {
   static bool containsSqlInjectionPattern(String input) {
     final sqlPatterns = [
       RegExp(r"('|(--)|;|\/\*|\*\/|xp_|sp_)", caseSensitive: false),
-      RegExp(r"(union|select|insert|update|delete|drop|create|alter)",
-          caseSensitive: false),
+      RegExp(
+        r"(union|select|insert|update|delete|drop|create|alter)",
+        caseSensitive: false,
+      ),
     ];
 
     for (final pattern in sqlPatterns) {
@@ -328,15 +331,15 @@ class InputSanitizer {
   static String? sanitizeUrl(String input) {
     try {
       final uri = Uri.parse(input);
-      
+
       if (uri.scheme != 'http' && uri.scheme != 'https') {
         return null;
       }
-      
+
       if (uri.host.isEmpty) {
         return null;
       }
-      
+
       return uri.toString();
     } catch (e) {
       return null;
@@ -346,7 +349,14 @@ class InputSanitizer {
   /// Remove script tags and javascript
   static String removeScripts(String input) {
     return input
-        .replaceAll(RegExp(r'<script[^>]*>.*?</script>', dotAll: true, caseSensitive: false), '')
+        .replaceAll(
+          RegExp(
+            r'<script[^>]*>.*?</script>',
+            dotAll: true,
+            caseSensitive: false,
+          ),
+          '',
+        )
         .replaceAll(RegExp(r'javascript:', caseSensitive: false), '')
         .replaceAll(RegExp(r'on\w+\s*=', caseSensitive: false), '');
   }
@@ -362,9 +372,15 @@ class InputSanitizer {
   }
 
   /// Validate file extension
-  static bool isValidFileExtension(String fileName, List<String> allowedExtensions) {
+  static bool isValidFileExtension(
+    String fileName,
+    List<String> allowedExtensions,
+  ) {
     final extension = fileName.toLowerCase().split('.').last;
-    return allowedExtensions.any((ext) => ext.toLowerCase() == '.$extension' || ext.toLowerCase() == extension);
+    return allowedExtensions.any(
+      (ext) =>
+          ext.toLowerCase() == '.$extension' || ext.toLowerCase() == extension,
+    );
   }
 
   /// Sanitize price/amount input
@@ -420,10 +436,10 @@ class InputSanitizer {
       r'cmd\.exe',
       r'/bin/bash',
     ];
-    
+
     final lowerInput = input.toLowerCase();
-    return maliciousPatterns.any((pattern) => 
-      RegExp(pattern, caseSensitive: false).hasMatch(lowerInput)
+    return maliciousPatterns.any(
+      (pattern) => RegExp(pattern, caseSensitive: false).hasMatch(lowerInput),
     );
   }
 

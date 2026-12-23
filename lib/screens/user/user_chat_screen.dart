@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import '../../constants/app_colors.dart';
 import '../../models/chat_message.dart';
@@ -149,7 +149,9 @@ class _UserChatScreenState extends State<UserChatScreen> {
 
     if (unreadIds.isNotEmpty) {
       ChatService.markMessagesAsRead(unreadIds).catchError((error) {
-        if (kDebugMode) print('❌ [UserChat] Error marking messages as read: $error');
+        if (kDebugMode) {
+          print('❌ [UserChat] Error marking messages as read: $error');
+        }
       });
     }
   }
@@ -375,7 +377,7 @@ class _UserChatScreenState extends State<UserChatScreen> {
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
+                    color: Colors.black.withValues(alpha: 0.05),
                     blurRadius: 4,
                     offset: const Offset(0, 2),
                   ),
@@ -407,7 +409,7 @@ class _UserChatScreenState extends State<UserChatScreen> {
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, -2),
           ),

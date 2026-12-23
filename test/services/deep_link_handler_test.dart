@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/services/deep_link_handler.dart';
+import 'package:sipelorbedas2026/services/deep_link_handler.dart';
 
 void main() {
   group('DeepLinkHandler Tests', () {
@@ -12,7 +12,7 @@ void main() {
     test('parseDeepLink parses password reset link correctly', () {
       final uri = Uri.parse('https://sipelor.com/reset-password?token=abc123');
       final result = handler.parseDeepLink(uri);
-      
+
       expect(result, isNotNull);
       expect(result['action'], 'reset-password');
       expect(result['token'], 'abc123');
@@ -21,7 +21,7 @@ void main() {
     test('parseDeepLink parses email verification link correctly', () {
       final uri = Uri.parse('https://sipelor.com/verify-email?token=xyz789');
       final result = handler.parseDeepLink(uri);
-      
+
       expect(result, isNotNull);
       expect(result['action'], 'verify-email');
       expect(result['token'], 'xyz789');
@@ -30,7 +30,7 @@ void main() {
     test('parseDeepLink parses booking detail link correctly', () {
       final uri = Uri.parse('https://sipelor.com/booking/12345');
       final result = handler.parseDeepLink(uri);
-      
+
       expect(result, isNotNull);
       expect(result['action'], 'booking-detail');
       expect(result['bookingId'], '12345');
@@ -39,7 +39,7 @@ void main() {
     test('handleDeepLink returns null for invalid URLs', () {
       final uri = Uri.parse('https://invalid.com/unknown');
       final result = handler.parseDeepLink(uri);
-      
+
       expect(result, isEmpty);
     });
 

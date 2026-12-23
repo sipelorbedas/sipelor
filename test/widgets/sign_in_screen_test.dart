@@ -5,7 +5,7 @@ void main() {
     testWidgets('displays email and password fields', (tester) async {
       // TODO: Pump widget and test
       // await pumpWidgetWithMaterial(tester, const SignInScreen());
-      
+
       // expect(find.byType(TextField), findsNWidgets(2));
       expect(true, true); // Placeholder
     });
@@ -45,7 +45,9 @@ void main() {
       expect(true, true);
     });
 
-    testWidgets('biometric login button appears when available', (tester) async {
+    testWidgets('biometric login button appears when available', (
+      tester,
+    ) async {
       // TODO: Test biometric button
       expect(true, true);
     });

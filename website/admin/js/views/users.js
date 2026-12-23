@@ -60,17 +60,17 @@ async function loadUsersTable(api, page = _uPage) {
     <tbody>
       ${data.map(u => `
       <tr>
-        <td>
+        <td data-label="Pengguna">
           <div class="flex items-center gap-2">
             <div class="avatar-sm">${(u.full_name || u.email || 'U')[0].toUpperCase()}</div>
             <div class="font-bold">${u.full_name || '—'}</div>
           </div>
         </td>
-        <td style="color:var(--text-secondary);font-size:13px;">${u.email || '—'}</td>
-        <td style="font-size:13px;">${u.phone || '—'}</td>
-        <td style="font-size:12px;color:var(--text-muted);">${fmtDate(u.created_at)}</td>
-        <td style="font-size:12px;color:var(--text-muted);">${u.last_sign_in_at ? fmtDateTime(u.last_sign_in_at) : '—'}</td>
-        <td><span class="badge badge-success">Aktif</span></td>
+        <td data-label="Email" style="color:var(--text-secondary);font-size:13px;">${u.email || '—'}</td>
+        <td data-label="No. HP" style="font-size:13px;">${u.phone || '—'}</td>
+        <td data-label="Bergabung" style="font-size:12px;color:var(--text-muted);">${fmtDate(u.created_at)}</td>
+        <td data-label="Login Terakhir" style="font-size:12px;color:var(--text-muted);">${u.last_sign_in_at ? fmtDateTime(u.last_sign_in_at) : '—'}</td>
+        <td data-label="Status"><span class="badge badge-success">Aktif</span></td>
       </tr>`).join('')}
     </tbody>
   </table>`;

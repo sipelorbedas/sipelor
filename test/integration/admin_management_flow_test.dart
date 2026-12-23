@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:sipelor/main.dart' as app;
+import 'package:sipelorbedas2026/main.dart' as app;
 
 /// Integration test for admin management flows
-/// 
+///
 /// This test covers:
 /// 1. Admin login
 /// 2. View dashboard
@@ -11,7 +11,7 @@ import 'package:sipelor/main.dart' as app;
 /// 4. Approve/reject bookings
 /// 5. View analytics
 /// 6. Manage staff
-/// 
+///
 /// Run with: flutter test integration_test/admin_management_flow_test.dart
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -29,7 +29,7 @@ void main() {
       // 4. Create new field
       // 5. Update field details
       // 6. Delete field
-      
+
       expect(true, true); // Placeholder
     });
 

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shimmer/shimmer.dart';
 
 /// Skeleton loading widget untuk VenueCard
@@ -6,10 +6,7 @@ import 'package:shimmer/shimmer.dart';
 class SkeletonVenueCard extends StatelessWidget {
   final bool isFullWidth;
 
-  const SkeletonVenueCard({
-    super.key,
-    this.isFullWidth = false,
-  });
+  const SkeletonVenueCard({super.key, this.isFullWidth = false});
 
   @override
   Widget build(BuildContext context) {

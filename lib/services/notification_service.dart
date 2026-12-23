@@ -13,11 +13,11 @@ class NotificationService {
     try {
       final prefs = await SharedPreferences.getInstance();
       final seenJson = prefs.getString(_seenBookingsKey);
-      
+
       if (seenJson == null) {
         return {};
       }
-      
+
       final decoded = json.decode(seenJson) as Map<String, dynamic>;
       return Map<String, String>.from(decoded);
     } catch (e) {
@@ -27,7 +27,9 @@ class NotificationService {
   }
 
   /// Save the seen booking states
-  static Future<void> _saveSeenBookings(Map<String, String> seenBookings) async {
+  static Future<void> _saveSeenBookings(
+    Map<String, String> seenBookings,
+  ) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final encoded = json.encode(seenBookings);
@@ -54,15 +56,24 @@ class NotificationService {
       final seenBookings = await _getSeenBookings();
       int unreadCount = 0;
 
-      if (kDebugMode) print('🔍 [NotificationService] Checking ${bookings.length} bookings');
-      if (kDebugMode) print('🔍 [NotificationService] Seen bookings: $seenBookings');
+      if (kDebugMode) {
+        print('🔍 [NotificationService] Checking ${bookings.length} bookings');
+      }
+      if (kDebugMode) {
+        print('🔍 [NotificationService] Seen bookings: $seenBookings');
+      }
 
       for (final booking in bookings) {
         // Pending bookings without payment proof always count as unread
         // regardless of "seen" state — user must take action (pay)
-        if (booking.status == BookingStatus.pending && !booking.hasPaymentProof) {
+        if (booking.status == BookingStatus.pending &&
+            !booking.hasPaymentProof) {
           unreadCount++;
-          if (kDebugMode) print('   ⚠️ Pending-unpaid always unread: ${booking.bookingId} (total: $unreadCount)');
+          if (kDebugMode) {
+            print(
+              '   ⚠️ Pending-unpaid always unread: ${booking.bookingId} (total: $unreadCount)',
+            );
+          }
           continue;
         }
 
@@ -74,11 +85,15 @@ class NotificationService {
             booking.status == BookingStatus.confirmed ||
             booking.status == BookingStatus.completed;
 
-        if (kDebugMode) print('🔍 [NotificationService] Booking ${booking.bookingId}:');
+        if (kDebugMode) {
+          print('🔍 [NotificationService] Booking ${booking.bookingId}:');
+        }
         if (kDebugMode) print('   - Current state: $currentState');
         if (kDebugMode) print('   - Last seen state: $lastSeenState');
         if (kDebugMode) print('   - Has notification: $hasNotification');
-        if (kDebugMode) print('   - State changed: ${lastSeenState != currentState}');
+        if (kDebugMode) {
+          print('   - State changed: ${lastSeenState != currentState}');
+        }
 
         // If there's a notification and the state has changed (or never seen)
         if (hasNotification && lastSeenState != currentState) {
@@ -89,10 +104,16 @@ class NotificationService {
         }
       }
 
-      if (kDebugMode) print('🔔 [NotificationService] Final unread count: $unreadCount');
+      if (kDebugMode) {
+        print('🔔 [NotificationService] Final unread count: $unreadCount');
+      }
       return unreadCount;
     } catch (e) {
-      if (kDebugMode) print('❌ [NotificationService] Error counting unread notifications: $e');
+      if (kDebugMode) {
+        print(
+          '❌ [NotificationService] Error counting unread notifications: $e',
+        );
+      }
       return 0;
     }
   }
@@ -108,16 +129,30 @@ class NotificationService {
 
       for (final booking in bookings) {
         // Skip pending-unpaid: they must always appear as unread
-        if (booking.status == BookingStatus.pending && !booking.hasPaymentProof) {
+        if (booking.status == BookingStatus.pending &&
+            !booking.hasPaymentProof) {
           continue;
         }
         seenBookings[booking.id] = _generateStateHash(booking);
       }
 
       await _saveSeenBookings(seenBookings);
-      if (kDebugMode) print('✅ Marked bookings as seen (skipped pending-unpaid)');
+      if (kDebugMode) {
+        print('✅ Marked bookings as seen (skipped pending-unpaid)');
+      }
     } catch (e) {
       if (kDebugMode) print('Error marking bookings as seen: $e');
+    }
+  }
+
+  /// Mark a specific booking as seen
+  static Future<void> markAsSeen(Booking booking) async {
+    try {
+      final seenBookings = await _getSeenBookings();
+      seenBookings[booking.id] = _generateStateHash(booking);
+      await _saveSeenBookings(seenBookings);
+    } catch (e) {
+      if (kDebugMode) print('Error marking booking as seen: $e');
     }
   }
 
@@ -133,6 +168,9 @@ class NotificationService {
     }
   }
 
+  /// Alias for clearSeenBookings
+  static Future<void> clearAll() => clearSeenBookings();
+
   /// Check if there are any newly confirmed bookings
   /// Returns the count of bookings that just became confirmed
   static Future<int> getNewlyConfirmedCount(List<Booking> bookings) async {
@@ -145,7 +183,7 @@ class NotificationService {
         final lastSeenState = seenBookings[booking.id];
 
         // Check if booking is now confirmed and state has changed
-        if (booking.status == BookingStatus.confirmed && 
+        if (booking.status == BookingStatus.confirmed &&
             lastSeenState != currentState) {
           newlyConfirmedCount++;
         }

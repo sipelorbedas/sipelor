@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 import '../screens/info/security_tips_screen.dart';
@@ -17,9 +17,7 @@ class SecurityWarningDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       child: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -46,9 +44,9 @@ class SecurityWarningDialog extends StatelessWidget {
                   color: Colors.white,
                 ),
               ),
-              
+
               const SizedBox(height: 20),
-              
+
               // Title
               Text(
                 '🔒 Tips Keamanan',
@@ -59,9 +57,9 @@ class SecurityWarningDialog extends StatelessWidget {
                 ),
                 textAlign: TextAlign.center,
               ),
-              
+
               const SizedBox(height: 12),
-              
+
               // Subtitle
               Text(
                 'Lindungi akun Anda dengan mengikuti panduan keamanan berikut:',
@@ -73,52 +71,51 @@ class SecurityWarningDialog extends StatelessWidget {
                 ),
                 textAlign: TextAlign.center,
               ),
-              
+
               const SizedBox(height: 24),
-              
+
               // Warning Items
               _buildWarningItem(
                 icon: Icons.password,
                 iconColor: Colors.orange,
                 text: 'Tim SIPELOR TIDAK AKAN PERNAH meminta password Anda',
               ),
-              
+
               const SizedBox(height: 16),
-              
+
               _buildWarningItem(
                 icon: Icons.phone_disabled,
                 iconColor: Colors.red,
-                text: 'Jangan bagikan password melalui email, telepon, atau WhatsApp',
+                text:
+                    'Jangan bagikan password melalui email, telepon, atau WhatsApp',
               ),
-              
+
               const SizedBox(height: 16),
-              
+
               _buildWarningItem(
                 icon: Icons.download_outlined,
                 iconColor: Colors.blue,
                 text: 'Download aplikasi hanya dari Play Store resmi',
               ),
-              
+
               const SizedBox(height: 16),
-              
+
               _buildWarningItem(
                 icon: Icons.link_off,
                 iconColor: Colors.purple,
-                text: 'Hati-hati dengan link dan aplikasi palsu yang mengaku SIPELOR',
+                text:
+                    'Hati-hati dengan link dan aplikasi palsu yang mengaku SIPELOR',
               ),
-              
+
               const SizedBox(height: 24),
-              
+
               // Info Box
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: Colors.blue.shade50,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: Colors.blue.shade200,
-                    width: 1,
-                  ),
+                  border: Border.all(color: Colors.blue.shade200, width: 1),
                 ),
                 child: Row(
                   children: [
@@ -141,9 +138,9 @@ class SecurityWarningDialog extends StatelessWidget {
                   ],
                 ),
               ),
-              
+
               const SizedBox(height: 24),
-              
+
               // Buttons
               Row(
                 children: [
@@ -220,14 +217,10 @@ class SecurityWarningDialog extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: iconColor.withOpacity(0.1),
+            color: iconColor.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Icon(
-            icon,
-            size: 20,
-            color: iconColor,
-          ),
+          child: Icon(icon, size: 20, color: iconColor),
         ),
         const SizedBox(width: 12),
         Expanded(

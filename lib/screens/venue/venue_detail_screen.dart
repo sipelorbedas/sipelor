@@ -1,13 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:intl/intl.dart';
 import '../../constants/app_colors.dart';
+import '../../config/build_config.dart';
 import '../../models/field.dart';
 import '../../services/connectivity_service.dart';
 import '../../services/offline_cache_service.dart';
@@ -61,16 +62,22 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
   void initState() {
     super.initState();
     if (kDebugMode) print('🎬 [VenueDetail] ===== INIT STATE =====');
-    if (kDebugMode) print('🎬 [VenueDetail] Widget created for venue: ${widget.title}');
+    if (kDebugMode) {
+      print('🎬 [VenueDetail] Widget created for venue: ${widget.title}');
+    }
     if (kDebugMode) print('🎬 [VenueDetail] Venue ID: ${widget.venueId}');
-    if (kDebugMode) print('🎬 [VenueDetail] Venue ID type: ${widget.venueId.runtimeType}');
-    
+    if (kDebugMode) {
+      print('🎬 [VenueDetail] Venue ID type: ${widget.venueId.runtimeType}');
+    }
+
     _carouselController = PageController();
     _initializeCarouselImages();
 
     // Track offline state
     _isOffline = !ConnectivityService().isOnline;
-    _connectivitySub = ConnectivityService().onConnectivityChanged.listen((online) {
+    _connectivitySub = ConnectivityService().onConnectivityChanged.listen((
+      online,
+    ) {
       if (mounted) setState(() => _isOffline = !online);
     });
 
@@ -79,10 +86,15 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
 
   void _initializeCarouselImages() {
     // Use admin-uploaded photos if available, otherwise use default assets
-    if (widget.field?.imageUrls != null && widget.field!.imageUrls!.isNotEmpty) {
+    if (widget.field?.imageUrls != null &&
+        widget.field!.imageUrls!.isNotEmpty) {
       // Use field's uploaded images
       _carouselImages = widget.field!.imageUrls!;
-      if (kDebugMode) print('📸 [VenueDetail] Using ${_carouselImages.length} uploaded images from field');
+      if (kDebugMode) {
+        print(
+          '📸 [VenueDetail] Using ${_carouselImages.length} uploaded images from field',
+        );
+      }
     } else {
       // Fallback to default asset images
       _carouselImages = [
@@ -91,7 +103,11 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
         'assets/images/venue_gallery_1.png',
         'assets/images/venue_gallery_2.png',
       ];
-      if (kDebugMode) print('📸 [VenueDetail] Using default asset images (no uploaded images found)');
+      if (kDebugMode) {
+        print(
+          '📸 [VenueDetail] Using default asset images (no uploaded images found)',
+        );
+      }
     }
   }
 
@@ -99,7 +115,9 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
   Stream<List<Map<String, dynamic>>> _getReviewsStream() {
     // Validate venueId exists and is not empty
     if (widget.venueId == null || widget.venueId!.trim().isEmpty) {
-      if (kDebugMode) print('⚠️ [VenueDetail] Invalid venueId, returning empty stream');
+      if (kDebugMode) {
+        print('⚠️ [VenueDetail] Invalid venueId, returning empty stream');
+      }
       return Stream.value([]);
     }
 
@@ -111,27 +129,20 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
             .then((cached) => cached ?? []),
       );
     }
-    
+
     if (kDebugMode) print('📡 [VenueDetail] ===== INITIALIZING STREAM =====');
     if (kDebugMode) print('📡 [VenueDetail] Venue ID: ${widget.venueId}');
-    if (kDebugMode) print('📡 [VenueDetail] Venue ID type: ${widget.venueId.runtimeType}');
+    if (kDebugMode) {
+      print('📡 [VenueDetail] Venue ID type: ${widget.venueId.runtimeType}');
+    }
     if (kDebugMode) print('📡 [VenueDetail] Venue Name: ${widget.title}');
-    
+
     // Ensure venueId is passed as String (should already be String but explicit for safety)
     final venueIdString = widget.venueId!.toString();
-    
-    // TOGGLE THIS FOR DEBUGGING:
-    // Set debugMode = true to see ALL reviews without filtering
-    // Set debugMode = false for normal operation (filtered by venue)
-    const bool debugMode = false; // Change to true for testing
-    
-    if (debugMode) {
-      if (kDebugMode) print('🧪 [VenueDetail] DEBUG MODE ENABLED: Will show ALL reviews');
-    }
-    
+
     return SupabaseService.streamReviewsByVenueId(
       venueId: venueIdString,
-      debugMode: debugMode,
+      debugMode: false,
     );
   }
 
@@ -145,8 +156,12 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
   @override
   Widget build(BuildContext context) {
     if (kDebugMode) print('🎨 [VenueDetail] ===== BUILD METHOD CALLED =====');
-    if (kDebugMode) print('🎨 [VenueDetail] Current tab: ${_selectedTab == 0 ? "Fasilitas" : "Review"}');
-    
+    if (kDebugMode) {
+      print(
+        '🎨 [VenueDetail] Current tab: ${_selectedTab == 0 ? "Fasilitas" : "Review"}',
+      );
+    }
+
     // Set status bar to transparent
     SystemChrome.setSystemUIOverlayStyle(
       const SystemUiOverlayStyle(
@@ -166,22 +181,22 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
 
             // Main scrollable content
             Expanded(
-            child: SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              child: Column(
-                children: [
-                  // Header with carousel
-                  _buildHeader(),
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                child: Column(
+                  children: [
+                    // Header with carousel
+                    _buildHeader(),
 
-                  // Content card
-                  _buildContentCard(),
+                    // Content card
+                    _buildContentCard(),
 
-                  // Bottom spacing for fixed button
-                  const SizedBox(height: 100),
-                ],
+                    // Bottom spacing for fixed button
+                    const SizedBox(height: 100),
+                  ],
+                ),
               ),
             ),
-          ),
 
             // Fixed bottom button
             _buildFixedBottomButton(),
@@ -208,7 +223,8 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
             itemBuilder: (context, index) {
               final imagePath = _carouselImages[index];
               // Check if it's a URL or asset path
-              if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
+              if (imagePath.startsWith('http://') ||
+                  imagePath.startsWith('https://')) {
                 // Network image from admin upload
                 return Image.network(
                   imagePath,
@@ -219,7 +235,7 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
                       child: CircularProgressIndicator(
                         value: loadingProgress.expectedTotalBytes != null
                             ? loadingProgress.cumulativeBytesLoaded /
-                                loadingProgress.expectedTotalBytes!
+                                  loadingProgress.expectedTotalBytes!
                             : null,
                       ),
                     );
@@ -248,7 +264,7 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
               child: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.3),
+                  color: Colors.black.withValues(alpha: 0.3),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: SvgPicture.asset(
@@ -271,7 +287,7 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: Colors.black.withOpacity(0.5),
+                color: Colors.black.withValues(alpha: 0.5),
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
@@ -298,7 +314,7 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
           topRight: Radius.circular(20),
         ),
         boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 7),
+          BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 7),
         ],
       ),
       child: Padding(
@@ -327,7 +343,9 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
             ] else ...[
               Builder(
                 builder: (context) {
-                  if (kDebugMode) print('🏗️ [VenueDetail] Building Review Section...');
+                  if (kDebugMode) {
+                    print('🏗️ [VenueDetail] Building Review Section...');
+                  }
                   return _buildReviewsSection();
                 },
               ),
@@ -360,8 +378,12 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
             final reviews = snapshot.data ?? [];
             final rating = reviews.isEmpty
                 ? 0.0
-                : reviews.fold<double>(0, (sum, review) => sum + (review['rating'] as int)) / reviews.length;
-            
+                : reviews.fold<double>(
+                        0,
+                        (sum, review) => sum + (review['rating'] as int),
+                      ) /
+                      reviews.length;
+
             return Row(
               children: [
                 SvgPicture.asset(
@@ -459,17 +481,19 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
                 ),
               ),
               const SizedBox(height: 5),
-              GestureDetector(
-                onTap: _openGoogleMaps,
-                child: Text(
-                  'Buka di Google Maps',
-                  style: GoogleFonts.mulish(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    color: const Color(0xFF0C3EEE),
+              // Show Google Maps link only if feature is enabled
+              if (BuildConfig.googleMapsEnabled)
+                GestureDetector(
+                  onTap: _openGoogleMaps,
+                  child: Text(
+                    'Buka di Google Maps',
+                    style: GoogleFonts.mulish(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      color: const Color(0xFF0C3EEE),
+                    ),
                   ),
                 ),
-              ),
             ],
           ),
         ),
@@ -482,8 +506,7 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
     // Gunakan koordinat dari parameter widget, atau default ke Stadion SOR Jalak Harupat
     final double latitude = widget.latitude ?? -6.996321;
     final double longitude = widget.longitude ?? 107.529595;
-    final String locationName = widget.title;
-    
+
     // Try different URL schemes for better compatibility
     final List<String> urlSchemes = [
       // Google Maps app (preferred)
@@ -494,7 +517,7 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
 
     for (final urlString in urlSchemes) {
       final Uri url = Uri.parse(urlString);
-      
+
       try {
         if (await canLaunchUrl(url)) {
           await launchUrl(
@@ -508,7 +531,7 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
         continue; // Try next URL
       }
     }
-    
+
     // If all attempts fail, show error message
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -555,7 +578,7 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
                           : FontWeight.w400,
                       color: _selectedTab == 0
                           ? AppColors.primaryDark
-                          : AppColors.primaryDark.withOpacity(0.5),
+                          : AppColors.primaryDark.withValues(alpha: 0.5),
                     ),
                   ),
                 ),
@@ -565,7 +588,11 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
                     if (kDebugMode) print('👆 [VenueDetail] Review tab tapped');
                     setState(() {
                       _selectedTab = 1;
-                      if (kDebugMode) print('✅ [VenueDetail] Tab switched to Review (index: 1)');
+                      if (kDebugMode) {
+                        print(
+                          '✅ [VenueDetail] Tab switched to Review (index: 1)',
+                        );
+                      }
                     });
                   },
                   child: Text(
@@ -577,7 +604,7 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
                           : FontWeight.w400,
                       color: _selectedTab == 1
                           ? AppColors.primaryDark
-                          : AppColors.primaryDark.withOpacity(0.5),
+                          : AppColors.primaryDark.withValues(alpha: 0.5),
                     ),
                   ),
                 ),
@@ -714,19 +741,31 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
 
   Widget _buildReviewsSection() {
     if (kDebugMode) print('📺 [VenueDetail] _buildReviewsSection() called');
-    
+
     return StreamBuilder<List<Map<String, dynamic>>>(
       stream: _getReviewsStream(),
       builder: (context, snapshot) {
         // DEBUGGING: Print connection state on every rebuild
         final timestamp = DateTime.now().toString().split('.')[0];
-        if (kDebugMode) print('🎨 [VenueDetail] [$timestamp] StreamBuilder rebuild');
-        if (kDebugMode) print('🎨 [VenueDetail] ├─ State: ${snapshot.connectionState}');
-        if (kDebugMode) print('🎨 [VenueDetail] ├─ Has data: ${snapshot.hasData}');
-        if (kDebugMode) print('🎨 [VenueDetail] ├─ Has error: ${snapshot.hasError}');
-        
+        if (kDebugMode) {
+          print('🎨 [VenueDetail] [$timestamp] StreamBuilder rebuild');
+        }
+        if (kDebugMode) {
+          print('🎨 [VenueDetail] ├─ State: ${snapshot.connectionState}');
+        }
+        if (kDebugMode) {
+          print('🎨 [VenueDetail] ├─ Has data: ${snapshot.hasData}');
+        }
+        if (kDebugMode) {
+          print('🎨 [VenueDetail] ├─ Has error: ${snapshot.hasError}');
+        }
+
         if (snapshot.hasData) {
-          if (kDebugMode) print('🎨 [VenueDetail] └─ Data count: ${snapshot.data!.length} reviews');
+          if (kDebugMode) {
+            print(
+              '🎨 [VenueDetail] └─ Data count: ${snapshot.data!.length} reviews',
+            );
+          }
           // Cache reviews saat online agar bisa diakses offline
           if (!_isOffline &&
               snapshot.data!.isNotEmpty &&
@@ -739,7 +778,7 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
         } else {
           if (kDebugMode) print('🎨 [VenueDetail] └─ Waiting for data...');
         }
-        
+
         if (snapshot.connectionState == ConnectionState.waiting) {
           if (kDebugMode) print('⏳ [VenueDetail] Stream is waiting...');
           return const Center(
@@ -751,7 +790,9 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
         }
 
         if (snapshot.hasError) {
-          if (kDebugMode) print('❌ [VenueDetail] Stream error: ${snapshot.error}');
+          if (kDebugMode) {
+            print('❌ [VenueDetail] Stream error: ${snapshot.error}');
+          }
           return Center(
             child: Padding(
               padding: const EdgeInsets.all(40),
@@ -808,9 +849,14 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
     // Calculate actual rating from reviews
     final actualRating = reviews.isEmpty
         ? 0.0 // No reviews yet
-        : reviews.fold<double>(0, (sum, review) => sum + (review['rating'] as int)) / reviews.length;
-    final actualReviewCount = reviews.length; // Always use actual count from database
-    
+        : reviews.fold<double>(
+                0,
+                (sum, review) => sum + (review['rating'] as int),
+              ) /
+              reviews.length;
+    final actualReviewCount =
+        reviews.length; // Always use actual count from database
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -1093,16 +1139,10 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: [
-            Icon(
-              Icons.lock_outline,
-              color: AppColors.primaryDark,
-              size: 28,
-            ),
+            Icon(Icons.lock_outline, color: AppColors.primaryDark, size: 28),
             const SizedBox(width: 12),
             Text(
               'Login Diperlukan',
@@ -1130,9 +1170,7 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
               Navigator.pop(context);
               // Navigate to Sign In screen (AuthScreen)
               Navigator.of(context).pushReplacement(
-                MaterialPageRoute(
-                  builder: (context) => const AuthScreen(),
-                ),
+                MaterialPageRoute(builder: (context) => const AuthScreen()),
               );
             },
             style: ElevatedButton.styleFrom(
@@ -1152,13 +1190,22 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
     );
   }
 
+  bool get _isTrainingSoccer {
+    final name =
+        '${widget.title} ${widget.field?.venueName ?? ''} ${widget.field?.venueType ?? ''}'
+            .toLowerCase();
+    return name.contains('training soccer') ||
+        name.contains('traning soccer') ||
+        name.contains('training socer');
+  }
+
   Widget _buildFixedBottomButton() {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
+            color: Colors.black.withValues(alpha: 0.08),
             offset: const Offset(0, -4),
             blurRadius: 12,
           ),
@@ -1175,7 +1222,9 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Harga lapangan perjam',
+                    _isTrainingSoccer
+                        ? 'Tarif per Jam'
+                        : 'Harga lapangan perjam',
                     style: GoogleFonts.poppins(
                       fontSize: 12,
                       fontWeight: FontWeight.w400,
@@ -1183,9 +1232,11 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
                     ),
                   ),
                   Text(
-                    widget.price,
+                    _isTrainingSoccer
+                        ? 'Rp 1.250.000 - Rp 1.750.000 / jam'
+                        : widget.price,
                     style: GoogleFonts.poppins(
-                      fontSize: 16,
+                      fontSize: _isTrainingSoccer ? 12.5 : 16,
                       fontWeight: FontWeight.w700,
                       color: AppColors.primaryDark,
                     ),
@@ -1202,19 +1253,32 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
                     _showLoginRequiredDialog();
                     return;
                   }
-                  
+
                   // If field data available, navigate to booking confirmation
                   if (widget.field != null) {
                     // Determine the correct venueId to use
                     // Priority: widget.venueId > field.venueId > field.id (fallback)
                     // Note: Since there's no separate venues table, field ID can be used as venueId
-                    final venueIdToUse = widget.venueId ?? widget.field!.venueId ?? widget.field!.id;
-                    
-                    if (kDebugMode) print('✅ [VenueDetail] Booking with venueId: $venueIdToUse');
-                    if (kDebugMode) print('   widget.venueId: ${widget.venueId}');
-                    if (kDebugMode) print('   field.venueId: ${widget.field!.venueId}');
-                    if (kDebugMode) print('   field.id (fallback): ${widget.field!.id}');
-                    
+                    final venueIdToUse =
+                        widget.venueId ??
+                        widget.field!.venueId ??
+                        widget.field!.id;
+
+                    if (kDebugMode) {
+                      print(
+                        '✅ [VenueDetail] Booking with venueId: $venueIdToUse',
+                      );
+                    }
+                    if (kDebugMode) {
+                      print('   widget.venueId: ${widget.venueId}');
+                    }
+                    if (kDebugMode) {
+                      print('   field.venueId: ${widget.field!.venueId}');
+                    }
+                    if (kDebugMode) {
+                      print('   field.id (fallback): ${widget.field!.id}');
+                    }
+
                     Navigator.push(
                       context,
                       MaterialPageRoute(

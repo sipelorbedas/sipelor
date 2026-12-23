@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../constants/app_colors.dart';
@@ -12,6 +12,12 @@ import '../services/supabase_service.dart';
 // ─────────────────────────────────────────────────────────────────
 const int _kOpStart = 6; // 06:00
 const int _kOpEnd = 22; // 22:00  (last booking can END here)
+
+/// Kategori jadwal waktu (Siang vs Malam)
+enum ScheduleShift {
+  siang, // 06:00 - 18:00
+  malam, // 18:00 - 22:00
+}
 
 class BookingDateTimeSheet extends StatefulWidget {
   final DateTime initialDate;
@@ -49,6 +55,7 @@ class _BookingDateTimeSheetState extends State<BookingDateTimeSheet> {
   int _selectedDuration = 1; // jam (durasi per sesi)
   int _selectedDays = 1; // hari (jumlah hari booking)
   late DateTime _currentMonth;
+  ScheduleShift _selectedShift = ScheduleShift.siang;
 
   int _peopleCount = 1; // for perOrang mode
 
@@ -64,6 +71,7 @@ class _BookingDateTimeSheetState extends State<BookingDateTimeSheet> {
     super.initState();
     _selectedDate = widget.initialDate;
     _currentMonth = DateTime(_selectedDate.year, _selectedDate.month, 1);
+    _autoAdjustShiftForDate(_selectedDate);
 
     // Untuk mode durasi tetap, kunci durasi & hari langsung
     if (_bookingMode == BookingMode.perSesi ||
@@ -127,7 +135,7 @@ class _BookingDateTimeSheetState extends State<BookingDateTimeSheet> {
           )
           .subscribe((status, [error]) {
             if (mounted) {
-              setState(() => _realtimeConnected = status == 'SUBSCRIBED');
+              setState(() => _realtimeConnected = status == RealtimeSubscribeStatus.subscribed);
             }
           });
     } catch (e) {
@@ -210,21 +218,74 @@ class _BookingDateTimeSheetState extends State<BookingDateTimeSheet> {
     return (parsed != null && parsed > 0) ? parsed : 20;
   }
 
-  /// Daftar jam mulai yang valid: dari _kOpStart sampai (_kOpEnd - durasi)
-  /// Step size berdasarkan mode: perSesi menggunakan durasi sebagai step (2 jam),
-  /// mode lain menggunakan 1 jam per step
+  /// Cek apakah tanggal yang dipilih adalah hari ini
+  bool get _isToday {
+    final now = DateTime.now();
+    return _selectedDate.year == now.year &&
+        _selectedDate.month == now.month &&
+        _selectedDate.day == now.day;
+  }
+
+  /// Otomatis atur shift ke malam jika booking hari ini dan waktu sistem sudah >= 18:00
+  void _autoAdjustShiftForDate(DateTime date) {
+    final now = DateTime.now();
+    final isToday = date.year == now.year &&
+        date.month == now.month &&
+        date.day == now.day;
+    if (isToday && now.hour >= 18) {
+      _selectedShift = ScheduleShift.malam;
+    }
+  }
+
+  /// Daftar jam mulai yang valid berdasarkan shift (Siang: 06:00-18:00, Malam: 18:00-22:00)
+  /// dan disesuaikan dengan waktu sistem saat ini jika booking untuk hari ini.
   List<String> get _startTimes {
     final step = _bookingMode == BookingMode.perSesi ? _selectedDuration : 1;
-    final lastStart = _kOpEnd - _selectedDuration;
-    if (lastStart < _kOpStart) {
-      // Durasi melebihi jendela operasional — hanya satu opsi: jam paling awal
-      return ['${_kOpStart.toString().padLeft(2, '0')}:00'];
+    final now = DateTime.now();
+
+    final int shiftStart = (_selectedShift == ScheduleShift.siang) ? _kOpStart : 18;
+    final int shiftEnd = (_selectedShift == ScheduleShift.siang) ? 18 : _kOpEnd;
+    final int lastStart = shiftEnd - _selectedDuration;
+
+    if (lastStart < shiftStart) {
+      // Jika durasi melebihi jendela operasional shift
+      return ['${shiftStart.toString().padLeft(2, '0')}:00'];
     }
 
-    final count = ((lastStart - _kOpStart) ~/ step) + 1;
+    int effectiveStart = shiftStart;
+
+    // Filter berdasarkan waktu sistem jika booking untuk hari ini
+    if (_isToday) {
+      if (_selectedShift == ScheduleShift.siang) {
+        if (now.hour >= 18) {
+          // Seluruh jadwal siang hari ini sudah terlewat
+          return [];
+        }
+        if (now.hour >= 6) {
+          // Lewati jam siang yang sudah berlalu
+          effectiveStart = now.hour + 1;
+        }
+      } else {
+        // Shift Malam
+        if (now.hour >= 22) {
+          // Seluruh jadwal malam hari ini sudah terlewat
+          return [];
+        }
+        if (now.hour >= 18) {
+          // Lewati jam malam yang sudah berlalu
+          effectiveStart = now.hour + 1;
+        }
+      }
+    }
+
+    if (effectiveStart > lastStart) {
+      return [];
+    }
+
+    final count = ((lastStart - effectiveStart) ~/ step) + 1;
     return List.generate(
       count,
-      (i) => '${(_kOpStart + (i * step)).toString().padLeft(2, '0')}:00',
+      (i) => '${(effectiveStart + (i * step)).toString().padLeft(2, '0')}:00',
     );
   }
 
@@ -468,7 +529,7 @@ class _BookingDateTimeSheetState extends State<BookingDateTimeSheet> {
                           color: const Color(0xFFFFF8E1),
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
-                            color: Colors.orange.withOpacity(0.4),
+                            color: Colors.orange.withValues(alpha: 0.4),
                           ),
                         ),
                         child: Row(
@@ -534,13 +595,15 @@ class _BookingDateTimeSheetState extends State<BookingDateTimeSheet> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Jam selesai otomatis terhitung dari durasi yang dipilih',
+                      'Pilih jadwal Siang atau Malam. Jam selesai otomatis terhitung.',
                       style: GoogleFonts.mulish(
                         fontSize: 11,
                         color: AppColors.secondaryDark,
                       ),
                     ),
                     const SizedBox(height: 12),
+                    _buildShiftSelector(),
+                    const SizedBox(height: 8),
                     _buildStartTimeGrid(),
                   ] else if (_isFullDayBooking && _isLoadingBookings) ...[
                     const Center(
@@ -655,7 +718,7 @@ class _BookingDateTimeSheetState extends State<BookingDateTimeSheet> {
         color: const Color(0xFFF0F9F4),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: const Color.fromARGB(255, 0, 113, 72).withOpacity(0.4),
+          color: const Color.fromARGB(255, 0, 113, 72).withValues(alpha: 0.4),
         ),
       ),
       child: Column(
@@ -817,6 +880,7 @@ class _BookingDateTimeSheetState extends State<BookingDateTimeSheet> {
                           _selectedDate = day;
                           _selectedStartTime = null;
                           _selectedTimeSlot = null;
+                          _autoAdjustShiftForDate(day);
                         });
                         if (_isFullDayBooking) {
                           // Harian 24 jam: setelah load selesai, langsung set slot penuh
@@ -940,7 +1004,7 @@ class _BookingDateTimeSheetState extends State<BookingDateTimeSheet> {
                           0,
                           113,
                           72,
-                        ).withOpacity(0.25),
+                        ).withValues(alpha: 0.25),
                         blurRadius: 6,
                         offset: const Offset(0, 2),
                       ),
@@ -1006,7 +1070,7 @@ class _BookingDateTimeSheetState extends State<BookingDateTimeSheet> {
                             0,
                             113,
                             72,
-                          ).withOpacity(0.25),
+                          ).withValues(alpha: 0.25),
                           blurRadius: 6,
                           offset: const Offset(0, 2),
                         ),
@@ -1029,6 +1093,404 @@ class _BookingDateTimeSheetState extends State<BookingDateTimeSheet> {
     );
   }
 
+  // ── popup dialog untuk jadwal tidak tersedia ────────────────
+  void _showShiftUnavailableDialog(
+    BuildContext context, {
+    required bool isNight,
+    required String message,
+  }) {
+    final now = DateTime.now();
+    final currentTimeStr =
+        '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
+    final shiftLabel = isNight ? 'Malam' : 'Siang';
+    final icon = isNight ? Icons.nightlight_round : Icons.wb_sunny_rounded;
+    final iconColor = isNight
+        ? const Color(0xFF1A237E)
+        : const Color(0xFFF57F17);
+    final bgColor = isNight
+        ? const Color(0xFF1A237E)
+        : const Color.fromARGB(255, 245, 166, 35);
+
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        contentPadding: EdgeInsets.zero,
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Header with gradient
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(vertical: 24),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    bgColor,
+                    bgColor.withValues(alpha: 0.7),
+                  ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(20),
+                  topRight: Radius.circular(20),
+                ),
+              ),
+              child: Column(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.2),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(icon, size: 40, color: Colors.white),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Jadwal $shiftLabel Tidak Tersedia',
+                    style: GoogleFonts.mulish(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // Body
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 20, 24, 8),
+              child: Column(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: iconColor.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.access_time, size: 16, color: iconColor),
+                        const SizedBox(width: 6),
+                        Text(
+                          'Waktu saat ini: $currentTimeStr',
+                          style: GoogleFonts.mulish(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: iconColor,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    message,
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.mulish(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.secondaryDark,
+                      height: 1.5,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // Action
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
+              child: SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () => Navigator.of(ctx).pop(),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: bgColor,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    elevation: 0,
+                  ),
+                  child: Text(
+                    'Mengerti',
+                    style: GoogleFonts.mulish(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  bool get _isTrainingSoccer {
+    final name =
+        '${widget.field?.venueName ?? ''} ${widget.field?.venueType ?? ''}'
+            .toLowerCase();
+    return name.contains('training soccer') ||
+        name.contains('traning soccer') ||
+        name.contains('training socer');
+  }
+
+  // ── shift selector (Siang vs Malam) ─────────────────────────
+  Widget _buildShiftSelector() {
+    final now = DateTime.now();
+    final siangDisabled = _isToday && now.hour >= 18;
+    final malamDisabled = _isToday && now.hour >= 22;
+
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF4F6F8),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Colors.grey.shade300),
+      ),
+      child: Row(
+        children: [
+          // Tab Siang
+          Expanded(
+            child: GestureDetector(
+              onTap: siangDisabled
+                  ? () {
+                      _showShiftUnavailableDialog(
+                        context,
+                        isNight: false,
+                        message:
+                            'Pemilihan lapangan saat ini sudah memasuki waktu Malam Hari.\n\nJadwal Siang (06:00 - 17:59) hari ini sudah terlewat.\nSilakan pilih Jadwal Malam atau tanggal lain.',
+                      );
+                    }
+                  : () {
+                      if (_selectedShift != ScheduleShift.siang) {
+                        setState(() {
+                          _selectedShift = ScheduleShift.siang;
+                          _selectedStartTime = null;
+                          _selectedTimeSlot = null;
+                        });
+                      }
+                    },
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                decoration: BoxDecoration(
+                  color: _selectedShift == ScheduleShift.siang
+                      ? Colors.white
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(8),
+                  boxShadow: _selectedShift == ScheduleShift.siang
+                      ? [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.06),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
+                        ]
+                      : null,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.wb_sunny_rounded,
+                          size: 15,
+                          color: siangDisabled
+                              ? Colors.grey.shade400
+                              : (_selectedShift == ScheduleShift.siang
+                                  ? const Color.fromARGB(255, 0, 113, 72)
+                                  : Colors.grey.shade600),
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          'Siang (06.00 - 18.00)',
+                          style: GoogleFonts.mulish(
+                            fontSize: 11.5,
+                            fontWeight: _selectedShift == ScheduleShift.siang
+                                ? FontWeight.w700
+                                : FontWeight.w600,
+                            color: siangDisabled
+                                ? Colors.grey.shade400
+                                : (_selectedShift == ScheduleShift.siang
+                                    ? const Color.fromARGB(255, 0, 113, 72)
+                                    : Colors.grey.shade700),
+                          ),
+                        ),
+                        if (siangDisabled) ...[
+                          const SizedBox(width: 4),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 4,
+                              vertical: 1,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.grey.shade300,
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: Text(
+                              'Lewat',
+                              style: GoogleFonts.mulish(
+                                fontSize: 9,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.grey.shade700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    if (_isTrainingSoccer) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        'Rp 1.250.000 / jam',
+                        style: GoogleFonts.mulish(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          color: siangDisabled
+                              ? Colors.grey.shade400
+                              : (_selectedShift == ScheduleShift.siang
+                                  ? const Color.fromARGB(255, 0, 113, 72)
+                                  : const Color(0xFFE65100)),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 4),
+          // Tab Malam
+          Expanded(
+            child: GestureDetector(
+              onTap: malamDisabled
+                  ? () {
+                      _showShiftUnavailableDialog(
+                        context,
+                        isNight: true,
+                        message:
+                            'Pemilihan lapangan saat ini sudah melewati waktu Malam Hari.\n\nJadwal Malam (18:00 - 22:00) hari ini sudah berakhir.\nSilakan pilih tanggal lain.',
+                      );
+                    }
+                  : () {
+                      if (_selectedShift != ScheduleShift.malam) {
+                        setState(() {
+                          _selectedShift = ScheduleShift.malam;
+                          _selectedStartTime = null;
+                          _selectedTimeSlot = null;
+                        });
+                      }
+                    },
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                decoration: BoxDecoration(
+                  color: _selectedShift == ScheduleShift.malam
+                      ? Colors.white
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(8),
+                  boxShadow: _selectedShift == ScheduleShift.malam
+                      ? [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.06),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
+                        ]
+                      : null,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.nightlight_round,
+                          size: 15,
+                          color: malamDisabled
+                              ? Colors.grey.shade400
+                              : (_selectedShift == ScheduleShift.malam
+                                  ? const Color.fromARGB(255, 0, 113, 72)
+                                  : Colors.grey.shade600),
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          'Malam (18.00 - 22.00)',
+                          style: GoogleFonts.mulish(
+                            fontSize: 11.5,
+                            fontWeight: _selectedShift == ScheduleShift.malam
+                                ? FontWeight.w700
+                                : FontWeight.w600,
+                            color: malamDisabled
+                                ? Colors.grey.shade400
+                                : (_selectedShift == ScheduleShift.malam
+                                    ? const Color.fromARGB(255, 0, 113, 72)
+                                    : Colors.grey.shade700),
+                          ),
+                        ),
+                        if (malamDisabled) ...[
+                          const SizedBox(width: 4),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 4,
+                              vertical: 1,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.grey.shade300,
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: Text(
+                              'Lewat',
+                              style: GoogleFonts.mulish(
+                                fontSize: 9,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.grey.shade700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    if (_isTrainingSoccer) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        'Rp 1.750.000 / jam',
+                        style: GoogleFonts.mulish(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          color: malamDisabled
+                              ? Colors.grey.shade400
+                              : (_selectedShift == ScheduleShift.malam
+                                  ? const Color.fromARGB(255, 0, 113, 72)
+                                  : const Color(0xFF1565C0)),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   // ── start time grid ───────────────────────────────────────────
   Widget _buildStartTimeGrid() {
     if (_isLoadingBookings) {
@@ -1041,6 +1503,34 @@ class _BookingDateTimeSheetState extends State<BookingDateTimeSheet> {
     }
 
     final starts = _startTimes;
+
+    if (starts.isEmpty) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF9FAFB),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: Colors.grey.shade200),
+        ),
+        child: Column(
+          children: [
+            Icon(Icons.schedule, size: 30, color: Colors.grey.shade400),
+            const SizedBox(height: 8),
+            Text(
+              _selectedShift == ScheduleShift.siang
+                  ? 'Tidak ada slot waktu siang yang tersedia untuk tanggal/durasi ini.'
+                  : 'Tidak ada slot waktu malam yang tersedia untuk tanggal/durasi ini.',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.mulish(
+                fontSize: 12,
+                color: Colors.grey.shade600,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
 
     return GridView.builder(
       shrinkWrap: true,
@@ -1068,7 +1558,7 @@ class _BookingDateTimeSheetState extends State<BookingDateTimeSheet> {
           bgColor = Colors.transparent;
           borderColor = Colors.transparent;
           timeColor = Colors.white;
-          subColor = Colors.white.withOpacity(0.85);
+          subColor = Colors.white.withValues(alpha: 0.85);
         } else if (isOpdSlot) {
           bgColor = const Color(0xFFFFF8E1);
           borderColor = Colors.orange.shade400;
@@ -1094,6 +1584,7 @@ class _BookingDateTimeSheetState extends State<BookingDateTimeSheet> {
                   opdLabel: opdLabel,
                 )
               : () async {
+                  final messenger = ScaffoldMessenger.of(context);
                   // Final availability check before selecting
                   await _refreshData();
                   if (!mounted) return;
@@ -1103,7 +1594,7 @@ class _BookingDateTimeSheetState extends State<BookingDateTimeSheet> {
                       _selectedTimeSlot = '$startTime - $endTime';
                     });
                   } else {
-                    ScaffoldMessenger.of(context).showSnackBar(
+                    messenger.showSnackBar(
                       SnackBar(
                         content: const Text(
                           'Maaf, jadwal ini baru saja dipesan. Silakan pilih jam lain.',
@@ -1300,7 +1791,7 @@ class _BookingDateTimeSheetState extends State<BookingDateTimeSheet> {
         color: const Color(0xFFF0F9F4),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: const Color.fromARGB(255, 0, 113, 72).withOpacity(0.3),
+          color: const Color.fromARGB(255, 0, 113, 72).withValues(alpha: 0.3),
         ),
       ),
       child: Row(
@@ -1368,8 +1859,6 @@ class _BookingDateTimeSheetState extends State<BookingDateTimeSheet> {
   Widget _buildFixedSessionInfo() {
     final isHarian = _bookingMode == BookingMode.harian;
     final duration = _fixedSessionDuration;
-    final start = '${_kOpStart.toString().padLeft(2, '0')}:00';
-    final end = _calcEndTime(start, duration);
 
     final bool isPertandingan = (widget.field?.satuan ?? '')
         .toLowerCase()
@@ -1394,7 +1883,7 @@ class _BookingDateTimeSheetState extends State<BookingDateTimeSheet> {
         color: const Color(0xFFF0F9F4),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: const Color.fromARGB(255, 0, 113, 72).withOpacity(0.4),
+          color: const Color.fromARGB(255, 0, 113, 72).withValues(alpha: 0.4),
         ),
       ),
       child: Row(
@@ -1453,7 +1942,7 @@ class _BookingDateTimeSheetState extends State<BookingDateTimeSheet> {
       decoration: BoxDecoration(
         color: const Color(0xFFF3EFFE),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFF7C3AED).withOpacity(0.35)),
+        border: Border.all(color: const Color(0xFF7C3AED).withValues(alpha: 0.35)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1498,7 +1987,7 @@ class _BookingDateTimeSheetState extends State<BookingDateTimeSheet> {
             'Pilih tanggal di kalender. Waktu sudah ditetapkan secara otomatis.',
             style: GoogleFonts.mulish(
               fontSize: 11,
-              color: const Color(0xFF7C3AED).withOpacity(0.8),
+              color: const Color(0xFF7C3AED).withValues(alpha: 0.8),
             ),
           ),
         ],
@@ -1514,7 +2003,7 @@ class _BookingDateTimeSheetState extends State<BookingDateTimeSheet> {
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
+            color: Colors.black.withValues(alpha: 0.08),
             offset: const Offset(0, -4),
             blurRadius: 12,
           ),
@@ -1542,7 +2031,7 @@ class _BookingDateTimeSheetState extends State<BookingDateTimeSheet> {
                       0,
                       113,
                       72,
-                    ).withOpacity(0.5),
+                    ).withValues(alpha: 0.5),
                   ),
                 ),
                 child: Row(

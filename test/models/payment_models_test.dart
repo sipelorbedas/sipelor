@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/models/payment_confirmation_data.dart';
-import 'package:sipelor/models/payment_success_data.dart';
-import 'package:sipelor/models/e_ticket_data.dart';
+import 'package:sipelorbedas2026/models/payment_confirmation_data.dart';
+import 'package:sipelorbedas2026/models/payment_success_data.dart';
+import 'package:sipelorbedas2026/models/e_ticket_data.dart';
 
 void main() {
   group('PaymentStatus Enum', () {
@@ -36,7 +36,7 @@ void main() {
 
   group('PaymentConfirmationData Model', () {
     final testDeadline = DateTime(2024, 1, 10);
-    
+
     final testData = PaymentConfirmationData(
       venueName: 'Best Futsal Arena',
       fieldName: 'Field A',
@@ -155,7 +155,7 @@ void main() {
 
     test('should handle different total amounts', () {
       final amounts = [50000.0, 100000.0, 150000.0, 200000.0];
-      
+
       for (final amount in amounts) {
         final data = PaymentSuccessData(
           bookingCode: 'BK123',

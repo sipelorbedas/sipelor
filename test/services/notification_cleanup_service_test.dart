@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/services/notification_cleanup_service.dart';
+import 'package:sipelorbedas2026/services/notification_cleanup_service.dart';
 
 void main() {
   group('NotificationCleanupService', () {
@@ -23,7 +23,7 @@ void main() {
 
     test('dispose should stop cleanup service', () async {
       await NotificationCleanupService.initialize();
-      
+
       expect(NotificationCleanupService.isInitialized, isTrue);
 
       NotificationCleanupService.dispose();
@@ -55,7 +55,7 @@ void main() {
         final deletedCount = await NotificationCleanupService.manualCleanup(
           hoursOld: 48,
         );
-        
+
         // Should return a number (0 if no notifications or not connected to DB)
         expect(deletedCount, isA<int>());
         expect(deletedCount, greaterThanOrEqualTo(0));
@@ -68,7 +68,7 @@ void main() {
     test('manualCleanup uses default 24 hours when not specified', () async {
       try {
         final deletedCount = await NotificationCleanupService.manualCleanup();
-        
+
         expect(deletedCount, isA<int>());
         expect(deletedCount, greaterThanOrEqualTo(0));
       } catch (e) {
@@ -80,10 +80,10 @@ void main() {
     test('getStatistics should return statistics map', () async {
       try {
         final stats = await NotificationCleanupService.getStatistics();
-        
+
         expect(stats, isA<Map<String, dynamic>>());
         expect(stats, isNotEmpty);
-        
+
         // Should have timestamp in results
         expect(stats.containsKey('timestamp'), isTrue);
       } catch (e) {

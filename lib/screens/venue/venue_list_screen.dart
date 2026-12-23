@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../constants/app_colors.dart';
 import '../../models/field.dart';
@@ -79,7 +79,9 @@ class _VenueListScreenState extends State<VenueListScreen> {
           _filterFields();
         }
       } catch (e) {
-        if (kDebugMode) print('⚠️  [VenueList] Error online, fallback cache: $e');
+        if (kDebugMode) {
+          print('⚠️  [VenueList] Error online, fallback cache: $e');
+        }
         await _loadFieldsFromCache();
       }
     } else {
@@ -103,7 +105,11 @@ class _VenueListScreenState extends State<VenueListScreen> {
       });
     }
     if (kDebugMode) {
-      if (kDebugMode) print('📴 [VenueList] Offline mode — loaded ${fields.length} cached fields');
+      if (kDebugMode) {
+        print(
+          '📴 [VenueList] Offline mode — loaded ${fields.length} cached fields',
+        );
+      }
     }
   }
 
@@ -114,17 +120,17 @@ class _VenueListScreenState extends State<VenueListScreen> {
         if (_selectedArea != null && field.area != _selectedArea) {
           return false;
         }
-        
+
         // Filter by search query
         final query = _searchController.text.toLowerCase();
         if (query.isNotEmpty) {
           final nameMatch = field.venueName.toLowerCase().contains(query);
           final typeMatch = field.venueType.toLowerCase().contains(query);
           final areaMatch = field.area.toLowerCase().contains(query);
-          
+
           return nameMatch || typeMatch || areaMatch;
         }
-        
+
         return true;
       }).toList();
     });
@@ -211,7 +217,7 @@ class _VenueListScreenState extends State<VenueListScreen> {
                   style: GoogleFonts.mulish(fontSize: 14),
                 ),
                 const SizedBox(height: 12),
-                
+
                 // Filter Row
                 Row(
                   children: [
@@ -275,9 +281,10 @@ class _VenueListScreenState extends State<VenueListScreen> {
                         ),
                       ),
                     ),
-                    
+
                     // Clear Filter Button
-                    if (_selectedArea != null || _searchController.text.isNotEmpty) ...[
+                    if (_selectedArea != null ||
+                        _searchController.text.isNotEmpty) ...[
                       const SizedBox(width: 8),
                       TextButton.icon(
                         onPressed: _clearFilters,
@@ -290,7 +297,12 @@ class _VenueListScreenState extends State<VenueListScreen> {
                           ),
                         ),
                         style: TextButton.styleFrom(
-                          foregroundColor: const Color.fromARGB(255, 0, 113, 72),
+                          foregroundColor: const Color.fromARGB(
+                            255,
+                            0,
+                            113,
+                            72,
+                          ),
                           backgroundColor: AppColors.screenBg,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -307,7 +319,7 @@ class _VenueListScreenState extends State<VenueListScreen> {
               ],
             ),
           ),
-          
+
           // Results Count
           Container(
             width: double.infinity,
@@ -322,116 +334,142 @@ class _VenueListScreenState extends State<VenueListScreen> {
               ),
             ),
           ),
-          
+
           // Venue Grid — 2 Kolom
           Expanded(
             child: _isLoading
                 ? GridView.builder(
                     padding: const EdgeInsets.all(12),
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 12,
-                      mainAxisSpacing: 12,
-                      childAspectRatio: 0.73,
-                    ),
-                    itemCount: 6,
-                    itemBuilder: (context, index) => const SkeletonVenueCard(isFullWidth: true),
-                  )
-                : _filteredFields.isEmpty
-                    ? Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              _isOffline && _allFields.isEmpty
-                                  ? Icons.wifi_off_rounded
-                                  : Icons.search_off,
-                              size: 64,
-                              color: AppColors.secondaryDark.withOpacity(0.5),
-                            ),
-                            const SizedBox(height: 16),
-                            Text(
-                              _isOffline && _allFields.isEmpty
-                                  ? 'Data belum tersedia'
-                                  : 'Tidak ada venue ditemukan',
-                              style: GoogleFonts.mulish(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.secondaryDark,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              _isOffline && _allFields.isEmpty
-                                  ? 'Sambungkan ke internet untuk memuat venue'
-                                  : 'Coba ubah kata kunci atau filter',
-                              style: GoogleFonts.mulish(
-                                fontSize: 14,
-                                color: AppColors.secondaryDark.withOpacity(0.7),
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                          ],
-                        ),
-                      )
-                    : GridView.builder(
-                        padding: const EdgeInsets.all(12),
-                        physics: const BouncingScrollPhysics(),
-                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: 2,
                           crossAxisSpacing: 12,
                           mainAxisSpacing: 12,
                           childAspectRatio: 0.73,
                         ),
-                        itemCount: _filteredFields.length,
-                        itemBuilder: (context, index) {
-                          final field = _filteredFields[index];
-                          final imageUrl = field.imageUrls != null && field.imageUrls!.isNotEmpty
-                              ? field.imageUrls!.first
-                              : null;
+                    itemCount: 6,
+                    itemBuilder: (context, index) =>
+                        const SkeletonVenueCard(isFullWidth: true),
+                  )
+                : _filteredFields.isEmpty
+                ? Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          _isOffline && _allFields.isEmpty
+                              ? Icons.wifi_off_rounded
+                              : Icons.search_off,
+                          size: 64,
+                          color: AppColors.secondaryDark.withValues(alpha: 0.5),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          _isOffline && _allFields.isEmpty
+                              ? 'Data belum tersedia'
+                              : 'Tidak ada venue ditemukan',
+                          style: GoogleFonts.mulish(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.secondaryDark,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          _isOffline && _allFields.isEmpty
+                              ? 'Sambungkan ke internet untuk memuat venue'
+                              : 'Coba ubah kata kunci atau filter',
+                          style: GoogleFonts.mulish(
+                            fontSize: 14,
+                            color: AppColors.secondaryDark.withValues(alpha: 0.7),
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
+                  )
+                : GridView.builder(
+                    padding: const EdgeInsets.all(12),
+                    physics: const BouncingScrollPhysics(),
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 12,
+                          mainAxisSpacing: 12,
+                          childAspectRatio: 0.73,
+                        ),
+                    itemCount: _filteredFields.length,
+                    itemBuilder: (context, index) {
+                      final field = _filteredFields[index];
+                      final imageUrl =
+                          field.imageUrls != null && field.imageUrls!.isNotEmpty
+                          ? field.imageUrls!.first
+                          : null;
 
-                          return StreamBuilder<List<Map<String, dynamic>>>(
-                            stream: SupabaseService.streamReviewsByVenueId(venueId: field.id),
-                            builder: (context, reviewSnapshot) {
-                              final reviews = reviewSnapshot.data ?? [];
-                              final rating = reviews.isEmpty
-                                  ? 0.0
-                                  : reviews.fold<double>(0, (sum, review) => sum + (review['rating'] as int)) / reviews.length;
-                              final reviewCount = reviews.length;
+                      return StreamBuilder<List<Map<String, dynamic>>>(
+                        stream: SupabaseService.streamReviewsByVenueId(
+                          venueId: field.id,
+                        ),
+                        builder: (context, reviewSnapshot) {
+                          final reviews = reviewSnapshot.data ?? [];
+                          final rating = reviews.isEmpty
+                              ? 0.0
+                              : reviews.fold<double>(
+                                      0,
+                                      (sum, review) =>
+                                          sum + (review['rating'] as int),
+                                    ) /
+                                    reviews.length;
+                          final reviewCount = reviews.length;
 
-                              return VenueCard(
-                                key: ValueKey(field.id),
-                                imagePath: imageUrl ?? 'assets/images/stadium_jalak_harupat.jpg',
-                                title: field.venueName,
-                                address: field.area,
-                                rating: rating,
-                                reviewCount: reviewCount,
-                                price: 'Rp. ${_formatPriceNumber(field.pricePerHour)}',
-                                venueType: field.venueType,
-                                satuan: field.satuan ?? 'per jam',
-                                venue: null,
-                                fields: [field],
-                                venueId: field.id,
-                                latitude: field.latitude ?? -6.996321,
-                                longitude: field.longitude ?? 107.529595,
-                                isFullWidth: true,
-                                customImageHeight: 120.0, // Lebih compact untuk grid 2 kolom
-                              );
-                            },
+                          final isSoccer = _isTrainingSoccer(field);
+                          final displayPrice = isSoccer
+                              ? 'Rp. 1.250.000 - 1.750.000'
+                              : 'Rp. ${_formatPriceNumber(field.pricePerHour)}';
+
+                          return VenueCard(
+                            key: ValueKey(field.id),
+                            imagePath:
+                                imageUrl ??
+                                'assets/images/stadium_jalak_harupat.jpg',
+                            title: field.venueName,
+                            address: field.area,
+                            rating: rating,
+                            reviewCount: reviewCount,
+                            price: displayPrice,
+                            venueType: field.venueType,
+                            satuan: field.satuan ?? 'per jam',
+                            venue: null,
+                            fields: [field],
+                            venueId: field.id,
+                            latitude: field.latitude ?? -6.996321,
+                            longitude: field.longitude ?? 107.529595,
+                            isFullWidth: true,
+                            customImageHeight:
+                                120.0, // Lebih compact untuk grid 2 kolom
                           );
                         },
-                      ),
+                      );
+                    },
+                  ),
           ),
         ],
       ),
     );
   }
 
+  bool _isTrainingSoccer(Field field) {
+    final name = '${field.venueName} ${field.venueType}'.toLowerCase();
+    return name.contains('training soccer') ||
+        name.contains('traning soccer') ||
+        name.contains('training socer');
+  }
+
   String _formatPriceNumber(int price) {
     final priceStr = price.toString();
     final buffer = StringBuffer();
     var count = 0;
-    
+
     for (var i = priceStr.length - 1; i >= 0; i--) {
       if (count > 0 && count % 3 == 0) {
         buffer.write('.');
@@ -439,7 +477,7 @@ class _VenueListScreenState extends State<VenueListScreen> {
       buffer.write(priceStr[i]);
       count++;
     }
-    
+
     return buffer.toString().split('').reversed.join('');
   }
 }

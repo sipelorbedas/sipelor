@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../constants/app_colors.dart';
 import '../../services/security_event_notification_service.dart';
@@ -25,10 +25,9 @@ class _SecurityNotificationSettingsScreenState
 
   Future<void> _loadPreferences() async {
     setState(() => _isLoading = true);
-    
-    final prefs =
-        await SecurityEventNotificationService.getAllPreferences();
-    
+
+    final prefs = await SecurityEventNotificationService.getAllPreferences();
+
     setState(() {
       _preferences = prefs;
       _isLoading = false;
@@ -40,7 +39,8 @@ class _SecurityNotificationSettingsScreenState
       type,
       value,
     );
-    
+    if (!mounted) return;
+
     setState(() {
       _preferences[type] = value;
     });
@@ -88,10 +88,7 @@ class _SecurityNotificationSettingsScreenState
                   decoration: BoxDecoration(
                     color: Colors.blue.shade50,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: Colors.blue.shade200,
-                      width: 1,
-                    ),
+                    border: Border.all(color: Colors.blue.shade200, width: 1),
                   ),
                   child: Row(
                     children: [
@@ -114,7 +111,7 @@ class _SecurityNotificationSettingsScreenState
                     ],
                   ),
                 ),
-                
+
                 const SizedBox(height: 24),
 
                 // Security event notification toggles
@@ -122,10 +119,12 @@ class _SecurityNotificationSettingsScreenState
                   final isEnabled = _preferences[type] ?? true;
                   final displayName =
                       SecurityEventNotificationService.getEventTypeDisplayName(
-                          type);
+                        type,
+                      );
                   final description =
                       SecurityEventNotificationService.getEventTypeDescription(
-                          type);
+                        type,
+                      );
 
                   return Container(
                     margin: const EdgeInsets.only(bottom: 16),
@@ -133,13 +132,10 @@ class _SecurityNotificationSettingsScreenState
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: Colors.grey.shade200,
-                        width: 1,
-                      ),
+                      border: Border.all(color: Colors.grey.shade200, width: 1),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.03),
+                          color: Colors.black.withValues(alpha: 0.03),
                           blurRadius: 8,
                           offset: const Offset(0, 2),
                         ),
@@ -152,7 +148,7 @@ class _SecurityNotificationSettingsScreenState
                           width: 48,
                           height: 48,
                           decoration: BoxDecoration(
-                            color: _getEventTypeColor(type).withOpacity(0.1),
+                            color: _getEventTypeColor(type).withValues(alpha: 0.1),
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
@@ -161,9 +157,9 @@ class _SecurityNotificationSettingsScreenState
                             size: 24,
                           ),
                         ),
-                        
+
                         const SizedBox(width: 16),
-                        
+
                         // Text
                         Expanded(
                           child: Column(
@@ -189,14 +185,19 @@ class _SecurityNotificationSettingsScreenState
                             ],
                           ),
                         ),
-                        
+
                         const SizedBox(width: 12),
-                        
+
                         // Switch
                         Switch(
                           value: isEnabled,
                           onChanged: (value) => _updatePreference(type, value),
-                          activeThumbColor: const Color.fromARGB(255, 0, 113, 72),
+                          activeThumbColor: const Color.fromARGB(
+                            255,
+                            0,
+                            113,
+                            72,
+                          ),
                         ),
                       ],
                     ),
@@ -211,10 +212,7 @@ class _SecurityNotificationSettingsScreenState
                   decoration: BoxDecoration(
                     color: Colors.orange.shade50,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: Colors.orange.shade200,
-                      width: 1,
-                    ),
+                    border: Border.all(color: Colors.orange.shade200, width: 1),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

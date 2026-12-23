@@ -33,14 +33,12 @@ class RevenueAnalytics {
   });
 
   String get formattedPeriod => DateFormat('MMMM yyyy').format(period);
-  
-  double get conversionRate => totalBookings > 0 
-      ? (confirmedBookings / totalBookings) * 100 
-      : 0.0;
 
-  double get cancellationRate => totalBookings > 0
-      ? (cancelledBookings / totalBookings) * 100
-      : 0.0;
+  double get conversionRate =>
+      totalBookings > 0 ? (confirmedBookings / totalBookings) * 100 : 0.0;
+
+  double get cancellationRate =>
+      totalBookings > 0 ? (cancelledBookings / totalBookings) * 100 : 0.0;
 }
 
 /// Daily revenue breakdown

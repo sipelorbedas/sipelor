@@ -1,4 +1,7 @@
-import 'package:flutter/material.dart';
+import 'dart:io' show Platform;
+
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -8,15 +11,16 @@ import '../../constants/app_colors.dart';
 import '../../screens/venue/venue_list_screen.dart';
 import '../../utils/optimized_image.dart';
 
+/// True jika platform saat ini mendukung speech_to_text.
+/// Windows tidak didukung karena masalah kompatibilitas library native.
+bool get _isSpeechSupported =>
+    !kIsWeb && !Platform.isWindows;
+
 class HomeHeader extends StatefulWidget {
   final String userName;
   final String? avatarUrl;
 
-  const HomeHeader({
-    super.key,
-    required this.userName,
-    this.avatarUrl,
-  });
+  const HomeHeader({super.key, required this.userName, this.avatarUrl});
 
   @override
   State<HomeHeader> createState() => _HomeHeaderState();
@@ -34,6 +38,9 @@ class _HomeHeaderState extends State<HomeHeader> {
   }
 
   Future<void> _initSpeech() async {
+    // Platform tidak mendukung speech_to_text (mis. Windows)
+    if (!_isSpeechSupported) return;
+
     // Request microphone permission at runtime before initializing speech
     final micStatus = await Permission.microphone.request();
     if (!micStatus.isGranted) {
@@ -67,6 +74,18 @@ class _HomeHeaderState extends State<HomeHeader> {
   }
 
   Future<void> _startVoiceSearch() async {
+    // Fitur pencarian suara tidak tersedia di Windows
+    if (!_isSpeechSupported) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Pencarian suara tidak tersedia di platform ini.'),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      return;
+    }
+
     // If not yet available, try to initialize again (user may have just granted permission)
     if (!_speechAvailable) {
       await _initSpeech();
@@ -75,11 +94,12 @@ class _HomeHeaderState extends State<HomeHeader> {
     if (!_speechAvailable) {
       if (!mounted) return;
       final micStatus = await Permission.microphone.status;
+      if (!mounted) return;
       final message = micStatus.isPermanentlyDenied
           ? 'Izin mikrofon ditolak. Aktifkan di Pengaturan > Aplikasi > SIPELOR BEDAS.'
           : micStatus.isDenied
-              ? 'Izin mikrofon diperlukan untuk pencarian suara.'
-              : 'Pencarian suara tidak tersedia di perangkat ini.';
+          ? 'Izin mikrofon diperlukan untuk pencarian suara.'
+          : 'Pencarian suara tidak tersedia di perangkat ini.';
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -119,9 +139,11 @@ class _HomeHeaderState extends State<HomeHeader> {
           }
         }
       },
-      localeId: 'id_ID',
-      listenFor: const Duration(seconds: 10),
-      pauseFor: const Duration(seconds: 3),
+      listenOptions: SpeechListenOptions(
+        localeId: 'id_ID',
+        listenFor: const Duration(seconds: 10),
+        pauseFor: const Duration(seconds: 3),
+      ),
     );
   }
 
@@ -221,7 +243,10 @@ class _HomeHeaderState extends State<HomeHeader> {
               const SizedBox(height: 15),
               // Search Bar
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 22,
+                  vertical: 12,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.searchBarBg,
                   borderRadius: BorderRadius.circular(10),
@@ -236,7 +261,7 @@ class _HomeHeaderState extends State<HomeHeader> {
                         width: 19,
                         height: 18,
                         colorFilter: ColorFilter.mode(
-                          Colors.black.withOpacity(0.74),
+                          Colors.black.withValues(alpha: 0.74),
                           BlendMode.srcIn,
                         ),
                       ),
@@ -274,7 +299,7 @@ class _HomeHeaderState extends State<HomeHeader> {
                                 width: 24,
                                 height: 24,
                                 colorFilter: ColorFilter.mode(
-                                  Colors.black.withOpacity(0.74),
+                                  Colors.black.withValues(alpha: 0.74),
                                   BlendMode.srcIn,
                                 ),
                               ),
@@ -313,7 +338,8 @@ class _ListeningSheet extends StatelessWidget {
             tween: Tween(begin: 0.9, end: 1.1),
             duration: const Duration(milliseconds: 700),
             curve: Curves.easeInOut,
-            builder: (_, scale, child) => Transform.scale(scale: scale, child: child),
+            builder: (_, scale, child) =>
+                Transform.scale(scale: scale, child: child),
             child: Container(
               width: 72,
               height: 72,

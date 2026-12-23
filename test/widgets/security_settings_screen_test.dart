@@ -7,12 +7,16 @@ void main() {
       expect(true, true);
     });
 
-    testWidgets('shows biometric authentication toggle', (WidgetTester tester) async {
+    testWidgets('shows biometric authentication toggle', (
+      WidgetTester tester,
+    ) async {
       // TODO: Test biometric toggle
       expect(true, true);
     });
 
-    testWidgets('enables/disables biometric login', (WidgetTester tester) async {
+    testWidgets('enables/disables biometric login', (
+      WidgetTester tester,
+    ) async {
       // TODO: Test toggle functionality
       expect(true, true);
     });

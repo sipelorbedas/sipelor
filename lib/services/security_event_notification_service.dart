@@ -6,7 +6,7 @@ import 'audit_service.dart';
 import 'encrypted_preferences_service.dart';
 
 /// Service for tracking and notifying users about security events
-/// 
+///
 /// Security events include:
 /// - Login from new device/location
 /// - Password changes
@@ -19,9 +19,9 @@ class SecurityEventNotificationService {
   static final _encryptedPrefs = EncryptedPreferencesService();
 
   // Keys for tracking
-  static const String _lastLoginDeviceKey = 'last_login_device';
+  static const String lastLoginDeviceKey = 'last_login_device';
   static const String _knownDevicesKey = 'known_devices';
-  static const String _lastLoginLocationKey = 'last_login_location';
+  static const String lastLoginLocationKey = 'last_login_location';
   static const String _failedLoginCountKey = 'failed_login_count';
   static const String _failedLoginTimestampKey = 'failed_login_timestamp';
 
@@ -37,9 +37,11 @@ class SecurityEventNotificationService {
   static Future<void> initialize() async {
     try {
       await _encryptedPrefs.initialize();
-      
+
       // Set default preferences if not set
-      final hasLoginNotif = await _encryptedPrefs.containsKey(_notifyLoginNewDeviceKey);
+      final hasLoginNotif = await _encryptedPrefs.containsKey(
+        _notifyLoginNewDeviceKey,
+      );
       if (!hasLoginNotif) {
         await setNotificationPreference(SecurityEventType.loginNewDevice, true);
         await setNotificationPreference(SecurityEventType.passwordChange, true);
@@ -72,12 +74,15 @@ class SecurityEventNotificationService {
   static Future<bool> isKnownDevice() async {
     try {
       final currentDevice = await _getCurrentDeviceId();
-      final knownDevices = await _encryptedPrefs.getStringList(_knownDevicesKey) ?? [];
-      
+      final knownDevices =
+          await _encryptedPrefs.getStringList(_knownDevicesKey) ?? [];
+
       return knownDevices.contains(currentDevice);
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [SecurityEventNotif] Error checking known device: $e');
+        if (kDebugMode) {
+          print('❌ [SecurityEventNotif] Error checking known device: $e');
+        }
       }
       return false; // Assume unknown on error for security
     }
@@ -87,19 +92,24 @@ class SecurityEventNotificationService {
   static Future<void> registerDevice() async {
     try {
       final currentDevice = await _getCurrentDeviceId();
-      final knownDevices = await _encryptedPrefs.getStringList(_knownDevicesKey) ?? [];
-      
+      final knownDevices =
+          await _encryptedPrefs.getStringList(_knownDevicesKey) ?? [];
+
       if (!knownDevices.contains(currentDevice)) {
         knownDevices.add(currentDevice);
         await _encryptedPrefs.setStringList(_knownDevicesKey, knownDevices);
-        
+
         if (kDebugMode) {
-          if (kDebugMode) print('✅ [SecurityEventNotif] Device registered: $currentDevice');
+          if (kDebugMode) {
+            print('✅ [SecurityEventNotif] Device registered: $currentDevice');
+          }
         }
       }
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [SecurityEventNotif] Error registering device: $e');
+        if (kDebugMode) {
+          print('❌ [SecurityEventNotif] Error registering device: $e');
+        }
       }
     }
   }
@@ -118,24 +128,27 @@ class SecurityEventNotificationService {
   }) async {
     try {
       final isKnown = await isKnownDevice();
-      
+
       if (!isKnown) {
         // New device login
         if (kDebugMode) {
-          if (kDebugMode) print('🆕 [SecurityEventNotif] Login from new device detected');
+          if (kDebugMode) {
+            print('🆕 [SecurityEventNotif] Login from new device detected');
+          }
         }
-        
+
         await _sendNotification(
           userId: userId,
           eventType: SecurityEventType.loginNewDevice,
           title: '🔐 Login dari Perangkat Baru',
-          message: 'Akun Anda baru saja login dari perangkat baru. Jika bukan Anda, segera ubah password.',
+          message:
+              'Akun Anda baru saja login dari perangkat baru. Jika bukan Anda, segera ubah password.',
           data: {
             'event_type': 'login_new_device',
             'timestamp': DateTime.now().toIso8601String(),
           },
         );
-        
+
         // Register this device
         await registerDevice();
       }
@@ -153,7 +166,9 @@ class SecurityEventNotificationService {
       );
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [SecurityEventNotif] Error tracking login: $e');
+        if (kDebugMode) {
+          print('❌ [SecurityEventNotif] Error tracking login: $e');
+        }
       }
     }
   }
@@ -165,14 +180,17 @@ class SecurityEventNotificationService {
   }) async {
     try {
       if (kDebugMode) {
-        if (kDebugMode) print('🔑 [SecurityEventNotif] Password change detected');
+        if (kDebugMode) {
+          print('🔑 [SecurityEventNotif] Password change detected');
+        }
       }
 
       await _sendNotification(
         userId: userId,
         eventType: SecurityEventType.passwordChange,
         title: '🔐 Password Diubah',
-        message: 'Password akun Anda telah diubah. Jika bukan Anda, segera hubungi support.',
+        message:
+            'Password akun Anda telah diubah. Jika bukan Anda, segera hubungi support.',
         data: {
           'event_type': 'password_change',
           'timestamp': DateTime.now().toIso8601String(),
@@ -192,7 +210,9 @@ class SecurityEventNotificationService {
       );
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [SecurityEventNotif] Error tracking password change: $e');
+        if (kDebugMode) {
+          print('❌ [SecurityEventNotif] Error tracking password change: $e');
+        }
       }
     }
   }
@@ -234,20 +254,20 @@ class SecurityEventNotificationService {
       );
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [SecurityEventNotif] Error tracking email change: $e');
+        if (kDebugMode) {
+          print('❌ [SecurityEventNotif] Error tracking email change: $e');
+        }
       }
     }
   }
 
   /// Track failed login attempts
-  static Future<void> trackFailedLogin({
-    required String email,
-  }) async {
+  static Future<void> trackFailedLogin({required String email}) async {
     try {
       // Get current count
       final count = await _encryptedPrefs.getInt(_failedLoginCountKey) ?? 0;
       final newCount = count + 1;
-      
+
       await _encryptedPrefs.setInt(_failedLoginCountKey, newCount);
       await _encryptedPrefs.setString(
         _failedLoginTimestampKey,
@@ -255,7 +275,11 @@ class SecurityEventNotificationService {
       );
 
       if (kDebugMode) {
-        if (kDebugMode) print('⚠️  [SecurityEventNotif] Failed login attempt #$newCount for: $email');
+        if (kDebugMode) {
+          print(
+            '⚠️  [SecurityEventNotif] Failed login attempt #$newCount for: $email',
+          );
+        }
       }
 
       // Send notification after 5 failed attempts
@@ -267,7 +291,8 @@ class SecurityEventNotificationService {
             userId: user.id,
             eventType: SecurityEventType.failedLogins,
             title: '⚠️  Percobaan Login Gagal',
-            message: 'Ada $newCount percobaan login gagal pada akun Anda. Pertimbangkan untuk mengubah password.',
+            message:
+                'Ada $newCount percobaan login gagal pada akun Anda. Pertimbangkan untuk mengubah password.',
             data: {
               'event_type': 'failed_logins',
               'count': newCount.toString(),
@@ -292,7 +317,9 @@ class SecurityEventNotificationService {
       );
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [SecurityEventNotif] Error tracking failed login: $e');
+        if (kDebugMode) {
+          print('❌ [SecurityEventNotif] Error tracking failed login: $e');
+        }
       }
     }
   }
@@ -303,7 +330,11 @@ class SecurityEventNotificationService {
       await _encryptedPrefs.setInt(_failedLoginCountKey, 0);
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [SecurityEventNotif] Error resetting failed login count: $e');
+        if (kDebugMode) {
+          print(
+            '❌ [SecurityEventNotif] Error resetting failed login count: $e',
+          );
+        }
       }
     }
   }
@@ -323,7 +354,8 @@ class SecurityEventNotificationService {
         userId: userId,
         eventType: SecurityEventType.payment,
         title: '💰 Pembayaran Terkonfirmasi',
-        message: 'Pembayaran sebesar Rp ${amount.toStringAsFixed(0)} telah dikonfirmasi.',
+        message:
+            'Pembayaran sebesar Rp ${amount.toStringAsFixed(0)} telah dikonfirmasi.',
         data: {
           'event_type': 'payment',
           'booking_id': bookingId,
@@ -333,7 +365,9 @@ class SecurityEventNotificationService {
       );
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [SecurityEventNotif] Error tracking payment: $e');
+        if (kDebugMode) {
+          print('❌ [SecurityEventNotif] Error tracking payment: $e');
+        }
       }
     }
   }
@@ -348,7 +382,9 @@ class SecurityEventNotificationService {
   }) async {
     try {
       if (kDebugMode) {
-        if (kDebugMode) print('📋 [SecurityEventNotif] Booking status changed: $newStatus');
+        if (kDebugMode) {
+          print('📋 [SecurityEventNotif] Booking status changed: $newStatus');
+        }
       }
 
       // Log to audit for security tracking
@@ -364,7 +400,9 @@ class SecurityEventNotificationService {
       );
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [SecurityEventNotif] Error tracking booking status: $e');
+        if (kDebugMode) {
+          print('❌ [SecurityEventNotif] Error tracking booking status: $e');
+        }
       }
     }
   }
@@ -382,10 +420,14 @@ class SecurityEventNotificationService {
     try {
       // Check if user has enabled this notification type
       final isEnabled = await getNotificationPreference(eventType);
-      
+
       if (!isEnabled) {
         if (kDebugMode) {
-          if (kDebugMode) print('ℹ️  [SecurityEventNotif] Notification disabled by user: $eventType');
+          if (kDebugMode) {
+            print(
+              'ℹ️  [SecurityEventNotif] Notification disabled by user: $eventType',
+            );
+          }
         }
         return;
       }
@@ -400,11 +442,15 @@ class SecurityEventNotificationService {
       );
 
       if (kDebugMode) {
-        if (kDebugMode) print('✅ [SecurityEventNotif] Notification sent: $eventType');
+        if (kDebugMode) {
+          print('✅ [SecurityEventNotif] Notification sent: $eventType');
+        }
       }
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [SecurityEventNotif] Error sending notification: $e');
+        if (kDebugMode) {
+          print('❌ [SecurityEventNotif] Error sending notification: $e');
+        }
       }
     }
   }
@@ -412,13 +458,17 @@ class SecurityEventNotificationService {
   // ==================== User Preferences ====================
 
   /// Get notification preference for event type
-  static Future<bool> getNotificationPreference(SecurityEventType eventType) async {
+  static Future<bool> getNotificationPreference(
+    SecurityEventType eventType,
+  ) async {
     try {
       final key = _getPreferenceKey(eventType);
       return await _encryptedPrefs.getBool(key) ?? true; // Default: enabled
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [SecurityEventNotif] Error getting preference: $e');
+        if (kDebugMode) {
+          print('❌ [SecurityEventNotif] Error getting preference: $e');
+        }
       }
       return true; // Default to enabled for security
     }
@@ -432,13 +482,19 @@ class SecurityEventNotificationService {
     try {
       final key = _getPreferenceKey(eventType);
       await _encryptedPrefs.setBool(key, enabled);
-      
+
       if (kDebugMode) {
-        if (kDebugMode) print('✅ [SecurityEventNotif] Preference updated: $eventType = $enabled');
+        if (kDebugMode) {
+          print(
+            '✅ [SecurityEventNotif] Preference updated: $eventType = $enabled',
+          );
+        }
       }
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [SecurityEventNotif] Error setting preference: $e');
+        if (kDebugMode) {
+          print('❌ [SecurityEventNotif] Error setting preference: $e');
+        }
       }
     }
   }
@@ -446,11 +502,11 @@ class SecurityEventNotificationService {
   /// Get all notification preferences
   static Future<Map<SecurityEventType, bool>> getAllPreferences() async {
     final Map<SecurityEventType, bool> preferences = {};
-    
+
     for (final type in SecurityEventType.values) {
       preferences[type] = await getNotificationPreference(type);
     }
-    
+
     return preferences;
   }
 

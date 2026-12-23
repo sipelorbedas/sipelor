@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/constants/app_colors.dart';
+import 'package:sipelorbedas2026/constants/app_colors.dart';
 
 void main() {
   group('AppColors', () {

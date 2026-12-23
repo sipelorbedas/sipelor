@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 
@@ -29,7 +29,7 @@ class UploadProofSection extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -47,7 +47,7 @@ class UploadProofSection extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          
+
           // Upload area
           GestureDetector(
             onTap: onSelectFile,
@@ -68,7 +68,9 @@ class UploadProofSection extends StatelessWidget {
                   Icon(
                     hasFile ? Icons.insert_drive_file : Icons.upload_file,
                     size: 48,
-                    color: hasFile ? AppColors.primaryYellow : AppColors.primaryDark.withOpacity(0.5),
+                    color: hasFile
+                        ? AppColors.primaryYellow
+                        : AppColors.primaryDark.withValues(alpha: 0.5),
                   ),
                   const SizedBox(height: 8),
                   Text(
@@ -93,7 +95,7 @@ class UploadProofSection extends StatelessWidget {
               ),
             ),
           ),
-          
+
           if (hasFile) ...[
             const SizedBox(height: 12),
             SizedBox(

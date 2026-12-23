@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../screens/auth/auth_screen.dart';
 
@@ -15,10 +15,7 @@ class GuestLoginBanner extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.blue.shade50,
         border: Border(
-          bottom: BorderSide(
-            color: Colors.blue.shade200,
-            width: 1,
-          ),
+          bottom: BorderSide(color: Colors.blue.shade200, width: 1),
         ),
       ),
       child: Row(
@@ -43,9 +40,7 @@ class GuestLoginBanner extends StatelessWidget {
             onPressed: () {
               // Navigate to Sign In screen
               Navigator.of(context).pushReplacement(
-                MaterialPageRoute(
-                  builder: (context) => const AuthScreen(),
-                ),
+                MaterialPageRoute(builder: (context) => const AuthScreen()),
               );
             },
             style: TextButton.styleFrom(

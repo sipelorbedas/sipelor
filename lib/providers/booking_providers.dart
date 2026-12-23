@@ -1,5 +1,5 @@
 /// Riverpod providers for booking-related functionality
-/// 
+///
 /// This file contains all providers for booking services and repositories
 library;
 
@@ -27,36 +27,46 @@ final bookingRepositoryProvider = Provider<IBookingRepository>((ref) {
 // ==================== State Providers ====================
 
 /// Provider for fetching user bookings
-final userBookingsProvider = FutureProvider.family<List<Booking>, String>(
-  (ref, userId) async {
-    final repository = ref.watch(bookingRepositoryProvider);
-    return repository.getUserBookings(userId);
-  },
-);
+final userBookingsProvider = FutureProvider.family<List<Booking>, String>((
+  ref,
+  userId,
+) async {
+  final repository = ref.watch(bookingRepositoryProvider);
+  return repository.getUserBookings(userId);
+});
 
 /// Provider for fetching a single booking by ID
-final bookingByIdProvider = FutureProvider.family<Booking?, String>(
-  (ref, bookingId) async {
-    final repository = ref.watch(bookingRepositoryProvider);
-    return repository.getBookingById(bookingId);
-  },
-);
+final bookingByIdProvider = FutureProvider.family<Booking?, String>((
+  ref,
+  bookingId,
+) async {
+  final repository = ref.watch(bookingRepositoryProvider);
+  return repository.getBookingById(bookingId);
+});
 
 /// Provider for bookings by status
-final bookingsByStatusProvider = FutureProvider.family<List<Booking>, ({String userId, String status})>(
-  (ref, params) async {
-    final repository = ref.watch(bookingRepositoryProvider);
-    return repository.getBookingsByStatus(params.userId, params.status);
-  },
-);
+final bookingsByStatusProvider =
+    FutureProvider.family<List<Booking>, ({String userId, String status})>((
+      ref,
+      params,
+    ) async {
+      final repository = ref.watch(bookingRepositoryProvider);
+      return repository.getBookingsByStatus(params.userId, params.status);
+    });
 
 /// Provider for bookings by date range
-final bookingsByDateRangeProvider = FutureProvider.family<List<Booking>, ({String userId, DateTime start, DateTime end})>(
-  (ref, params) async {
-    final repository = ref.watch(bookingRepositoryProvider);
-    return repository.getBookingsByDateRange(params.userId, params.start, params.end);
-  },
-);
+final bookingsByDateRangeProvider =
+    FutureProvider.family<
+      List<Booking>,
+      ({String userId, DateTime start, DateTime end})
+    >((ref, params) async {
+      final repository = ref.watch(bookingRepositoryProvider);
+      return repository.getBookingsByDateRange(
+        params.userId,
+        params.start,
+        params.end,
+      );
+    });
 
 // ==================== Notifier Providers ====================
 
@@ -65,7 +75,8 @@ class BookingNotifier extends StateNotifier<AsyncValue<List<Booking>>> {
   final IBookingRepository _repository;
   final String _userId;
 
-  BookingNotifier(this._repository, this._userId) : super(const AsyncValue.loading()) {
+  BookingNotifier(this._repository, this._userId)
+    : super(const AsyncValue.loading()) {
     loadBookings();
   }
 
@@ -103,9 +114,12 @@ class BookingNotifier extends StateNotifier<AsyncValue<List<Booking>>> {
 }
 
 /// Provider for booking notifier
-final bookingNotifierProvider = StateNotifierProvider.family<BookingNotifier, AsyncValue<List<Booking>>, String>(
-  (ref, userId) {
-    final repository = ref.watch(bookingRepositoryProvider);
-    return BookingNotifier(repository, userId);
-  },
-);
+final bookingNotifierProvider =
+    StateNotifierProvider.family<
+      BookingNotifier,
+      AsyncValue<List<Booking>>,
+      String
+    >((ref, userId) {
+      final repository = ref.watch(bookingRepositoryProvider);
+      return BookingNotifier(repository, userId);
+    });

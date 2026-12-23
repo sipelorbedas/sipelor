@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../constants/app_colors.dart';
@@ -11,10 +11,7 @@ import 'dart:async';
 class BookingDetailScreen extends StatefulWidget {
   final Booking booking;
 
-  const BookingDetailScreen({
-    super.key,
-    required this.booking,
-  });
+  const BookingDetailScreen({super.key, required this.booking});
 
   @override
   State<BookingDetailScreen> createState() => _BookingDetailScreenState();
@@ -43,7 +40,9 @@ class _BookingDetailScreenState extends State<BookingDetailScreen>
   void _onTabChanged() {
     if (_tabController.index == 1) {
       // Switched to Review tab, reload review
-      if (kDebugMode) print('📱 [BookingDetail] Switched to Review tab, reloading review...');
+      if (kDebugMode) {
+        print('📱 [BookingDetail] Switched to Review tab, reloading review...');
+      }
       _loadReview();
     }
   }
@@ -77,7 +76,11 @@ class _BookingDetailScreenState extends State<BookingDetailScreen>
             },
           });
         });
-        if (kDebugMode) print('🔄 [BookingDetail] Booking refreshed from DB: status=${_currentBooking.status.value}, payment_status=${_currentBooking.paymentStatus.value}');
+        if (kDebugMode) {
+          print(
+            '🔄 [BookingDetail] Booking refreshed from DB: status=${_currentBooking.status.value}, payment_status=${_currentBooking.paymentStatus.value}',
+          );
+        }
       }
     } catch (e) {
       if (kDebugMode) print('⚠️ [BookingDetail] Error refreshing booking: $e');
@@ -86,7 +89,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen>
 
   void _subscribeToBookingUpdates() {
     final supabase = Supabase.instance.client;
-    
+
     _bookingSubscription = supabase
         .channel('booking_${widget.booking.id}')
         .onPostgresChanges(
@@ -99,8 +102,10 @@ class _BookingDetailScreenState extends State<BookingDetailScreen>
             value: widget.booking.id,
           ),
           callback: (payload) {
-            if (kDebugMode) print('🔄 [BookingDetail] Booking updated: ${payload.newRecord}');
-            
+            if (kDebugMode) {
+              print('🔄 [BookingDetail] Booking updated: ${payload.newRecord}');
+            }
+
             if (mounted) {
               setState(() {
                 // Update the current booking with new data
@@ -114,11 +119,12 @@ class _BookingDetailScreenState extends State<BookingDetailScreen>
                   },
                 });
               });
-              
+
               // Show snackbar notification for payment status changes
               // Compare against _currentBooking (not the original widget.booking) to detect incremental changes
               if (payload.newRecord['payment_status'] != null &&
-                  payload.newRecord['payment_status'] != _currentBooking.paymentStatus.value) {
+                  payload.newRecord['payment_status'] !=
+                      _currentBooking.paymentStatus.value) {
                 final newStatus = PaymentStatus.fromString(
                   payload.newRecord['payment_status'] as String,
                 );
@@ -142,25 +148,37 @@ class _BookingDetailScreenState extends State<BookingDetailScreen>
   Future<void> _loadReview() async {
     setState(() => _isLoadingReview = true);
     try {
-      if (kDebugMode) print('🔍 [BookingDetail] Loading review for booking ID: ${widget.booking.id}');
-      if (kDebugMode) print('🔍 [BookingDetail] Booking code: ${widget.booking.bookingId}');
-      
+      if (kDebugMode) {
+        print(
+          '🔍 [BookingDetail] Loading review for booking ID: ${widget.booking.id}',
+        );
+      }
+      if (kDebugMode) {
+        print('🔍 [BookingDetail] Booking code: ${widget.booking.bookingId}');
+      }
+
       final review = await SupabaseService.fetchReviewByBookingId(
         bookingId: widget.booking.id,
       );
-      
+
       if (kDebugMode) print('🔍 [BookingDetail] Review data received: $review');
-      
+
       if (mounted) {
         setState(() {
           _review = review;
           _isLoadingReview = false;
         });
-        
+
         if (review != null) {
-          if (kDebugMode) print('✅ [BookingDetail] Review loaded successfully - Rating: ${review['rating']}');
+          if (kDebugMode) {
+            print(
+              '✅ [BookingDetail] Review loaded successfully - Rating: ${review['rating']}',
+            );
+          }
         } else {
-          if (kDebugMode) print('ℹ️ [BookingDetail] No review found for this booking');
+          if (kDebugMode) {
+            print('ℹ️ [BookingDetail] No review found for this booking');
+          }
         }
       }
     } catch (e) {
@@ -199,7 +217,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen>
           indicatorColor: Colors.white,
           indicatorWeight: 3,
           labelColor: Colors.white,
-          unselectedLabelColor: Colors.white.withOpacity(0.6),
+          unselectedLabelColor: Colors.white.withValues(alpha: 0.6),
           labelStyle: GoogleFonts.mulish(
             fontSize: 14,
             fontWeight: FontWeight.w700,
@@ -216,10 +234,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen>
       ),
       body: TabBarView(
         controller: _tabController,
-        children: [
-          _buildDetailTab(),
-          _buildReviewTab(),
-        ],
+        children: [_buildDetailTab(), _buildReviewTab()],
       ),
     );
   }
@@ -228,185 +243,190 @@ class _BookingDetailScreenState extends State<BookingDetailScreen>
     return RefreshIndicator(
       onRefresh: _refreshBooking,
       child: SingleChildScrollView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Booking ID Card
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [
-                  Color.fromARGB(255, 0, 113, 72),
-                  Color.fromARGB(255, 0, 117, 164),
-                ],
-              ),
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color.fromARGB(255, 0, 113, 72).withOpacity(0.3),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: Column(
-              children: [
-                Text(
-                  'Kode Booking',
-                  style: GoogleFonts.mulish(
-                    fontSize: 12,
-                    color: Colors.white.withOpacity(0.9),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  _currentBooking.bookingId,
-                  style: GoogleFonts.mulish(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
-                    letterSpacing: 2,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                _buildStatusBadge(_currentBooking.status),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 24),
-
-          // Booking Information
-          _buildSectionTitle('Informasi Pemesanan'),
-          const SizedBox(height: 12),
-          _buildInfoCard([
-            _buildInfoRow(
-              Icons.event,
-              'Tanggal',
-              _formatDate(_currentBooking.bookingDate),
-            ),
-            const Divider(height: 24),
-            _buildInfoRow(
-              Icons.access_time,
-              'Waktu',
-              '${_currentBooking.startTime} - ${_currentBooking.endTime}',
-            ),
-            const Divider(height: 24),
-            _buildInfoRow(
-              Icons.schedule,
-              'Durasi',
-              '${_currentBooking.durationHours} jam',
-            ),
-          ]),
-
-          const SizedBox(height: 24),
-
-          // Venue Information
-          _buildSectionTitle('Informasi Venue'),
-          const SizedBox(height: 12),
-          _buildInfoCard([
-            _buildInfoRow(
-              Icons.sports_soccer,
-              'Venue',
-              _currentBooking.venueName ?? 'Venue',
-            ),
-            const Divider(height: 24),
-            _buildInfoRow(
-              Icons.location_on,
-              'Lapangan',
-              _currentBooking.fieldArea ??
-                  'Lapangan ${_extractFieldNumber(_currentBooking.fieldId)}',
-            ),
-            const Divider(height: 24),
-            _buildInfoRow(
-              Icons.category,
-              'Jenis',
-              _currentBooking.venueType ?? 'Jenis Venue',
-            ),
-          ]),
-
-          const SizedBox(height: 24),
-
-          // Payment Information
-          _buildSectionTitle('Informasi Pembayaran'),
-          const SizedBox(height: 12),
-          _buildInfoCard([
-            _buildInfoRow(
-              Icons.payments,
-              'Total Pembayaran',
-              PaymentFormatters.formatCurrency(
-                _currentBooking.totalAmount.toDouble(),
-              ),
-              valueStyle: GoogleFonts.mulish(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: const Color.fromARGB(255, 0, 113, 72),
-              ),
-            ),
-            const Divider(height: 24),
-            _buildInfoRow(
-              Icons.check_circle,
-              'Status Pembayaran',
-              _currentBooking.paymentStatus.displayName,
-            ),
-          ]),
-
-          // Notes if available
-          if (_currentBooking.notes != null &&
-              _currentBooking.notes!.isNotEmpty) ...[
-            const SizedBox(height: 24),
-            _buildSectionTitle('Catatan'),
-            const SizedBox(height: 12),
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Booking ID Card
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
+                gradient: const LinearGradient(
+                  colors: [
+                    Color.fromARGB(255, 0, 113, 72),
+                    Color.fromARGB(255, 0, 117, 164),
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(16),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
+                    color: const Color.fromARGB(
+                      255,
+                      0,
+                      113,
+                      72,
+                    ).withValues(alpha: 0.3),
                     blurRadius: 10,
-                    offset: const Offset(0, 2),
+                    offset: const Offset(0, 4),
                   ),
                 ],
               ),
-              child: Text(
-                _currentBooking.notes!,
-                style: GoogleFonts.mulish(
-                  fontSize: 14,
-                  color: AppColors.primaryDark,
-                  height: 1.5,
-                ),
+              child: Column(
+                children: [
+                  Text(
+                    'Kode Booking',
+                    style: GoogleFonts.mulish(
+                      fontSize: 12,
+                      color: Colors.white.withValues(alpha: 0.9),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    _currentBooking.bookingId,
+                    style: GoogleFonts.mulish(
+                      fontSize: 28,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                      letterSpacing: 2,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  _buildStatusBadge(_currentBooking.status),
+                ],
               ),
             ),
+
+            const SizedBox(height: 24),
+
+            // Booking Information
+            _buildSectionTitle('Informasi Pemesanan'),
+            const SizedBox(height: 12),
+            _buildInfoCard([
+              _buildInfoRow(
+                Icons.event,
+                'Tanggal',
+                _formatDate(_currentBooking.bookingDate),
+              ),
+              const Divider(height: 24),
+              _buildInfoRow(
+                Icons.access_time,
+                'Waktu',
+                '${_currentBooking.startTime} - ${_currentBooking.endTime}',
+              ),
+              const Divider(height: 24),
+              _buildInfoRow(
+                Icons.schedule,
+                'Durasi',
+                '${_currentBooking.durationHours} jam',
+              ),
+            ]),
+
+            const SizedBox(height: 24),
+
+            // Venue Information
+            _buildSectionTitle('Informasi Venue'),
+            const SizedBox(height: 12),
+            _buildInfoCard([
+              _buildInfoRow(
+                Icons.sports_soccer,
+                'Venue',
+                _currentBooking.venueName ?? 'Venue',
+              ),
+              const Divider(height: 24),
+              _buildInfoRow(
+                Icons.location_on,
+                'Lapangan',
+                _currentBooking.fieldArea ??
+                    'Lapangan ${_extractFieldNumber(_currentBooking.fieldId)}',
+              ),
+              const Divider(height: 24),
+              _buildInfoRow(
+                Icons.category,
+                'Jenis',
+                _currentBooking.venueType ?? 'Jenis Venue',
+              ),
+            ]),
+
+            const SizedBox(height: 24),
+
+            // Payment Information
+            _buildSectionTitle('Informasi Pembayaran'),
+            const SizedBox(height: 12),
+            _buildInfoCard([
+              _buildInfoRow(
+                Icons.payments,
+                'Total Pembayaran',
+                PaymentFormatters.formatCurrency(
+                  _currentBooking.totalAmount.toDouble(),
+                ),
+                valueStyle: GoogleFonts.mulish(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: const Color.fromARGB(255, 0, 113, 72),
+                ),
+              ),
+              const Divider(height: 24),
+              _buildInfoRow(
+                Icons.check_circle,
+                'Status Pembayaran',
+                _currentBooking.paymentStatus.displayName,
+              ),
+            ]),
+
+            // Notes if available
+            if (_currentBooking.notes != null &&
+                _currentBooking.notes!.isNotEmpty) ...[
+              const SizedBox(height: 24),
+              _buildSectionTitle('Catatan'),
+              const SizedBox(height: 12),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.05),
+                      blurRadius: 10,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Text(
+                  _currentBooking.notes!,
+                  style: GoogleFonts.mulish(
+                    fontSize: 14,
+                    color: AppColors.primaryDark,
+                    height: 1.5,
+                  ),
+                ),
+              ),
+            ],
+
+            const SizedBox(height: 24),
+
+            // Timestamps
+            _buildSectionTitle('Informasi Tambahan'),
+            const SizedBox(height: 12),
+            _buildInfoCard([
+              _buildInfoRow(
+                Icons.schedule,
+                'Dibuat pada',
+                _formatDateTime(_currentBooking.createdAt),
+              ),
+              const Divider(height: 24),
+              _buildInfoRow(
+                Icons.update,
+                'Terakhir diupdate',
+                _formatDateTime(_currentBooking.updatedAt),
+              ),
+            ]),
           ],
-
-          const SizedBox(height: 24),
-
-          // Timestamps
-          _buildSectionTitle('Informasi Tambahan'),
-          const SizedBox(height: 12),
-          _buildInfoCard([
-            _buildInfoRow(
-              Icons.schedule,
-              'Dibuat pada',
-              _formatDateTime(_currentBooking.createdAt),
-            ),
-            const Divider(height: 24),
-            _buildInfoRow(
-              Icons.update,
-              'Terakhir diupdate',
-              _formatDateTime(_currentBooking.updatedAt),
-            ),
-          ]),
-        ],
-      ),
-    ), // closes SingleChildScrollView
+        ),
+      ), // closes SingleChildScrollView
     ); // closes RefreshIndicator
   }
 
@@ -429,13 +449,13 @@ class _BookingDetailScreenState extends State<BookingDetailScreen>
                         ),
                       )
                     : _review != null
-                        ? _buildReviewContent()
-                        : _buildNoReviewContent(),
+                    ? _buildReviewContent()
+                    : _buildNoReviewContent(),
               ],
             ),
           ),
         ),
-        
+
         // Floating refresh button
         Positioned(
           bottom: 16,
@@ -444,7 +464,9 @@ class _BookingDetailScreenState extends State<BookingDetailScreen>
             mini: true,
             backgroundColor: const Color.fromARGB(255, 0, 113, 72),
             onPressed: () {
-              if (kDebugMode) print('🔄 [BookingDetail] Manual refresh triggered');
+              if (kDebugMode) {
+                print('🔄 [BookingDetail] Manual refresh triggered');
+              }
               _loadReview();
             },
             child: const Icon(Icons.refresh, color: Colors.white),
@@ -473,7 +495,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen>
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFFFFA726).withOpacity(0.3),
+                color: const Color(0xFFFFA726).withValues(alpha: 0.3),
                 blurRadius: 10,
                 offset: const Offset(0, 4),
               ),
@@ -481,17 +503,13 @@ class _BookingDetailScreenState extends State<BookingDetailScreen>
           ),
           child: Column(
             children: [
-              const Icon(
-                Icons.star,
-                color: Colors.white,
-                size: 48,
-              ),
+              const Icon(Icons.star, color: Colors.white, size: 48),
               const SizedBox(height: 12),
               Text(
                 'Rating Anda',
                 style: GoogleFonts.mulish(
                   fontSize: 14,
-                  color: Colors.white.withOpacity(0.9),
+                  color: Colors.white.withValues(alpha: 0.9),
                 ),
               ),
               const SizedBox(height: 8),
@@ -535,7 +553,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen>
               borderRadius: BorderRadius.circular(12),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.05),
+                  color: Colors.black.withValues(alpha: 0.05),
                   blurRadius: 10,
                   offset: const Offset(0, 2),
                 ),
@@ -588,7 +606,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen>
             borderRadius: BorderRadius.circular(12),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.05),
+                color: Colors.black.withValues(alpha: 0.05),
                 blurRadius: 10,
                 offset: const Offset(0, 2),
               ),
@@ -625,11 +643,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen>
           ),
           child: Row(
             children: [
-              Icon(
-                Icons.check_circle,
-                color: Colors.green.shade700,
-                size: 24,
-              ),
+              Icon(Icons.check_circle, color: Colors.green.shade700, size: 24),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
@@ -743,15 +757,13 @@ class _BookingDetailScreenState extends State<BookingDetailScreen>
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
         ],
       ),
-      child: Column(
-        children: children,
-      ),
+      child: Column(children: children),
     );
   }
 
@@ -765,11 +777,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen>
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(
-          icon,
-          size: 20,
-          color: const Color.fromARGB(255, 0, 113, 72),
-        ),
+        Icon(icon, size: 20, color: const Color.fromARGB(255, 0, 113, 72)),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
@@ -785,7 +793,8 @@ class _BookingDetailScreenState extends State<BookingDetailScreen>
               const SizedBox(height: 4),
               Text(
                 value,
-                style: valueStyle ??
+                style:
+                    valueStyle ??
                     GoogleFonts.mulish(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,

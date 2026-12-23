@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../constants/app_colors.dart';
 import '../../services/auto_logout_service.dart';
@@ -35,7 +35,7 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
       final available = await BiometricAuthService.isBiometricAvailable();
       final enabled = await BiometricAuthService.isBiometricEnabled();
       final typeName = await BiometricAuthService.getBiometricTypeName();
-      
+
       if (mounted) {
         setState(() {
           _biometricAvailable = available;
@@ -85,35 +85,35 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
           _buildSectionTitle('Password & Login'),
           const SizedBox(height: 12),
           _buildPasswordCard(),
-          
+
           const SizedBox(height: 24),
-          
+
           // Biometric Section
           _buildSectionTitle('Autentikasi Biometrik'),
           const SizedBox(height: 12),
           _buildBiometricCard(),
-          
+
           const SizedBox(height: 24),
-          
+
           // Auto Logout Section
           _buildSectionTitle('Auto Logout'),
           const SizedBox(height: 12),
           _buildAutoLogoutCard(),
-          
+
           const SizedBox(height: 24),
-          
+
           // Security Notifications Section
           _buildSectionTitle('Notifikasi Keamanan'),
           const SizedBox(height: 12),
           _buildSecurityNotificationsCard(),
-          
+
           const SizedBox(height: 24),
-          
+
           // Security Education Section
           _buildSectionTitle('Edukasi Keamanan'),
           const SizedBox(height: 12),
           _buildSecurityEducationCard(),
-          
+
           const SizedBox(height: 20),
         ],
       ),
@@ -138,7 +138,7 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 5),
           ),
@@ -152,13 +152,6 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
             subtitle: 'Ganti password akun Anda',
             onTap: _showChangePasswordDialog,
           ),
-          const Divider(height: 1, indent: 68),
-          _buildMenuItem(
-            icon: Icons.vpn_key_outlined,
-            title: 'Forgot Password',
-            subtitle: 'Reset password melalui email',
-            onTap: _showForgotPasswordDialog,
-          ),
         ],
       ),
     );
@@ -171,7 +164,7 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 5),
           ),
@@ -184,7 +177,7 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: const Color.fromARGB(255, 0, 113, 72).withOpacity(0.1),
+                color: const Color.fromARGB(255, 0, 113, 72).withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: const Icon(
@@ -211,8 +204,8 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
                     _isCheckingBiometric
                         ? 'Memeriksa ketersediaan...'
                         : (_biometricAvailable
-                            ? 'Gunakan $_biometricTypeName untuk login'
-                            : 'Tidak tersedia di perangkat ini'),
+                              ? 'Gunakan $_biometricTypeName untuk login'
+                              : 'Tidak tersedia di perangkat ini'),
                     style: GoogleFonts.mulish(
                       fontSize: 13,
                       fontWeight: FontWeight.w400,
@@ -248,7 +241,7 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 5),
           ),
@@ -264,7 +257,7 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: const Color.fromARGB(255, 0, 113, 72).withOpacity(0.1),
+                  color: const Color.fromARGB(255, 0, 113, 72).withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(
@@ -317,7 +310,7 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 5),
           ),
@@ -340,7 +333,7 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: Colors.orange.withOpacity(0.1),
+                  color: Colors.orange.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(
@@ -393,7 +386,7 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 5),
           ),
@@ -403,9 +396,7 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
         onTap: () {
           Navigator.push(
             context,
-            MaterialPageRoute(
-              builder: (context) => const SecurityTipsScreen(),
-            ),
+            MaterialPageRoute(builder: (context) => const SecurityTipsScreen()),
           );
         },
         borderRadius: BorderRadius.circular(16),
@@ -416,7 +407,7 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: Colors.blue.withOpacity(0.1),
+                  color: Colors.blue.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(
@@ -478,7 +469,7 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: const Color.fromARGB(255, 0, 113, 72).withOpacity(0.1),
+                color: const Color.fromARGB(255, 0, 113, 72).withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(
@@ -548,7 +539,12 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: const Color.fromARGB(255, 0, 113, 72).withOpacity(0.1),
+                      color: const Color.fromARGB(
+                        255,
+                        0,
+                        113,
+                        72,
+                      ).withValues(alpha: 0.1),
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
@@ -624,7 +620,9 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
                         prefixIcon: const Icon(Icons.lock_outline),
                         suffixIcon: IconButton(
                           icon: Icon(
-                            obscureOld ? Icons.visibility_off : Icons.visibility,
+                            obscureOld
+                                ? Icons.visibility_off
+                                : Icons.visibility,
                           ),
                           onPressed: () {
                             setDialogState(() => obscureOld = !obscureOld);
@@ -649,8 +647,11 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
                       enabled: !isLoading,
                       onChanged: (value) {
                         setDialogState(() {
-                          passwordStrength = PasswordValidator.getStrength(value);
-                          passwordStrengthLabel = PasswordValidator.getStrengthLabel(value);
+                          passwordStrength = PasswordValidator.getStrength(
+                            value,
+                          );
+                          passwordStrengthLabel =
+                              PasswordValidator.getStrengthLabel(value);
                         });
                       },
                       decoration: InputDecoration(
@@ -659,7 +660,9 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
                         prefixIcon: const Icon(Icons.vpn_key),
                         suffixIcon: IconButton(
                           icon: Icon(
-                            obscureNew ? Icons.visibility_off : Icons.visibility,
+                            obscureNew
+                                ? Icons.visibility_off
+                                : Icons.visibility,
                           ),
                           onPressed: () {
                             setDialogState(() => obscureNew = !obscureNew);
@@ -688,10 +691,10 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
                               color: passwordStrength <= 1
                                   ? Colors.red
                                   : passwordStrength == 2
-                                      ? Colors.orange
-                                      : passwordStrength == 3
-                                          ? Colors.blue
-                                          : Colors.green,
+                                  ? Colors.orange
+                                  : passwordStrength == 3
+                                  ? Colors.blue
+                                  : Colors.green,
                               minHeight: 4,
                             ),
                           ),
@@ -704,10 +707,10 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
                               color: passwordStrength <= 1
                                   ? Colors.red
                                   : passwordStrength == 2
-                                      ? Colors.orange
-                                      : passwordStrength == 3
-                                          ? Colors.blue
-                                          : Colors.green,
+                                  ? Colors.orange
+                                  : passwordStrength == 3
+                                  ? Colors.blue
+                                  : Colors.green,
                             ),
                           ),
                         ],
@@ -724,10 +727,14 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
                         prefixIcon: const Icon(Icons.check_circle_outline),
                         suffixIcon: IconButton(
                           icon: Icon(
-                            obscureConfirm ? Icons.visibility_off : Icons.visibility,
+                            obscureConfirm
+                                ? Icons.visibility_off
+                                : Icons.visibility,
                           ),
                           onPressed: () {
-                            setDialogState(() => obscureConfirm = !obscureConfirm);
+                            setDialogState(
+                              () => obscureConfirm = !obscureConfirm,
+                            );
                           },
                         ),
                         border: OutlineInputBorder(
@@ -747,7 +754,9 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
               ),
               actions: [
                 TextButton(
-                  onPressed: isLoading ? null : () => Navigator.of(context).pop(),
+                  onPressed: isLoading
+                      ? null
+                      : () => Navigator.of(context).pop(),
                   child: Text(
                     'Batal',
                     style: GoogleFonts.mulish(
@@ -758,35 +767,42 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
                   ),
                 ),
                 ElevatedButton(
-                  onPressed: isLoading ? null : () async {
-                    setDialogState(() => isLoading = true);
-                    
-                    final error = await PasswordService.changePassword(
-                      oldPassword: oldPasswordController.text,
-                      newPassword: newPasswordController.text,
-                      confirmPassword: confirmPasswordController.text,
-                    );
-                    
-                    if (mounted) {
-                      Navigator.of(context).pop();
-                      
-                      if (error == null) {
-                        _showSuccessSnackBar(
-                          'Password berhasil diubah. Semua sesi lain telah diakhiri.'
-                        );
-                      } else {
-                        _showErrorSnackBar(error);
-                      }
-                    }
-                  },
+                  onPressed: isLoading
+                      ? null
+                      : () async {
+                          setDialogState(() => isLoading = true);
+
+                          final error = await PasswordService.changePassword(
+                            oldPassword: oldPasswordController.text,
+                            newPassword: newPasswordController.text,
+                            confirmPassword: confirmPasswordController.text,
+                          );
+
+                          if (mounted) {
+                            if (context.mounted) {
+                              Navigator.of(context).pop();
+                            }
+
+                            if (error == null) {
+                              _showSuccessSnackBar(
+                                'Password berhasil diubah. Semua sesi lain telah diakhiri.',
+                              );
+                            } else {
+                              _showErrorSnackBar(error);
+                            }
+                          }
+                        },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: isLoading 
-                        ? Colors.grey 
+                    backgroundColor: isLoading
+                        ? Colors.grey
                         : const Color.fromARGB(255, 0, 113, 72),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 12,
+                    ),
                     elevation: 0,
                   ),
                   child: isLoading
@@ -795,7 +811,9 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
                           width: 20,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              Colors.white,
+                            ),
                           ),
                         )
                       : Text(
@@ -815,147 +833,8 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
     );
   }
 
-  void _showForgotPasswordDialog() {
-    final emailController = TextEditingController();
-    bool isLoading = false;
-
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return StatefulBuilder(
-          builder: (context, setDialogState) {
-            return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          title: Column(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: const Color.fromARGB(255, 0, 113, 72).withOpacity(0.1),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.email_outlined,
-                  size: 40,
-                  color: Color.fromARGB(255, 0, 113, 72),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Reset Password',
-                style: GoogleFonts.mulish(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.primaryDark,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Masukkan email Anda untuk menerima link reset password',
-                style: GoogleFonts.mulish(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w400,
-                  color: AppColors.secondaryDark,
-                ),
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
-          content: TextField(
-            controller: emailController,
-            keyboardType: TextInputType.emailAddress,
-            enabled: !isLoading,
-            decoration: InputDecoration(
-              labelText: 'Email',
-              labelStyle: GoogleFonts.mulish(),
-              prefixIcon: const Icon(Icons.email_outlined),
-              hintText: 'contoh@email.com',
-              hintStyle: GoogleFonts.mulish(
-                color: Colors.grey.shade400,
-              ),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(
-                  color: Color.fromARGB(255, 0, 113, 72),
-                  width: 2,
-                ),
-              ),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: isLoading ? null : () => Navigator.of(context).pop(),
-              child: Text(
-                'Batal',
-                style: GoogleFonts.mulish(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  color: isLoading ? Colors.grey : AppColors.secondaryDark,
-                ),
-              ),
-            ),
-            ElevatedButton(
-              onPressed: isLoading ? null : () async {
-                setDialogState(() => isLoading = true);
-                
-                final error = await PasswordService.requestPasswordReset(
-                  email: emailController.text,
-                );
-                
-                if (mounted) {
-                  Navigator.of(context).pop();
-                  
-                  if (error == null) {
-                    _showSuccessSnackBar(
-                      'Link reset password telah dikirim ke email Anda (jika terdaftar).'
-                    );
-                  } else {
-                    _showErrorSnackBar(error);
-                  }
-                }
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: isLoading 
-                    ? Colors.grey 
-                    : const Color.fromARGB(255, 0, 113, 72),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                elevation: 0,
-              ),
-              child: isLoading
-                  ? const SizedBox(
-                      height: 20,
-                      width: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                      ),
-                    )
-                  : Text(
-                      'Kirim Link',
-                      style: GoogleFonts.mulish(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
-                    ),
-            ),
-          ],
-            );
-          },
-        );
-      },
-    );
-  }
-
   Future<void> _enableBiometric() async {
+    // Trigger analyzer re-evaluation
     // Check if biometric is actually available
     final available = await BiometricAuthService.isBiometricAvailable();
     if (!available) {
@@ -967,7 +846,8 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
 
     // First authenticate with biometric to make sure it works
     final authenticated = await BiometricAuthService.authenticate(
-      reason: 'Verifikasi $_biometricTypeName untuk mengaktifkan login biometrik',
+      reason:
+          'Verifikasi $_biometricTypeName untuk mengaktifkan login biometrik',
     );
 
     if (!authenticated) {
@@ -987,19 +867,18 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
     }
 
     // Show dialog to enter password for security
+    if (!mounted) return;
     final passwordController = TextEditingController();
     final result = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Column(
           children: [
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: const Color.fromARGB(255, 0, 113, 72).withOpacity(0.1),
+                color: const Color.fromARGB(255, 0, 113, 72).withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: const Icon(
@@ -1037,9 +916,7 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
             labelText: 'Password',
             labelStyle: GoogleFonts.mulish(),
             prefixIcon: const Icon(Icons.lock_outline),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: const BorderSide(
@@ -1095,9 +972,10 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
 
     try {
       // Get username from user metadata or email
-      final username = currentUser.userMetadata?['username'] as String? ?? 
-                      currentUser.email?.split('@')[0] ?? 
-                      '';
+      final username =
+          currentUser.userMetadata?['username'] as String? ??
+          currentUser.email?.split('@')[0] ??
+          '';
 
       // Save credentials
       await BiometricAuthService.enableBiometric(
@@ -1119,7 +997,7 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
   Future<void> _disableBiometric() async {
     try {
       await BiometricAuthService.disableBiometric();
-      
+
       if (mounted) {
         setState(() => _biometricEnabled = false);
         _showSuccessSnackBar('Login $_biometricTypeName dinonaktifkan');
@@ -1139,7 +1017,11 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
       {'label': '30 menit', 'value': '30 menit', 'icon': Icons.timer_outlined},
       {'label': '1 jam', 'value': '1 jam', 'icon': Icons.schedule_outlined},
       {'label': '2 jam', 'value': '2 jam', 'icon': Icons.schedule_outlined},
-      {'label': 'Tidak Pernah', 'value': 'Tidak Pernah', 'icon': Icons.all_inclusive},
+      {
+        'label': 'Tidak Pernah',
+        'value': 'Tidak Pernah',
+        'icon': Icons.all_inclusive,
+      },
     ];
 
     showModalBottomSheet(
@@ -1168,13 +1050,21 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 16,
+                ),
                 child: Row(
                   children: [
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: const Color.fromARGB(255, 0, 113, 72).withOpacity(0.1),
+                        color: const Color.fromARGB(
+                          255,
+                          0,
+                          113,
+                          72,
+                        ).withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: const Icon(
@@ -1217,13 +1107,13 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
                   itemBuilder: (context, index) {
                     final option = logoutOptions[index];
                     final isSelected = _autoLogoutDuration == option['value'];
-                    
+
                     return InkWell(
                       onTap: () {
                         setState(() {
                           _autoLogoutDuration = option['value'] as String;
                         });
-                        
+
                         // Enable or disable auto logout based on selection
                         if (option['value'] == 'Tidak Pernah') {
                           _autoLogoutService.setEnabled(false);
@@ -1234,14 +1124,22 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
                             'Auto logout diatur ke ${option['label']}',
                           );
                         }
-                        
+
                         Navigator.pop(context);
                       },
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 16,
+                        ),
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? const Color.fromARGB(255, 0, 113, 72).withOpacity(0.05)
+                              ? const Color.fromARGB(
+                                  255,
+                                  0,
+                                  113,
+                                  72,
+                                ).withValues(alpha: 0.05)
                               : Colors.transparent,
                         ),
                         child: Row(
@@ -1250,7 +1148,12 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
                                 color: isSelected
-                                    ? const Color.fromARGB(255, 0, 113, 72).withOpacity(0.1)
+                                    ? const Color.fromARGB(
+                                        255,
+                                        0,
+                                        113,
+                                        72,
+                                      ).withValues(alpha: 0.1)
                                     : Colors.grey.shade100,
                                 borderRadius: BorderRadius.circular(10),
                               ),
@@ -1268,7 +1171,9 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
                                 option['label'] as String,
                                 style: GoogleFonts.mulish(
                                   fontSize: 15,
-                                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                                  fontWeight: isSelected
+                                      ? FontWeight.w600
+                                      : FontWeight.w500,
                                   color: isSelected
                                       ? const Color.fromARGB(255, 0, 113, 72)
                                       : AppColors.primaryDark,
@@ -1317,9 +1222,7 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
         ),
         backgroundColor: const Color.fromARGB(255, 0, 113, 72),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         margin: const EdgeInsets.all(16),
         duration: const Duration(seconds: 3),
       ),
@@ -1347,9 +1250,7 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
         ),
         backgroundColor: Colors.red.shade600,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         margin: const EdgeInsets.all(16),
         duration: const Duration(seconds: 3),
       ),

@@ -51,9 +51,7 @@ class TournamentService {
   // ── Tournament Sports ──────────────────────────────────────────
 
   /// Fetch all cabang olahraga for a given tournament.
-  static Future<List<TournamentSport>> fetchSports(
-    String tournamentId,
-  ) async {
+  static Future<List<TournamentSport>> fetchSports(String tournamentId) async {
     try {
       final response = await _client
           .from('tournament_sports')
@@ -146,7 +144,9 @@ class TournamentService {
       if (response == null) return null;
       return TournamentTeam.fromJson(response);
     } catch (e) {
-      if (kDebugMode) print('❌ [TournamentService] checkExistingRegistration: $e');
+      if (kDebugMode) {
+        print('❌ [TournamentService] checkExistingRegistration: $e');
+      }
       return null;
     }
   }
@@ -250,16 +250,14 @@ class TournamentService {
       final nextPhase = phaseNext[phase]!;
 
       // Sort current-phase matches by matchNumber for stable relative indexing.
-      final phaseMatches = resolved.values
-          .where((m) => m.phase == phase)
-          .toList()
-        ..sort((a, b) => a.matchNumber.compareTo(b.matchNumber));
+      final phaseMatches =
+          resolved.values.where((m) => m.phase == phase).toList()
+            ..sort((a, b) => a.matchNumber.compareTo(b.matchNumber));
 
       // Sort next-phase matches by matchNumber for stable target lookup.
-      final nextPhaseMatches = resolved.values
-          .where((m) => m.phase == nextPhase)
-          .toList()
-        ..sort((a, b) => a.matchNumber.compareTo(b.matchNumber));
+      final nextPhaseMatches =
+          resolved.values.where((m) => m.phase == nextPhase).toList()
+            ..sort((a, b) => a.matchNumber.compareTo(b.matchNumber));
 
       if (nextPhaseMatches.isEmpty) continue;
 
@@ -297,13 +295,16 @@ class TournamentService {
         .toList();
     if (thirdPlaceList.isNotEmpty) {
       var tp = thirdPlaceList.first;
-      final semis = resolved.values
-          .where((m) =>
-              m.phase == 'semifinal' &&
-              m.status == 'completed' &&
-              m.winnerId != null)
-          .toList()
-        ..sort((a, b) => a.matchNumber.compareTo(b.matchNumber));
+      final semis =
+          resolved.values
+              .where(
+                (m) =>
+                    m.phase == 'semifinal' &&
+                    m.status == 'completed' &&
+                    m.winnerId != null,
+              )
+              .toList()
+            ..sort((a, b) => a.matchNumber.compareTo(b.matchNumber));
 
       for (int i = 0; i < semis.length && i < 2; i++) {
         final sf = semis[i];
@@ -340,9 +341,7 @@ class TournamentService {
   // ── Standings ──────────────────────────────────────────────────
 
   /// Fetch klasemen for a given sport, ordered by points desc.
-  static Future<List<TournamentStanding>> fetchStandings(
-    String sportId,
-  ) async {
+  static Future<List<TournamentStanding>> fetchStandings(String sportId) async {
     try {
       final response = await _client
           .from('tournament_standings')

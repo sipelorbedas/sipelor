@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../constants/app_colors.dart';
 import '../constants/app_text_styles.dart';
@@ -73,7 +73,7 @@ class _CustomInputFieldState extends State<CustomInputField> {
         ? AppColors.lightInputBg
         : AppColors.inputBg;
     final borderColor = widget.isLightTheme
-        ? AppColors.darkLabelText.withOpacity(0.2)
+        ? AppColors.darkLabelText.withValues(alpha: 0.2)
         : AppColors.inputBg;
     final iconColor = widget.isLightTheme
         ? AppColors.darkLabelText
@@ -88,10 +88,7 @@ class _CustomInputFieldState extends State<CustomInputField> {
           decoration: BoxDecoration(
             color: bgColor,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: borderColor,
-              width: 1,
-            ),
+            border: Border.all(color: borderColor, width: 1),
           ),
           child: TextFormField(
             controller: widget.controller,
@@ -101,11 +98,12 @@ class _CustomInputFieldState extends State<CustomInputField> {
             keyboardType: widget.keyboardType,
             decoration: InputDecoration(
               hintText: widget.placeholder,
-              hintStyle: inputStyle.copyWith(
-                color: iconColor.withOpacity(0.6),
-              ),
+              hintStyle: inputStyle.copyWith(color: iconColor.withValues(alpha: 0.6)),
               border: InputBorder.none,
-              contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 12,
+              ),
               prefixIcon: widget.iconPath != null
                   ? Padding(
                       padding: EdgeInsets.all(12),
@@ -127,15 +125,15 @@ class _CustomInputFieldState extends State<CustomInputField> {
                             ),
                     )
                   : widget.materialIcon != null
-                      ? Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: Icon(
-                            widget.materialIcon!,
-                            size: 20,
-                            color: iconColor,
-                          ),
-                        )
-                      : null,
+                  ? Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Icon(
+                        widget.materialIcon!,
+                        size: 20,
+                        color: iconColor,
+                      ),
+                    )
+                  : null,
               suffixIcon: widget.isPassword
                   ? GestureDetector(
                       onTap: () {
@@ -155,7 +153,9 @@ class _CustomInputFieldState extends State<CustomInputField> {
                     )
                   : null,
             ),
-            onChanged: widget.showPasswordStrength ? (_) => setState(() {}) : null,
+            onChanged: widget.showPasswordStrength
+                ? (_) => setState(() {})
+                : null,
           ),
         ),
         if (widget.showPasswordStrength && widget.controller != null)

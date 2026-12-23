@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -37,14 +37,16 @@ class _BupatiCupScreenState extends State<BupatiCupScreen> {
       final msg = t.status == 'draft'
           ? 'Pendaftaran belum dibuka oleh admin.'
           : t.status == 'ongoing'
-              ? 'Turnamen sedang berlangsung, pendaftaran sudah ditutup.'
-              : 'Pendaftaran tidak tersedia.';
+          ? 'Turnamen sedang berlangsung, pendaftaran sudah ditutup.'
+          : 'Pendaftaran tidak tersedia.';
       ScaffoldMessenger.of(ctx).showSnackBar(
         SnackBar(
           content: Text(msg, style: GoogleFonts.mulish()),
           backgroundColor: _cupAmber,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
         ),
       );
       return;
@@ -53,10 +55,15 @@ class _BupatiCupScreenState extends State<BupatiCupScreen> {
     if (user == null) {
       ScaffoldMessenger.of(ctx).showSnackBar(
         SnackBar(
-          content: Text('Login terlebih dahulu untuk mendaftar', style: GoogleFonts.mulish()),
+          content: Text(
+            'Login terlebih dahulu untuk mendaftar',
+            style: GoogleFonts.mulish(),
+          ),
           backgroundColor: const Color(0xFFF44336),
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
         ),
       );
       return;
@@ -64,21 +71,25 @@ class _BupatiCupScreenState extends State<BupatiCupScreen> {
 
     // Fetch sports dulu
     final sports = await TournamentService.fetchSports(t.id);
-    if (!mounted) return;
+    if (!ctx.mounted) return;
 
     if (sports.isEmpty) {
       ScaffoldMessenger.of(ctx).showSnackBar(
         SnackBar(
-          content: Text('Belum ada cabang olahraga tersedia', style: GoogleFonts.mulish()),
+          content: Text(
+            'Belum ada cabang olahraga tersedia',
+            style: GoogleFonts.mulish(),
+          ),
           backgroundColor: _cupAmber,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
         ),
       );
       return;
     }
 
-    if (!mounted) return;
     Navigator.push(
       ctx,
       MaterialPageRoute(
@@ -176,7 +187,7 @@ class _BupatiCupScreenState extends State<BupatiCupScreen> {
               height: 160,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.white.withOpacity(0.08),
+                color: Colors.white.withValues(alpha: 0.08),
               ),
             ),
           ),
@@ -188,7 +199,7 @@ class _BupatiCupScreenState extends State<BupatiCupScreen> {
               height: 120,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.white.withOpacity(0.06),
+                color: Colors.white.withValues(alpha: 0.06),
               ),
             ),
           ),
@@ -210,10 +221,10 @@ class _BupatiCupScreenState extends State<BupatiCupScreen> {
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.2),
+                            color: Colors.white.withValues(alpha: 0.2),
                             borderRadius: BorderRadius.circular(20),
                             border: Border.all(
-                              color: Colors.white.withOpacity(0.4),
+                              color: Colors.white.withValues(alpha: 0.4),
                             ),
                           ),
                           child: Text(
@@ -242,7 +253,7 @@ class _BupatiCupScreenState extends State<BupatiCupScreen> {
                           style: GoogleFonts.mulish(
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
-                            color: Colors.white.withOpacity(0.9),
+                            color: Colors.white.withValues(alpha: 0.9),
                             height: 1.4,
                           ),
                         ),
@@ -254,7 +265,7 @@ class _BupatiCupScreenState extends State<BupatiCupScreen> {
                     width: 72,
                     height: 72,
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.15),
+                      color: Colors.white.withValues(alpha: 0.15),
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
@@ -277,9 +288,7 @@ class _BupatiCupScreenState extends State<BupatiCupScreen> {
   Widget _buildBody() {
     if (_isLoading) {
       return const Center(
-        child: CircularProgressIndicator(
-          color: Color(0xFFFFB300),
-        ),
+        child: CircularProgressIndicator(color: Color(0xFFFFB300)),
       );
     }
 
@@ -319,7 +328,7 @@ class _BupatiCupScreenState extends State<BupatiCupScreen> {
           Icon(
             Icons.emoji_events_outlined,
             size: 64,
-            color: AppColors.secondaryDark.withOpacity(0.3),
+            color: AppColors.secondaryDark.withValues(alpha: 0.3),
           ),
           const SizedBox(height: 16),
           Text(
@@ -336,7 +345,7 @@ class _BupatiCupScreenState extends State<BupatiCupScreen> {
             textAlign: TextAlign.center,
             style: GoogleFonts.mulish(
               fontSize: 13,
-              color: AppColors.secondaryDark.withOpacity(0.7),
+              color: AppColors.secondaryDark.withValues(alpha: 0.7),
             ),
           ),
           const SizedBox(height: 6),
@@ -365,7 +374,8 @@ class _BupatiCupScreenState extends State<BupatiCupScreen> {
 
   Widget _buildErrorState() {
     // Cek apakah error terkait tabel belum dibuat di Supabase
-    final isTableMissing = _error != null &&
+    final isTableMissing =
+        _error != null &&
         (_error!.contains('relation') ||
             _error!.contains('does not exist') ||
             _error!.contains('PGRST') ||
@@ -378,9 +388,7 @@ class _BupatiCupScreenState extends State<BupatiCupScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
-              isTableMissing
-                  ? Icons.storage_outlined
-                  : Icons.wifi_off_rounded,
+              isTableMissing ? Icons.storage_outlined : Icons.wifi_off_rounded,
               size: 52,
               color: Colors.grey,
             ),
@@ -432,10 +440,12 @@ class _BupatiCupScreenState extends State<BupatiCupScreen> {
                   setState(() => _showErrorDetail = !_showErrorDetail);
                 },
                 child: Text(
-                  _showErrorDetail ? 'Sembunyikan detail ▲' : 'Lihat detail error ▼',
+                  _showErrorDetail
+                      ? 'Sembunyikan detail ▲'
+                      : 'Lihat detail error ▼',
                   style: GoogleFonts.mulish(
                     fontSize: 11,
-                    color: AppColors.secondaryDark.withOpacity(0.6),
+                    color: AppColors.secondaryDark.withValues(alpha: 0.6),
                     decoration: TextDecoration.underline,
                   ),
                 ),
@@ -493,12 +503,12 @@ class _TournamentCard extends StatelessWidget {
 
   /// Palette of gradient pairs for varied card colors.
   static const _gradients = [
-    [Color(0xFFFF8F00), Color(0xFFFFB300)],   // amber/orange
-    [Color(0xFF1565C0), Color(0xFF1E88E5)],   // blue
-    [Color(0xFF2E7D32), Color(0xFF43A047)],   // green
-    [Color(0xFF6A1B9A), Color(0xFF8E24AA)],   // purple
-    [Color(0xFF00695C), Color(0xFF00897B)],   // teal
-    [Color(0xFFC62828), Color(0xFFE53935)],   // red
+    [Color(0xFFFF8F00), Color(0xFFFFB300)], // amber/orange
+    [Color(0xFF1565C0), Color(0xFF1E88E5)], // blue
+    [Color(0xFF2E7D32), Color(0xFF43A047)], // green
+    [Color(0xFF6A1B9A), Color(0xFF8E24AA)], // purple
+    [Color(0xFF00695C), Color(0xFF00897B)], // teal
+    [Color(0xFFC62828), Color(0xFFE53935)], // red
   ];
 
   const _TournamentCard({
@@ -520,7 +530,7 @@ class _TournamentCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.07),
+              color: Colors.black.withValues(alpha: 0.07),
               blurRadius: 10,
               offset: const Offset(0, 3),
             ),
@@ -531,8 +541,9 @@ class _TournamentCard extends StatelessWidget {
           children: [
             // Poster / Header Image
             ClipRRect(
-              borderRadius:
-                  const BorderRadius.vertical(top: Radius.circular(16)),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(16),
+              ),
               child: _buildPoster(t),
             ),
             // Info
@@ -556,10 +567,7 @@ class _TournamentCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      _StatusBadge(
-                        label: t.statusLabel,
-                        color: t.statusColor,
-                      ),
+                      _StatusBadge(label: t.statusLabel, color: t.statusColor),
                     ],
                   ),
                   const SizedBox(height: 10),
@@ -603,65 +611,77 @@ class _TournamentCard extends StatelessWidget {
                   const SizedBox(height: 14),
 
                   // Buttons Row
-                  Builder(builder: (context) {
-                    final isRegistrationClosed =
-                        tournament.status == 'ongoing' ||
-                        tournament.status == 'completed';
-                    return Row(
-                      children: [
-                        // Lihat Detail
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: onTap,
-                            icon: const Icon(Icons.info_outline_rounded, size: 16),
-                            label: Text(
-                              'Detail',
-                              style: GoogleFonts.mulish(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 13,
-                              ),
-                            ),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: _cupAmber,
-                              side: const BorderSide(color: _cupAmber),
-                              padding: const EdgeInsets.symmetric(vertical: 11),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                            ),
-                          ),
-                        ),
-                        // Daftar Tim — hidden when ongoing or completed
-                        if (!isRegistrationClosed) ...[
-                          const SizedBox(width: 8),
+                  Builder(
+                    builder: (context) {
+                      final isRegistrationClosed =
+                          tournament.status == 'ongoing' ||
+                          tournament.status == 'completed';
+                      return Row(
+                        children: [
+                          // Lihat Detail
                           Expanded(
-                            child: ElevatedButton.icon(
-                              onPressed: onRegister,
-                              icon: const Icon(Icons.how_to_reg_rounded, size: 16),
+                            child: OutlinedButton.icon(
+                              onPressed: onTap,
+                              icon: const Icon(
+                                Icons.info_outline_rounded,
+                                size: 16,
+                              ),
                               label: Text(
-                                'Daftar Tim',
+                                'Detail',
                                 style: GoogleFonts.mulish(
                                   fontWeight: FontWeight.w700,
                                   fontSize: 13,
                                 ),
                               ),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: tournament.status == 'open'
-                                    ? _cupAmber
-                                    : _cupAmber.withOpacity(0.55),
-                                foregroundColor: Colors.white,
-                                elevation: 0,
-                                padding: const EdgeInsets.symmetric(vertical: 11),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: _cupAmber,
+                                side: const BorderSide(color: _cupAmber),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 11,
+                                ),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                               ),
                             ),
                           ),
+                          // Daftar Tim — hidden when ongoing or completed
+                          if (!isRegistrationClosed) ...[
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: ElevatedButton.icon(
+                                onPressed: onRegister,
+                                icon: const Icon(
+                                  Icons.how_to_reg_rounded,
+                                  size: 16,
+                                ),
+                                label: Text(
+                                  'Daftar Tim',
+                                  style: GoogleFonts.mulish(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: tournament.status == 'open'
+                                      ? _cupAmber
+                                      : _cupAmber.withValues(alpha: 0.55),
+                                  foregroundColor: Colors.white,
+                                  elevation: 0,
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 11,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ],
-                      ],
-                    );
-                  }),
+                      );
+                    },
+                  ),
                 ],
               ),
             ),
@@ -678,7 +698,7 @@ class _TournamentCard extends StatelessWidget {
         height: 160,
         width: double.infinity,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => _buildPosterFallback(t),
+        errorBuilder: (_, _, _) => _buildPosterFallback(t),
       );
     }
     return _buildPosterFallback(t);
@@ -706,7 +726,7 @@ class _TournamentCard extends StatelessWidget {
               height: 120,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.white.withOpacity(0.1),
+                color: Colors.white.withValues(alpha: 0.1),
               ),
             ),
           ),
@@ -751,9 +771,9 @@ class _StatusBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.12),
+        color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withOpacity(0.4)),
+        border: Border.all(color: color.withValues(alpha: 0.4)),
       ),
       child: Text(
         label,
@@ -772,21 +792,13 @@ class _InfoRow extends StatelessWidget {
   final String text;
   final Color? iconColor;
 
-  const _InfoRow({
-    required this.icon,
-    required this.text,
-    this.iconColor,
-  });
+  const _InfoRow({required this.icon, required this.text, this.iconColor});
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(
-          icon,
-          size: 14,
-          color: iconColor ?? AppColors.secondaryDark,
-        ),
+        Icon(icon, size: 14, color: iconColor ?? AppColors.secondaryDark),
         const SizedBox(width: 6),
         Expanded(
           child: Text(

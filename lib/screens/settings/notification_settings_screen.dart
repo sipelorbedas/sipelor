@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../constants/app_colors.dart';
 import '../../services/notification_service.dart';
@@ -21,7 +21,7 @@ class _NotificationSettingsScreenState
   bool _promoNotificationsEnabled = true;
   bool _reviewRemindersEnabled = true;
   bool _maintenanceNotificationsEnabled = true;
-  
+
   // Notification behavior preferences
   bool _soundEnabled = true;
   bool _vibrationEnabled = true;
@@ -34,28 +34,34 @@ class _NotificationSettingsScreenState
 
   Future<void> _loadPreferences() async {
     try {
-      _bookingNotificationsEnabled = await PushNotificationService.getNotificationPreference(
-        PushNotificationService.keyBookingNotifications,
-      );
-      _paymentRemindersEnabled = await PushNotificationService.getNotificationPreference(
-        PushNotificationService.keyPaymentReminders,
-      );
-      _promoNotificationsEnabled = await PushNotificationService.getNotificationPreference(
-        PushNotificationService.keyPromoNotifications,
-      );
-      _reviewRemindersEnabled = await PushNotificationService.getNotificationPreference(
-        PushNotificationService.keyReviewReminders,
-      );
-      _maintenanceNotificationsEnabled = await PushNotificationService.getNotificationPreference(
-        PushNotificationService.keyMaintenanceNotifications,
-      );
+      _bookingNotificationsEnabled =
+          await PushNotificationService.getNotificationPreference(
+            PushNotificationService.keyBookingNotifications,
+          );
+      _paymentRemindersEnabled =
+          await PushNotificationService.getNotificationPreference(
+            PushNotificationService.keyPaymentReminders,
+          );
+      _promoNotificationsEnabled =
+          await PushNotificationService.getNotificationPreference(
+            PushNotificationService.keyPromoNotifications,
+          );
+      _reviewRemindersEnabled =
+          await PushNotificationService.getNotificationPreference(
+            PushNotificationService.keyReviewReminders,
+          );
+      _maintenanceNotificationsEnabled =
+          await PushNotificationService.getNotificationPreference(
+            PushNotificationService.keyMaintenanceNotifications,
+          );
       _soundEnabled = await PushNotificationService.getNotificationPreference(
         PushNotificationService.keySound,
       );
-      _vibrationEnabled = await PushNotificationService.getNotificationPreference(
-        PushNotificationService.keyVibration,
-      );
-      
+      _vibrationEnabled =
+          await PushNotificationService.getNotificationPreference(
+            PushNotificationService.keyVibration,
+          );
+
       if (mounted) {
         setState(() {});
       }
@@ -229,10 +235,10 @@ class _NotificationSettingsScreenState
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: const Color.fromARGB(255, 0, 113, 72).withOpacity(0.1),
+              color: const Color.fromARGB(255, 0, 113, 72).withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: const Color.fromARGB(255, 0, 113, 72).withOpacity(0.3),
+                color: const Color.fromARGB(255, 0, 113, 72).withValues(alpha: 0.3),
               ),
             ),
             child: Row(
@@ -303,7 +309,7 @@ class _NotificationSettingsScreenState
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 5),
           ),
@@ -318,7 +324,10 @@ class _NotificationSettingsScreenState
             value: _bookingNotificationsEnabled,
             onChanged: (value) {
               setState(() => _bookingNotificationsEnabled = value);
-              _savePreference(PushNotificationService.keyBookingNotifications, value);
+              _savePreference(
+                PushNotificationService.keyBookingNotifications,
+                value,
+              );
             },
           ),
           _buildDivider(),
@@ -329,7 +338,10 @@ class _NotificationSettingsScreenState
             value: _paymentRemindersEnabled,
             onChanged: (value) {
               setState(() => _paymentRemindersEnabled = value);
-              _savePreference(PushNotificationService.keyPaymentReminders, value);
+              _savePreference(
+                PushNotificationService.keyPaymentReminders,
+                value,
+              );
             },
           ),
           _buildDivider(),
@@ -340,7 +352,10 @@ class _NotificationSettingsScreenState
             value: _promoNotificationsEnabled,
             onChanged: (value) {
               setState(() => _promoNotificationsEnabled = value);
-              _savePreference(PushNotificationService.keyPromoNotifications, value);
+              _savePreference(
+                PushNotificationService.keyPromoNotifications,
+                value,
+              );
             },
           ),
           _buildDivider(),
@@ -351,7 +366,10 @@ class _NotificationSettingsScreenState
             value: _reviewRemindersEnabled,
             onChanged: (value) {
               setState(() => _reviewRemindersEnabled = value);
-              _savePreference(PushNotificationService.keyReviewReminders, value);
+              _savePreference(
+                PushNotificationService.keyReviewReminders,
+                value,
+              );
             },
           ),
           _buildDivider(),
@@ -362,7 +380,10 @@ class _NotificationSettingsScreenState
             value: _maintenanceNotificationsEnabled,
             onChanged: (value) {
               setState(() => _maintenanceNotificationsEnabled = value);
-              _savePreference(PushNotificationService.keyMaintenanceNotifications, value);
+              _savePreference(
+                PushNotificationService.keyMaintenanceNotifications,
+                value,
+              );
             },
           ),
         ],
@@ -373,10 +394,7 @@ class _NotificationSettingsScreenState
   Widget _buildDivider() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: Divider(
-        color: AppColors.borderGray.withOpacity(0.5),
-        height: 1,
-      ),
+      child: Divider(color: AppColors.borderGray.withValues(alpha: 0.5), height: 1),
     );
   }
 
@@ -387,7 +405,7 @@ class _NotificationSettingsScreenState
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 5),
           ),
@@ -428,7 +446,7 @@ class _NotificationSettingsScreenState
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 5),
           ),
@@ -504,7 +522,7 @@ class _NotificationSettingsScreenState
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: const Color.fromARGB(255, 0, 113, 72).withOpacity(0.1),
+              color: const Color.fromARGB(255, 0, 113, 72).withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(

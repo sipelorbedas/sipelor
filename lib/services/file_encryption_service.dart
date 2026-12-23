@@ -38,7 +38,9 @@ class FileEncryptionService {
       _initialized = true;
 
       if (kDebugMode) {
-        if (kDebugMode) print('✅ [FileEncryption] Service initialized (random IV mode)');
+        if (kDebugMode) {
+          print('✅ [FileEncryption] Service initialized (random IV mode)');
+        }
       }
     } catch (e) {
       if (kDebugMode) {
@@ -61,6 +63,11 @@ class FileEncryptionService {
     try {
       if (!_initialized) await initialize();
 
+      if (fileBytes.isEmpty) {
+        final iv = _generateRandomIV();
+        return Uint8List.fromList(iv.bytes);
+      }
+
       final iv = _generateRandomIV();
       final encrypter = encrypt_lib.Encrypter(encrypt_lib.AES(_key));
       final encrypted = encrypter.encryptBytes(fileBytes, iv: iv);
@@ -74,8 +81,8 @@ class FileEncryptionService {
         if (kDebugMode) print('✅ [FileEncryption] Bytes encrypted (random IV)');
         if (kDebugMode) {
           print(
-          '📊 [FileEncryption] Original: ${fileBytes.length}, Encrypted: ${combined.length}',
-        );
+            '📊 [FileEncryption] Original: ${fileBytes.length}, Encrypted: ${combined.length}',
+          );
         }
       }
 
@@ -93,8 +100,15 @@ class FileEncryptionService {
     try {
       if (!_initialized) await initialize();
 
-      if (combined.length <= _ivLength) {
+      if (combined.length < _ivLength) {
         throw Exception('Data too short to contain IV');
+      }
+
+      if (combined.length == _ivLength) {
+        if (kDebugMode) {
+          print('✅ [FileEncryption] Empty payload decrypted');
+        }
+        return Uint8List(0);
       }
 
       final ivBytes = combined.sublist(0, _ivLength);
@@ -111,8 +125,8 @@ class FileEncryptionService {
         if (kDebugMode) print('✅ [FileEncryption] Bytes decrypted');
         if (kDebugMode) {
           print(
-          '📊 [FileEncryption] Encrypted: ${combined.length}, Decrypted: ${decrypted.length}',
-        );
+            '📊 [FileEncryption] Encrypted: ${combined.length}, Decrypted: ${decrypted.length}',
+          );
         }
       }
 
@@ -133,8 +147,12 @@ class FileEncryptionService {
       final fileBytes = await sourceFile.readAsBytes();
 
       if (kDebugMode) {
-        if (kDebugMode) print('📄 [FileEncryption] Encrypting file: ${sourceFile.path}');
-        if (kDebugMode) print('📊 [FileEncryption] Original size: ${fileBytes.length} bytes');
+        if (kDebugMode) {
+          print('📄 [FileEncryption] Encrypting file: ${sourceFile.path}');
+        }
+        if (kDebugMode) {
+          print('📊 [FileEncryption] Original size: ${fileBytes.length} bytes');
+        }
       }
 
       final encryptedData = await encryptBytes(fileBytes);
@@ -153,8 +171,16 @@ class FileEncryptionService {
       await encryptedFile.writeAsBytes(encryptedData);
 
       if (kDebugMode) {
-        if (kDebugMode) print('✅ [FileEncryption] File encrypted successfully → $finalOutputPath');
-        if (kDebugMode) print('📊 [FileEncryption] Encrypted size: ${encryptedData.length} bytes');
+        if (kDebugMode) {
+          print(
+            '✅ [FileEncryption] File encrypted successfully → $finalOutputPath',
+          );
+        }
+        if (kDebugMode) {
+          print(
+            '📊 [FileEncryption] Encrypted size: ${encryptedData.length} bytes',
+          );
+        }
       }
 
       return encryptedFile;
@@ -174,7 +200,9 @@ class FileEncryptionService {
       final encryptedData = await encryptedFile.readAsBytes();
 
       if (kDebugMode) {
-        if (kDebugMode) print('🔓 [FileEncryption] Decrypting file: ${encryptedFile.path}');
+        if (kDebugMode) {
+          print('🔓 [FileEncryption] Decrypting file: ${encryptedFile.path}');
+        }
       }
 
       final decryptedData = await decryptBytes(encryptedData);
@@ -194,7 +222,11 @@ class FileEncryptionService {
       await decryptedFile.writeAsBytes(decryptedData);
 
       if (kDebugMode) {
-        if (kDebugMode) print('✅ [FileEncryption] File decrypted successfully → $finalOutputPath');
+        if (kDebugMode) {
+          print(
+            '✅ [FileEncryption] File decrypted successfully → $finalOutputPath',
+          );
+        }
       }
 
       return decryptedFile;
@@ -215,7 +247,9 @@ class FileEncryptionService {
       return base64Encode(encryptedBytes);
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [FileEncryption] Error encrypting file to base64: $e');
+        if (kDebugMode) {
+          print('❌ [FileEncryption] Error encrypting file to base64: $e');
+        }
       }
       return null;
     }
@@ -228,7 +262,9 @@ class FileEncryptionService {
   ) async {
     try {
       final encryptedBytes = base64Decode(base64String);
-      final decryptedBytes = await decryptBytes(Uint8List.fromList(encryptedBytes));
+      final decryptedBytes = await decryptBytes(
+        Uint8List.fromList(encryptedBytes),
+      );
       if (decryptedBytes == null) return null;
 
       final file = File(outputPath);
@@ -236,7 +272,9 @@ class FileEncryptionService {
       return file;
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [FileEncryption] Error decrypting base64 to file: $e');
+        if (kDebugMode) {
+          print('❌ [FileEncryption] Error decrypting base64 to file: $e');
+        }
       }
       return null;
     }
@@ -257,12 +295,16 @@ class FileEncryptionService {
       await file.delete();
 
       if (kDebugMode) {
-        if (kDebugMode) print('✅ [FileEncryption] File securely deleted: ${file.path}');
+        if (kDebugMode) {
+          print('✅ [FileEncryption] File securely deleted: ${file.path}');
+        }
       }
       return true;
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [FileEncryption] Error securely deleting file: $e');
+        if (kDebugMode) {
+          print('❌ [FileEncryption] Error securely deleting file: $e');
+        }
       }
       return false;
     }
@@ -280,20 +322,26 @@ class FileEncryptionHelper {
       return await _service.encryptBytes(fileBytes);
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [FileEncryptionHelper] Error encrypting for upload: $e');
+        if (kDebugMode) {
+          print('❌ [FileEncryptionHelper] Error encrypting for upload: $e');
+        }
       }
       return null;
     }
   }
 
   /// Decrypt file bytes after download from Supabase Storage
-  static Future<Uint8List?> decryptAfterDownload(Uint8List encryptedBytes) async {
+  static Future<Uint8List?> decryptAfterDownload(
+    Uint8List encryptedBytes,
+  ) async {
     try {
       await _service.initialize();
       return await _service.decryptBytes(encryptedBytes);
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [FileEncryptionHelper] Error decrypting after download: $e');
+        if (kDebugMode) {
+          print('❌ [FileEncryptionHelper] Error decrypting after download: $e');
+        }
       }
       return null;
     }
@@ -311,7 +359,9 @@ class FileEncryptionHelper {
       return await _service.encryptFile(file, outputPath: outputPath);
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [FileEncryptionHelper] Error preparing file for upload: $e');
+        if (kDebugMode) {
+          print('❌ [FileEncryptionHelper] Error preparing file for upload: $e');
+        }
       }
       return null;
     }
@@ -327,7 +377,11 @@ class FileEncryptionHelper {
       return await _service.decryptFile(encryptedFile, outputPath: outputPath);
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [FileEncryptionHelper] Error preparing file after download: $e');
+        if (kDebugMode) {
+          print(
+            '❌ [FileEncryptionHelper] Error preparing file after download: $e',
+          );
+        }
       }
       return null;
     }

@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/models/chat_message.dart';
+import 'package:sipelorbedas2026/models/chat_message.dart';
 
 void main() {
   group('ChatMessage Model', () {
     final testDateTime = DateTime(2024, 1, 1, 12, 0);
-    
+
     final testMessage = ChatMessage(
       id: 'msg123',
       senderId: 'user456',
@@ -123,7 +123,7 @@ void main() {
 
     test('toString should include key info', () {
       final str = testMessage.toString();
-      
+
       expect(str, contains('msg123'));
       expect(str, contains('John Doe'));
       expect(str, contains('isAdmin: false'));
@@ -137,7 +137,8 @@ void main() {
         senderId: 'user123',
         senderName: 'Test User',
         isAdmin: false,
-        message: 'This is a very long message that should be truncated in the toString output',
+        message:
+            'This is a very long message that should be truncated in the toString output',
         isRead: false,
         createdAt: testDateTime,
         updatedAt: testDateTime,
@@ -238,7 +239,10 @@ void main() {
       expect(conversation.userId, 'user123');
       expect(conversation.userName, 'John Doe');
       expect(conversation.lastMessage, 'Latest message');
-      expect(conversation.unreadCount, 1); // Only msg2 is unread and sent to user123
+      expect(
+        conversation.unreadCount,
+        1,
+      ); // Only msg2 is unread and sent to user123
     });
 
     test('fromMessages should handle empty message list', () {
@@ -263,7 +267,7 @@ void main() {
       );
 
       final str = conversation.toString();
-      
+
       expect(str, contains('John Doe'));
       expect(str, contains('unread: 3'));
       expect(str, contains('Hello there! How are'));

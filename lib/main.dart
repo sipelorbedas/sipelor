@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -10,6 +10,7 @@ import 'screens/splash_screen.dart';
 import 'screens/user/home_screen.dart';
 import 'screens/auth/auth_screen.dart';
 import 'screens/auth/reset_password_screen.dart';
+import 'screens/auth/forgot_password_screen.dart';
 import 'screens/debug/debug_menu_screen.dart';
 import 'services/booking_expiration_service.dart';
 import 'services/push_notification_service.dart';
@@ -40,6 +41,8 @@ import 'security/network_security_manager.dart';
 
 // Global flag to track Supabase initialization status
 bool isSupabaseInitialized = false;
+// Global variable to store initialization error if any
+String? supabaseInitError;
 
 // Configuration Strategy:
 // For Development: Use .env file (easier for local development)
@@ -103,7 +106,7 @@ Future<void> main() async {
       // Network security assessment
       final networkCheck = await NetworkSecurityManager.assess();
       if (!networkCheck.isSecure && kDebugMode) {
-        print('⚠️  [Security] Network warnings: ${networkCheck.warnings}');
+        debugPrint('⚠️  [Security] Network warnings: ${networkCheck.warnings}');
       }
     } catch (e) {
       if (kDebugMode) print('⚠️  [Security] Security init error: $e');
@@ -254,7 +257,7 @@ Future<void> main() async {
 
     await Supabase.initialize(
       url: supabaseUrl,
-      anonKey: supabaseAnonKey,
+      publishableKey: supabaseAnonKey,
       // PKCE flow is required for email verification deep links in supabase_flutter v2
       authOptions: const FlutterAuthClientOptions(
         authFlowType: AuthFlowType.pkce,
@@ -322,7 +325,7 @@ Future<void> main() async {
             }),
     ]);
     if (kIsWeb && kDebugMode) {
-      print('ℹ️  Push notification service skipped (web platform)');
+      debugPrint('ℹ️  Push notification service skipped (web platform)');
     }
 
     // PERFORMANCE: Initialize other non-critical services in background
@@ -376,6 +379,7 @@ Future<void> main() async {
   } catch (e) {
     // Mark Supabase as not initialized
     isSupabaseInitialized = false;
+    supabaseInitError = e.toString();
 
     // Only log errors in debug mode
     if (kDebugMode) {
@@ -594,20 +598,17 @@ class _MyAppState extends State<MyApp> {
         theme: ThemeData(
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
-          fontFamily: 'Mulish',
-          textTheme: GoogleFonts.mulishTextTheme(),
+          fontFamily: GoogleFonts.mulish().fontFamily,
         ),
-        // SplashScreen menampilkan animasi branded lalu navigate ke
-        // HomeScreen atau AuthScreen berdasarkan status auth Supabase.
-        // Warna background SplashScreen sama dengan native launch_background.xml (#1A1A2E)
-        // sehingga transisi native → Flutter tampak mulus tanpa white flash.
-        home: isSupabaseInitialized
-            ? const SplashScreen()
-            : const _SupabaseErrorScreen(),
+        // SplashScreen menampilkan animasi branded.
+        // Walau Supabase belum siap, SplashScreen tetap jalan dan akan mencoba remote splash.
+        home: const SplashScreen(),
+
         routes: {
           '/home': (context) => const HomeScreen(),
           '/login': (context) => const AuthScreen(),
           '/reset-password': (context) => const ResetPasswordScreen(),
+          '/forgot-password': (context) => const ForgotPasswordScreen(),
           // SECURITY: Debug route hanya tersedia di debug/staging build
           if (BuildConfig.debugToolsEnabled)
             '/debug': (context) {
@@ -625,17 +626,15 @@ class _MyAppState extends State<MyApp> {
   }
 }
 
-/// Shown only if Supabase.initialize() completely fails (e.g. network error).
-/// FIX: Dikonversi ke StatefulWidget agar tombol "Coba Lagi" bisa menampilkan
-/// loading indicator selama proses retry berlangsung.
-class _SupabaseErrorScreen extends StatefulWidget {
-  const _SupabaseErrorScreen();
+/// Shown only if Supabase.initialize() completely fails.
+class SupabaseErrorScreen extends StatefulWidget {
+  const SupabaseErrorScreen({super.key});
 
   @override
-  State<_SupabaseErrorScreen> createState() => _SupabaseErrorScreenState();
+  State<SupabaseErrorScreen> createState() => SupabaseErrorScreenState();
 }
 
-class _SupabaseErrorScreenState extends State<_SupabaseErrorScreen> {
+class SupabaseErrorScreenState extends State<SupabaseErrorScreen> {
   bool _isRetrying = false;
 
   Future<void> _retry() async {
@@ -653,70 +652,104 @@ class _SupabaseErrorScreenState extends State<_SupabaseErrorScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final errorText = supabaseInitError ?? '';
+    final isConfigError = errorText.toLowerCase().contains('credential') ||
+        errorText.toLowerCase().contains('.env') ||
+        errorText.toLowerCase().contains('define') ||
+        errorText.toLowerCase().contains('key') ||
+        errorText.toLowerCase().contains('url');
+
     return Scaffold(
       backgroundColor: const Color(0xFF1A1A2E),
       body: SafeArea(
         child: Center(
           child: Padding(
             padding: const EdgeInsets.all(32.0),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(
-                  Icons.cloud_off_rounded,
-                  size: 72,
-                  color: Color(0xFFE94560),
-                ),
-                const SizedBox(height: 24),
-                const Text(
-                  'Koneksi Gagal',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    isConfigError ? Icons.settings_suggest_rounded : Icons.cloud_off_rounded,
+                    size: 72,
+                    color: const Color(0xFFE94560),
                   ),
-                ),
-                const SizedBox(height: 12),
-                const Text(
-                  'Tidak dapat terhubung ke server.\nPastikan koneksi internet aktif, lalu restart aplikasi.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 14,
-                    height: 1.6,
+                  const SizedBox(height: 24),
+                  Text(
+                    isConfigError ? 'Masalah Konfigurasi' : 'Koneksi Gagal',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 32),
-                ElevatedButton.icon(
-                  onPressed: _isRetrying ? null : _retry,
-                  icon: _isRetrying
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
+                  const SizedBox(height: 12),
+                  Text(
+                    isConfigError
+                        ? 'Supabase credentials tidak ditemukan atau salah.\nPastikan file .env ada di root project atau gunakan argumen --dart-define saat run/build.'
+                        : 'Tidak dapat terhubung ke server.\nPastikan koneksi internet aktif, lalu restart aplikasi.',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 14,
+                      height: 1.6,
+                    ),
+                  ),
+                  if (kDebugMode && errorText.isNotEmpty) ...[
+                    const SizedBox(height: 24),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.black38,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: Colors.redAccent.withValues(alpha: 0.3)),
+                      ),
+                      constraints: const BoxConstraints(maxHeight: 120),
+                      child: SingleChildScrollView(
+                        child: Text(
+                          errorText,
+                          style: const TextStyle(
+                            color: Colors.redAccent,
+                            fontFamily: 'monospace',
+                            fontSize: 12,
                           ),
-                        )
-                      : const Icon(Icons.refresh_rounded),
-                  label: Text(_isRetrying ? 'Menghubungkan...' : 'Coba Lagi'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFE94560),
-                    foregroundColor: Colors.white,
-                    disabledBackgroundColor: const Color(
-                      0xFFE94560,
-                    ).withOpacity(0.6),
-                    disabledForegroundColor: Colors.white70,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 32,
-                      vertical: 14,
+                        ),
+                      ),
                     ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                  ],
+                  const SizedBox(height: 32),
+                  ElevatedButton.icon(
+                    onPressed: _isRetrying ? null : _retry,
+                    icon: _isRetrying
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Icon(Icons.refresh_rounded),
+                    label: Text(_isRetrying ? 'Menghubungkan...' : 'Coba Lagi'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFFE94560),
+                      foregroundColor: Colors.white,
+                      disabledBackgroundColor: const Color(
+                        0xFFE94560,
+                      ).withValues(alpha: 0.6),
+                      disabledForegroundColor: Colors.white70,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 32,
+                        vertical: 14,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

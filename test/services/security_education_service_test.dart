@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/services/security_education_service.dart';
+import 'package:sipelorbedas2026/services/security_education_service.dart';
 
 void main() {
   group('SecurityEducationService Tests', () {
     test('getSecurityTips returns list of security tips', () {
       final tips = SecurityEducationService.getSecurityTips();
-      
+
       expect(tips, isNotNull);
       expect(tips, isNotEmpty);
     });
@@ -30,21 +30,21 @@ void main() {
 
     test('getSecurityBestPractices returns best practices list', () {
       final practices = SecurityEducationService.getSecurityBestPractices();
-      
+
       expect(practices, isNotNull);
       expect(practices, isNotEmpty);
     });
 
     test('getPhishingWarnings returns phishing warnings', () {
       final warnings = SecurityEducationService.getPhishingWarnings();
-      
+
       expect(warnings, isNotNull);
       expect(warnings, isNotEmpty);
     });
 
     test('getPasswordGuidelines returns password guidelines', () {
       final guidelines = SecurityEducationService.getPasswordGuidelines();
-      
+
       expect(guidelines, isNotNull);
       expect(guidelines, isNotEmpty);
     });

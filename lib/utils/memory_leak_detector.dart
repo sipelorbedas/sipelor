@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Memory Leak Detector
 ///
@@ -344,10 +344,10 @@ class TrackedStreamController<T> {
     void Function()? onListen,
     void Function()? onCancel,
   }) : _controller = StreamController<T>(
-          sync: sync,
-          onListen: onListen,
-          onCancel: onCancel,
-        ) {
+         sync: sync,
+         onListen: onListen,
+         onCancel: onCancel,
+       ) {
     MemoryLeakDetector.trackDisposable(id, this);
   }
 

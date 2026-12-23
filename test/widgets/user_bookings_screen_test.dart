@@ -7,23 +7,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mockito/mockito.dart';
 import 'package:mockito/annotations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:sipelor/models/booking.dart';
-import 'package:sipelor/providers/booking_providers.dart';
-import 'package:sipelor/providers/auth_providers.dart';
-
-// Generate mocks
-@GenerateMocks([User])
-import 'user_bookings_screen_test.mocks.dart';
+import 'package:sipelorbedas2026/models/booking.dart';
+import 'package:sipelorbedas2026/providers/booking_providers.dart';
+import 'package:sipelorbedas2026/providers/auth_providers.dart';
 
 void main() {
   group('UserBookingsScreen Widget Tests', () {
     late List<Booking> mockBookings;
-    late MockUser mockUser;
+    late User testUser;
 
     setUp(() {
-      mockUser = MockUser();
-      when(mockUser.id).thenReturn('user123');
-      when(mockUser.email).thenReturn('test@example.com');
+      testUser = const User(
+        id: 'user123',
+        appMetadata: {},
+        userMetadata: {},
+        aud: 'authenticated',
+        createdAt: '2026-02-10T00:00:00.000Z',
+        email: 'test@example.com',
+      );
 
       mockBookings = [
         Booking(
@@ -69,12 +70,10 @@ void main() {
       // Arrange
       final container = ProviderContainer(
         overrides: [
-          currentUserProvider.overrideWith(
-            (ref) => Stream.value(mockUser),
-          ),
-          userBookingsProvider('user123').overrideWith(
-            (ref) => Future.value(mockBookings),
-          ),
+          currentUserProvider.overrideWith((ref) => Stream.value(testUser)),
+          userBookingsProvider(
+            'user123',
+          ).overrideWith((ref) => Future.value(mockBookings)),
         ],
       );
 
@@ -90,10 +89,8 @@ void main() {
                   final booking = mockBookings[index];
                   return ListTile(
                     key: ValueKey(booking.id),
-                    title: Text(
-                        '${booking.venueName} - ${booking.fieldArea}'),
-                    subtitle: Text(
-                        '${booking.startTime} - ${booking.endTime}'),
+                    title: Text('${booking.venueName} - ${booking.fieldArea}'),
+                    subtitle: Text('${booking.startTime} - ${booking.endTime}'),
                   );
                 },
               ),
@@ -117,13 +114,13 @@ void main() {
       final pendingBookings = mockBookings
           .where((b) => b.status == BookingStatus.pending)
           .toList();
-      
+
       final container = ProviderContainer(
         overrides: [
-          bookingsByStatusProvider((userId: 'user123', status: 'pending'))
-              .overrideWith(
-            (ref) => Future.value(pendingBookings),
-          ),
+          bookingsByStatusProvider((
+            userId: 'user123',
+            status: 'pending',
+          )).overrideWith((ref) => Future.value(pendingBookings)),
         ],
       );
 
@@ -137,9 +134,7 @@ void main() {
                 itemCount: pendingBookings.length,
                 itemBuilder: (context, index) {
                   final booking = pendingBookings[index];
-                  return ListTile(
-                    title: Text(booking.status.displayName),
-                  );
+                  return ListTile(title: Text(booking.status.displayName));
                 },
               ),
             ),
@@ -159,12 +154,10 @@ void main() {
       // Arrange
       final container = ProviderContainer(
         overrides: [
-          currentUserProvider.overrideWith(
-            (ref) => Stream.value(mockUser),
-          ),
-          userBookingsProvider('user123').overrideWith(
-            (ref) => Future.value([]),
-          ),
+          currentUserProvider.overrideWith((ref) => Stream.value(testUser)),
+          userBookingsProvider(
+            'user123',
+          ).overrideWith((ref) => Future.value([])),
         ],
       );
 
@@ -173,11 +166,7 @@ void main() {
         UncontrolledProviderScope(
           container: container,
           child: const MaterialApp(
-            home: Scaffold(
-              body: Center(
-                child: Text('No bookings yet'),
-              ),
-            ),
+            home: Scaffold(body: Center(child: Text('No bookings yet'))),
           ),
         ),
       );
@@ -228,9 +217,7 @@ void main() {
                 refreshCalled = true;
               },
               child: ListView(
-                children: const [
-                  ListTile(title: Text('Booking 1')),
-                ],
+                children: const [ListTile(title: Text('Booking 1'))],
               ),
             ),
           ),

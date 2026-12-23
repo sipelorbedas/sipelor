@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../constants/app_colors.dart';
 
@@ -13,8 +13,8 @@ class PopupBannerDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final imageUrl = popup['image_url'] as String? ?? '';
-    final linkUrl  = popup['link_url']  as String?;
-    final hasLink  = linkUrl != null && linkUrl.isNotEmpty;
+    final linkUrl = popup['link_url'] as String?;
+    final hasLink = linkUrl != null && linkUrl.isNotEmpty;
 
     return Dialog(
       backgroundColor: Colors.transparent,
@@ -25,9 +25,7 @@ class PopupBannerDialog extends StatelessWidget {
         children: [
           // ── Gambar Popup ───────────────────────────────
           GestureDetector(
-            onTap: hasLink
-                ? () => _openLink(context, linkUrl)
-                : null,
+            onTap: hasLink ? () => _openLink(context, linkUrl) : null,
             child: ClipRRect(
               borderRadius: BorderRadius.circular(20),
               child: Container(
@@ -114,20 +112,26 @@ class PopupBannerDialog extends StatelessWidget {
                                   child: CircularProgressIndicator(
                                     value: progress.expectedTotalBytes != null
                                         ? progress.cumulativeBytesLoaded /
-                                            progress.expectedTotalBytes!
+                                              progress.expectedTotalBytes!
                                         : null,
                                     color: AppColors.gradientStart,
                                   ),
                                 );
                               },
                               errorBuilder: (ctx, err, _) => const Center(
-                                child: Icon(Icons.broken_image_outlined,
-                                    size: 48, color: Colors.white54),
+                                child: Icon(
+                                  Icons.broken_image_outlined,
+                                  size: 48,
+                                  color: Colors.white54,
+                                ),
                               ),
                             )
                           : const Center(
-                              child: Icon(Icons.image_outlined,
-                                  size: 64, color: Colors.white30),
+                              child: Icon(
+                                Icons.image_outlined,
+                                size: 64,
+                                color: Colors.white30,
+                              ),
                             ),
                     ),
 
@@ -136,7 +140,9 @@ class PopupBannerDialog extends StatelessWidget {
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsets.symmetric(
-                            vertical: 12, horizontal: 16),
+                          vertical: 12,
+                          horizontal: 16,
+                        ),
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
                             begin: Alignment.topLeft,
@@ -150,8 +156,11 @@ class PopupBannerDialog extends StatelessWidget {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: const [
-                            Icon(Icons.touch_app_rounded,
-                                size: 16, color: Colors.white),
+                            Icon(
+                              Icons.touch_app_rounded,
+                              size: 16,
+                              color: Colors.white,
+                            ),
                             SizedBox(width: 6),
                             Text(
                               'Tap untuk selengkapnya',

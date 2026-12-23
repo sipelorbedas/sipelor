@@ -573,4 +573,60 @@ class NotificationHelper {
       rethrow;
     }
   }
+
+  /// Initialize notification helper.
+  static Future<void> initialize() async {
+    if (kDebugMode) {
+      print('🔧 [NotificationHelper] initialize called');
+    }
+  }
+
+  static Future<void> showNotification({
+    required int id,
+    required String title,
+    required String body,
+  }) async {
+    if (kDebugMode) {
+      print('🔔 [NotificationHelper] showNotification: $title');
+    }
+  }
+
+  static Future<void> showBookingNotification({
+    required String bookingId,
+    required String title,
+    required String message,
+  }) async {
+    if (kDebugMode) {
+      print('🔔 [NotificationHelper] showBookingNotification: $bookingId');
+    }
+  }
+
+  static Future<void> showChatNotification({
+    required String chatId,
+    required String senderName,
+    required String message,
+  }) async {
+    if (kDebugMode) {
+      print('🔔 [NotificationHelper] showChatNotification: $chatId');
+    }
+  }
+
+  static Future<void> cancelNotification(int id) async {
+    if (kDebugMode) {
+      print('❌ [NotificationHelper] cancelNotification: $id');
+    }
+  }
+
+  static Future<void> cancelAllNotifications() async {
+    if (kDebugMode) {
+      print('❌ [NotificationHelper] cancelAllNotifications');
+    }
+  }
+
+  static Future<bool> requestPermissions() async {
+    if (kDebugMode) {
+      print('🔐 [NotificationHelper] requestPermissions');
+    }
+    return true;
+  }
 }

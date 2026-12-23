@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/security/rasp_security.dart';
+import 'package:sipelorbedas2026/security/rasp_security.dart';
 
 void main() {
   group('SecurityLevel enum', () {
@@ -59,7 +59,10 @@ void main() {
         securityLevel: SecurityLevel.warning,
       );
       final msg = RASPSecurity.getSecurityMessage(result);
-      expect(msg.toLowerCase(), anyOf(contains('tidak normal'), contains('dibatasi')));
+      expect(
+        msg.toLowerCase(),
+        anyOf(contains('tidak normal'), contains('dibatasi')),
+      );
     });
 
     test('returns danger message for SecurityLevel.danger', () {

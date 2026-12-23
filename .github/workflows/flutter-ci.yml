@@ -64,12 +64,12 @@ jobs:
       - name: 🧪 Run unit tests
         run: flutter test --coverage
 
-      - name: 📊 Upload coverage to Codecov
+       - name: 📊 Upload coverage to Codecov
         uses: codecov/codecov-action@v3
         with:
           files: ./coverage/lcov.info
           flags: unittests
-          name: codecov-sipelor
+          name: codecov-sipelorbedas2026
 
   # Job 3: Build Android APK (Debug)
   build-android-debug:
@@ -104,10 +104,10 @@ jobs:
             --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL_DEV }} \
             --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY_DEV }}
 
-      - name: 📤 Upload APK artifact
+       - name: 📤 Upload APK artifact
         uses: actions/upload-artifact@v3
         with:
-          name: sipelor-debug.apk
+          name: sipelorbedas2026-debug.apk
           path: build/app/outputs/flutter-apk/app-debug.apk
           retention-days: 7
 
@@ -165,17 +165,17 @@ jobs:
             --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY_PROD }} \
             --dart-define=SENTRY_DSN=${{ secrets.SENTRY_DSN }}
 
-      - name: 📤 Upload APK artifact
+       - name: 📤 Upload APK artifact
         uses: actions/upload-artifact@v3
         with:
-          name: sipelor-release.apk
+          name: sipelorbedas2026-release.apk
           path: build/app/outputs/flutter-apk/app-release.apk
           retention-days: 30
 
       - name: 📤 Upload App Bundle artifact
         uses: actions/upload-artifact@v3
         with:
-          name: sipelor-release.aab
+          name: sipelorbedas2026-release.aab
           path: build/app/outputs/bundle/release/app-release.aab
           retention-days: 30
 
@@ -199,16 +199,16 @@ jobs:
       - name: 📥 Checkout code
         uses: actions/checkout@v4
 
-      - name: 📥 Download App Bundle
+       - name: 📥 Download App Bundle
         uses: actions/download-artifact@v3
         with:
-          name: sipelor-release.aab
+          name: sipelorbedas2026-release.aab
 
       - name: 🚀 Deploy to Play Store (Internal Testing)
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: com.bedas.sipelor
+          packageName: com.bedas.sipelorbedas2026
           releaseFiles: app-release.aab
           track: internal
           status: completed

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/models/user_role.dart';
+import 'package:sipelorbedas2026/models/user_role.dart';
 
 void main() {
   group('UserRole Enum', () {

@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/models/time_slot.dart';
+import 'package:sipelorbedas2026/models/time_slot.dart';
 
 void main() {
   group('TimeSlot Model', () {
     final testDateTime = DateTime(2024, 1, 1, 12, 0);
-    
+
     final testTimeSlot = TimeSlot(
       id: 'slot123',
       fieldId: 'field456',
@@ -116,42 +116,51 @@ void main() {
       expect(json['special_price'], isNull);
     });
 
-    test('getPriceForUser should return special price for matching username', () {
-      final price = testTimeSlot.getPriceForUser('pimpinan');
-      expect(price, 0);
-    });
+    test(
+      'getPriceForUser should return special price for matching username',
+      () {
+        final price = testTimeSlot.getPriceForUser('pimpinan');
+        expect(price, 0);
+      },
+    );
 
     test('getPriceForUser should be case insensitive', () {
       final price1 = testTimeSlot.getPriceForUser('PIMPINAN');
       final price2 = testTimeSlot.getPriceForUser('Pimpinan');
       final price3 = testTimeSlot.getPriceForUser('pImPiNaN');
-      
+
       expect(price1, 0);
       expect(price2, 0);
       expect(price3, 0);
     });
 
-    test('getPriceForUser should return normal price for non-matching username', () {
-      final price = testTimeSlot.getPriceForUser('regular-user');
-      expect(price, 75000);
-    });
+    test(
+      'getPriceForUser should return normal price for non-matching username',
+      () {
+        final price = testTimeSlot.getPriceForUser('regular-user');
+        expect(price, 75000);
+      },
+    );
 
     test('getPriceForUser should return normal price for null username', () {
       final price = testTimeSlot.getPriceForUser(null);
       expect(price, 75000);
     });
 
-    test('getPriceForUser should return normal price when no special price set', () {
-      final regularSlot = TimeSlot(
-        fieldId: 'field789',
-        startTime: '13:00',
-        endTime: '15:00',
-        pricePerHour: 50000,
-      );
+    test(
+      'getPriceForUser should return normal price when no special price set',
+      () {
+        final regularSlot = TimeSlot(
+          fieldId: 'field789',
+          startTime: '13:00',
+          endTime: '15:00',
+          pricePerHour: 50000,
+        );
 
-      final price = regularSlot.getPriceForUser('anyone');
-      expect(price, 50000);
-    });
+        final price = regularSlot.getPriceForUser('anyone');
+        expect(price, 50000);
+      },
+    );
 
     test('hasSpecialPrice should return true when both fields are set', () {
       expect(testTimeSlot.hasSpecialPrice, true);
@@ -230,7 +239,7 @@ void main() {
 
     test('toString should include key info', () {
       final str = testTimeSlot.toString();
-      
+
       expect(str, contains('slot123'));
       expect(str, contains('field456'));
       expect(str, contains('09:00 - 11:00'));

@@ -33,7 +33,11 @@ class ServerRateLimiterService {
             const Duration(seconds: 5),
             onTimeout: () {
               if (kDebugMode) {
-                if (kDebugMode) print('⏱️ [ServerRateLimit] Edge Function timed out after 5s, using local fallback');
+                if (kDebugMode) {
+                  print(
+                    '⏱️ [ServerRateLimit] Edge Function timed out after 5s, using local fallback',
+                  );
+                }
               }
               throw Exception('timeout');
             },
@@ -41,9 +45,13 @@ class ServerRateLimiterService {
 
       if (response.status != 200) {
         if (kDebugMode) {
-          if (kDebugMode) print('⚠️ [ServerRateLimit] Non-200 status: ${response.status}, falling back');
+          if (kDebugMode) {
+            print(
+              '⚠️ [ServerRateLimit] Non-200 status: ${response.status}, falling back',
+            );
+          }
         }
-        return _localFallback(action, key);
+        return await _localFallback(action, key);
       }
 
       final data = response.data as Map<String, dynamic>;
@@ -52,15 +60,23 @@ class ServerRateLimiterService {
       if (!allowed && kDebugMode) {
         final remaining = data['remaining'] ?? 0;
         final blockedUntil = data['blockedUntil'];
-        if (kDebugMode) print('🚫 [ServerRateLimit] Blocked: $action/$key remaining=$remaining blockedUntil=$blockedUntil');
+        if (kDebugMode) {
+          print(
+            '🚫 [ServerRateLimit] Blocked: $action/$key remaining=$remaining blockedUntil=$blockedUntil',
+          );
+        }
       }
 
       return allowed;
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('⚠️ [ServerRateLimit] Edge Function unavailable ($e), using local fallback');
+        if (kDebugMode) {
+          print(
+            '⚠️ [ServerRateLimit] Edge Function unavailable ($e), using local fallback',
+          );
+        }
       }
-        return _localFallback(action, key);
+      return await _localFallback(action, key);
     }
   }
 
@@ -68,18 +84,18 @@ class ServerRateLimiterService {
   Future<bool> _localFallback(String action, String key) async {
     switch (action) {
       case 'login':
-        return _rateLimiter.checkLoginRateLimit(key);
+        return await _rateLimiter.checkLoginRateLimit(key);
       case 'password_reset':
-        return _rateLimiter.checkPasswordResetRateLimit(key);
+        return await _rateLimiter.checkPasswordResetRateLimit(key);
       case 'password_change':
-        return _rateLimiter.checkRateLimit(
+        return await _rateLimiter.checkRateLimit(
           key: 'password_change_$key',
           maxAttempts: 3,
           window: const Duration(hours: 1),
           blockDuration: const Duration(hours: 2),
         );
       case 'booking_create':
-        return _rateLimiter.checkBookingRateLimit(key);
+        return await _rateLimiter.checkBookingRateLimit(key);
       default:
         return true; // unknown action — fail open
     }

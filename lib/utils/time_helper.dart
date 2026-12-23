@@ -3,12 +3,12 @@ import 'package:intl/intl.dart';
 /// Helper class for time formatting and timezone conversion
 class TimeHelper {
   /// Convert UTC DateTime to Indonesian timezone (WIB = UTC+7)
-  /// 
+  ///
   /// Indonesia has 3 timezones:
   /// - WIB (Waktu Indonesia Barat): UTC+7 - Jakarta, Java, Sumatra
   /// - WITA (Waktu Indonesia Tengah): UTC+8 - Bali, Kalimantan, Sulawesi
   /// - WIT (Waktu Indonesia Timur): UTC+9 - Papua, Maluku
-  /// 
+  ///
   /// By default, we use WIB (UTC+7) which covers most of Indonesia
   static DateTime toIndonesiaTime(DateTime utcTime, {int offsetHours = 7}) {
     return utcTime.add(Duration(hours: offsetHours));
@@ -42,7 +42,11 @@ class TimeHelper {
     final localTime = toIndonesiaTime(utcTime, offsetHours: offsetHours);
     final now = DateTime.now().add(Duration(hours: offsetHours));
     final today = DateTime(now.year, now.month, now.day);
-    final messageDate = DateTime(localTime.year, localTime.month, localTime.day);
+    final messageDate = DateTime(
+      localTime.year,
+      localTime.month,
+      localTime.day,
+    );
 
     if (messageDate == today) {
       return 'Hari ini';
@@ -55,11 +59,18 @@ class TimeHelper {
 
   /// Format time for chat list (conversation list)
   /// Returns: "HH:mm" for today, "Kemarin", day name, or date
-  static String formatConversationTime(DateTime utcTime, {int offsetHours = 7}) {
+  static String formatConversationTime(
+    DateTime utcTime, {
+    int offsetHours = 7,
+  }) {
     final localTime = toIndonesiaTime(utcTime, offsetHours: offsetHours);
     final now = DateTime.now().add(Duration(hours: offsetHours));
     final today = DateTime(now.year, now.month, now.day);
-    final messageDate = DateTime(localTime.year, localTime.month, localTime.day);
+    final messageDate = DateTime(
+      localTime.year,
+      localTime.month,
+      localTime.day,
+    );
 
     if (messageDate == today) {
       return DateFormat('HH:mm').format(localTime);
@@ -74,7 +85,11 @@ class TimeHelper {
 
   /// Format full date and time in Indonesian
   /// Returns format: "dd MMM yyyy, HH:mm WIB"
-  static String formatFullDateTime(DateTime utcTime, {int offsetHours = 7, String timezone = 'WIB'}) {
+  static String formatFullDateTime(
+    DateTime utcTime, {
+    int offsetHours = 7,
+    String timezone = 'WIB',
+  }) {
     final localTime = toIndonesiaTime(utcTime, offsetHours: offsetHours);
     return '${DateFormat('dd MMM yyyy, HH:mm', 'id_ID').format(localTime)} $timezone';
   }

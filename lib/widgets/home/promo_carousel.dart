@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../models/carousel_banner.dart';
@@ -43,10 +43,8 @@ class _PromoCarouselState extends State<PromoCarousel>
   Timer? _timer;
   int _currentPage = 0;
   late AnimationController _animationController;
-  late Animation<double> _fadeAnimation;
 
   List<CarouselBanner> _banners = CarouselBanner.defaults;
-  bool _isLoading = true;
 
   @override
   void initState() {
@@ -55,9 +53,6 @@ class _PromoCarouselState extends State<PromoCarousel>
     _animationController = AnimationController(
       duration: const Duration(milliseconds: 500),
       vsync: this,
-    );
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
     );
     _animationController.forward();
 
@@ -71,7 +66,6 @@ class _PromoCarouselState extends State<PromoCarousel>
     if (!mounted) return;
     setState(() {
       _banners = banners;
-      _isLoading = false;
       // Reset ke halaman 0 jika jumlah banner berubah
       if (_currentPage >= banners.length) _currentPage = 0;
     });
@@ -144,7 +138,7 @@ class _PromoCarouselState extends State<PromoCarousel>
       width: isActive ? 24 : 8,
       height: 8,
       decoration: BoxDecoration(
-        color: isActive ? banner.gradientStart : Colors.grey.withOpacity(0.3),
+        color: isActive ? banner.gradientStart : Colors.grey.withValues(alpha: 0.3),
         borderRadius: BorderRadius.circular(4),
       ),
     );
@@ -174,7 +168,7 @@ class _PromoCarouselState extends State<PromoCarousel>
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: banner.gradientStart.withOpacity(0.4),
+              color: banner.gradientStart.withValues(alpha: 0.4),
               offset: const Offset(0, 8),
               blurRadius: 20,
             ),
@@ -200,7 +194,7 @@ class _PromoCarouselState extends State<PromoCarousel>
           imageUrl: banner.imageUrl!,
           fit: BoxFit.cover,
           placeholder: (context, url) => Container(
-            color: banner.gradientStart.withOpacity(0.3),
+            color: banner.gradientStart.withValues(alpha: 0.3),
             child: const Center(
               child: SizedBox(
                 width: 24,
@@ -221,13 +215,13 @@ class _PromoCarouselState extends State<PromoCarousel>
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,
               colors: [
-                Colors.black.withOpacity(0.45),
-                Colors.black.withOpacity(0.10),
+                Colors.black.withValues(alpha: 0.45),
+                Colors.black.withValues(alpha: 0.10),
               ],
             ),
           ),
         ),
-        _buildCardContent(banner, textOnDark: true),
+        _buildCardContent(banner),
       ],
     );
   }
@@ -245,7 +239,7 @@ class _PromoCarouselState extends State<PromoCarousel>
             height: 120,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Colors.white.withOpacity(0.1),
+              color: Colors.white.withValues(alpha: 0.1),
             ),
           ),
         ),
@@ -257,7 +251,7 @@ class _PromoCarouselState extends State<PromoCarousel>
             height: 100,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Colors.white.withOpacity(0.05),
+              color: Colors.white.withValues(alpha: 0.05),
             ),
           ),
         ),
@@ -274,7 +268,7 @@ class _PromoCarouselState extends State<PromoCarousel>
                   child: Icon(
                     _iconForBanner(banner),
                     size: 80,
-                    color: Colors.white.withOpacity(0.9),
+                    color: Colors.white.withValues(alpha: 0.9),
                   ),
                 ),
               ),
@@ -285,7 +279,7 @@ class _PromoCarouselState extends State<PromoCarousel>
     );
   }
 
-  Widget _buildCardContent(CarouselBanner banner, {bool textOnDark = false}) {
+  Widget _buildCardContent(CarouselBanner banner) {
     return Padding(
       padding: const EdgeInsets.all(20),
       child: Align(
@@ -336,7 +330,7 @@ class _PromoCarouselState extends State<PromoCarousel>
             style: GoogleFonts.mulish(
               fontSize: 12,
               fontWeight: FontWeight.w500,
-              color: Colors.white.withOpacity(0.9),
+              color: Colors.white.withValues(alpha: 0.9),
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

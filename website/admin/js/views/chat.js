@@ -8,6 +8,8 @@ let _chatActiveUserName  = '';
 let _chatMsgChannel      = null;   // realtime subscription for open conversation
 let _chatConvChannel     = null;   // realtime subscription for conversation list
 let _chatConversations   = [];
+let _chatUsers           = [];
+let _chatActiveTab       = 'conversations'; // 'conversations' | 'users'
 let _chatAdminId         = null;
 let _chatAdminName       = '';
 
@@ -15,6 +17,7 @@ async function renderChat(api, container) {
   _chatApi       = api;
   _chatAdminId   = window.currentUser?.id   || null;
   _chatAdminName = window.currentUser?.name || 'Admin';
+  _chatActiveTab = 'conversations';
 
   container.innerHTML = `
   <div class="page-header">
@@ -29,9 +32,13 @@ async function renderChat(api, container) {
     <div class="chat-sidebar" id="chat-sidebar">
       <div class="chat-sidebar-header">
         <div class="chat-sidebar-title">Percakapan</div>
+        <div class="chat-sidebar-tabs">
+          <button class="chat-sidebar-tab active" id="chat-tab-conv" onclick="switchChatTab('conversations')">Percakapan</button>
+          <button class="chat-sidebar-tab" id="chat-tab-users" onclick="switchChatTab('users')">Semua Pengguna</button>
+        </div>
         <div class="chat-search-wrap">
           <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-          <input type="text" id="chat-search" placeholder="Cari pengguna..." oninput="filterChatConversations(this.value)" />
+          <input type="text" id="chat-search" placeholder="Cari pengguna..." oninput="handleChatSearch(this.value)" />
         </div>
       </div>
       <div class="chat-conv-list" id="chat-conv-list">
@@ -55,7 +62,9 @@ async function renderChat(api, container) {
   // Subscribe to new messages coming in (refresh list)
   _chatConvChannel = api.subscribeConversations(convs => {
     _chatConversations = convs;
-    renderConvList(convs);
+    if (_chatActiveTab === 'conversations') {
+      renderConvList(convs);
+    }
   });
 }
 
@@ -65,9 +74,13 @@ async function loadConversations() {
   if (!listEl) return;
   try {
     _chatConversations = await _chatApi.getChatConversations();
-    renderConvList(_chatConversations);
+    if (_chatActiveTab === 'conversations') {
+      renderConvList(_chatConversations);
+    }
   } catch (e) {
-    listEl.innerHTML = `<div class="chat-conv-error">Gagal memuat percakapan.</div>`;
+    if (_chatActiveTab === 'conversations') {
+      listEl.innerHTML = `<div class="chat-conv-error">Gagal memuat percakapan.</div>`;
+    }
   }
 }
 
@@ -89,7 +102,7 @@ function renderConvList(convs) {
     const preview   = (c.lastMessage || '').substring(0, 40) + (c.lastMessage?.length > 40 ? '…' : '');
     const unread    = c.unreadCount > 0 ? `<span class="chat-unread-dot">${c.unreadCount}</span>` : '';
     return `
-    <div class="chat-conv-item${isActive ? ' active' : ''}" onclick="openChatConversation('${c.userId}', '${escHtml(c.userName)}')">
+    <div class="chat-conv-item${isActive ? ' active' : ''}" data-uid="${c.userId}" onclick="openChatConversation('${c.userId}', '${escHtml(c.userName)}')">
       <div class="chat-conv-avatar">${initials}</div>
       <div class="chat-conv-info">
         <div class="chat-conv-name-row">
@@ -117,6 +130,85 @@ window.filterChatConversations = function(query) {
     ? _chatConversations.filter(c => (c.userName || '').toLowerCase().includes(q))
     : _chatConversations;
   renderConvList(filtered);
+};
+
+window.switchChatTab = async function(tab) {
+  if (_chatActiveTab === tab) return;
+  _chatActiveTab = tab;
+
+  // Toggle button active classes
+  const tabConv = document.getElementById('chat-tab-conv');
+  const tabUsers = document.getElementById('chat-tab-users');
+  if (tabConv) tabConv.classList.toggle('active', tab === 'conversations');
+  if (tabUsers) tabUsers.classList.toggle('active', tab === 'users');
+
+  // Clear search input
+  const searchInput = document.getElementById('chat-search');
+  if (searchInput) searchInput.value = '';
+
+  const listEl = document.getElementById('chat-conv-list');
+  if (!listEl) return;
+
+  if (tab === 'conversations') {
+    renderConvList(_chatConversations);
+  } else {
+    // Show loader
+    listEl.innerHTML = `<div class="page-loader"><span class="spinner spinner-sm"></span></div>`;
+    try {
+      const res = await _chatApi.getUsers({ page: 1, limit: 100 });
+      _chatUsers = res.data || [];
+      renderUsersList(_chatUsers);
+    } catch (e) {
+      listEl.innerHTML = `<div class="chat-conv-error">Gagal memuat daftar pengguna.</div>`;
+    }
+  }
+};
+
+function renderUsersList(users) {
+  const listEl = document.getElementById('chat-conv-list');
+  if (!listEl) return;
+
+  if (!users.length) {
+    listEl.innerHTML = `<div class="chat-conv-empty"><span>👥</span><p>Tidak ada pengguna.</p></div>`;
+    return;
+  }
+
+  listEl.innerHTML = users.map(u => {
+    const initials  = (u.full_name || 'U').split(' ').map(w => w[0]).join('').toUpperCase().substring(0, 2);
+    const isActive  = u.id === _chatActiveUserId;
+    const subtitle  = u.email || u.phone || 'Tidak ada info kontak';
+    return `
+    <div class="chat-conv-item${isActive ? ' active' : ''}" data-uid="${u.id}" onclick="openChatConversation('${u.id}', '${escHtml(u.full_name)}')">
+      <div class="chat-conv-avatar">${initials}</div>
+      <div class="chat-conv-info">
+        <div class="chat-conv-name-row">
+          <span class="chat-conv-name">${escHtml(u.full_name)}</span>
+        </div>
+        <div class="chat-conv-preview-row">
+          <span class="chat-conv-preview">${escHtml(subtitle)}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+window.handleChatSearch = function(query) {
+  const q = query.trim().toLowerCase();
+  if (_chatActiveTab === 'conversations') {
+    const filtered = q
+      ? _chatConversations.filter(c => (c.userName || '').toLowerCase().includes(q))
+      : _chatConversations;
+    renderConvList(filtered);
+  } else {
+    const filtered = q
+      ? _chatUsers.filter(u => 
+          (u.full_name || '').toLowerCase().includes(q) || 
+          (u.email || '').toLowerCase().includes(q) ||
+          (u.phone || '').toLowerCase().includes(q)
+        )
+      : _chatUsers;
+    renderUsersList(filtered);
+  }
 };
 
 // ── Open a specific conversation ───────────────────────
@@ -199,37 +291,96 @@ function renderMessages(msgs) {
   if (!wrap) return;
 
   if (!msgs.length) {
-    wrap.innerHTML = `<div class="chat-msg-empty"><span>👋</span><p>Belum ada pesan. Mulai percakapan!</p></div>`;
+    // ✅ SAFE: Create empty state using safe methods
+    wrap.innerHTML = '';
+    const empty = document.createElement('div');
+    empty.className = 'chat-msg-empty';
+    
+    const icon = document.createElement('span');
+    icon.textContent = '👋';
+    
+    const text = document.createElement('p');
+    text.textContent = 'Belum ada pesan. Mulai percakapan!';
+    
+    empty.appendChild(icon);
+    empty.appendChild(text);
+    wrap.appendChild(empty);
     return;
   }
 
+  // ✅ SAFE: Clear container and build elements programmatically
+  wrap.innerHTML = '';
   let lastDate = '';
-  const html = msgs.map(m => {
+  
+  msgs.forEach(m => {
     const isAdmin    = !!m.is_admin;
-    const bubbleCls  = isAdmin ? 'chat-bubble admin' : 'chat-bubble user';
     const name       = isAdmin ? (m.sender_name || 'Admin') : (_chatActiveUserName || m.sender_name || 'User');
     const timeStr    = _chatFmtMsgTime(m.created_at);
     const dateLabel  = _chatFmtDateLabel(m.created_at);
-    let dateSep = '';
+    
+    // Add date separator if needed
     if (dateLabel !== lastDate) {
       lastDate = dateLabel;
-      dateSep = `<div class="chat-date-sep"><span>${dateLabel}</span></div>`;
+      const dateSep = document.createElement('div');
+      dateSep.className = 'chat-date-sep';
+      const dateSpan = document.createElement('span');
+      dateSpan.textContent = dateLabel;  // ✅ Safe - plain text
+      dateSep.appendChild(dateSpan);
+      wrap.appendChild(dateSep);
     }
-    return `${dateSep}
-    <div class="chat-msg-row ${isAdmin ? 'admin' : 'user'}">
-      ${!isAdmin ? `<div class="chat-msg-avatar">${(name || 'U')[0].toUpperCase()}</div>` : ''}
-      <div class="${bubbleCls}">
-        <div class="chat-bubble-text">${escHtml(m.message || '')}</div>
-        <div class="chat-bubble-meta">
-          <span>${timeStr}</span>
-          ${isAdmin && m.is_read ? '<span class="chat-read-tick">✓✓</span>' : isAdmin ? '<span class="chat-read-tick unread">✓</span>' : ''}
-        </div>
-      </div>
-      ${isAdmin ? `<div class="chat-msg-avatar admin">${(window.currentUser?.avatar || 'A')}</div>` : ''}
-    </div>`;
-  }).join('');
+    
+    // Create message row
+    const row = document.createElement('div');
+    row.className = `chat-msg-row ${isAdmin ? 'admin' : 'user'}`;
+    
+    // Add user avatar (for non-admin messages)
+    if (!isAdmin) {
+      const avatar = document.createElement('div');
+      avatar.className = 'chat-msg-avatar';
+      avatar.textContent = (name || 'U')[0].toUpperCase();  // ✅ Safe - single char
+      row.appendChild(avatar);
+    }
+    
+    // Create message bubble
+    const bubble = document.createElement('div');
+    bubble.className = `chat-bubble ${isAdmin ? 'admin' : 'user'}`;
+    
+    // Message text
+    const msgText = document.createElement('div');
+    msgText.className = 'chat-bubble-text';
+    msgText.textContent = m.message || '';  // ✅ Safe - no HTML
+    bubble.appendChild(msgText);
+    
+    // Message metadata
+    const meta = document.createElement('div');
+    meta.className = 'chat-bubble-meta';
+    
+    const timeSpan = document.createElement('span');
+    timeSpan.textContent = timeStr;
+    meta.appendChild(timeSpan);
+    
+    // Read status for admin
+    if (isAdmin) {
+      const readTick = document.createElement('span');
+      readTick.className = m.is_read ? 'chat-read-tick' : 'chat-read-tick unread';
+      readTick.textContent = m.is_read ? '✓✓' : '✓';
+      meta.appendChild(readTick);
+    }
+    
+    bubble.appendChild(meta);
+    row.appendChild(bubble);
+    
+    // Add admin avatar (for admin messages)
+    if (isAdmin) {
+      const adminAvatar = document.createElement('div');
+      adminAvatar.className = 'chat-msg-avatar admin';
+      adminAvatar.textContent = (window.currentUser?.avatar || 'A');  // ✅ Safe - avatar initial
+      row.appendChild(adminAvatar);
+    }
+    
+    wrap.appendChild(row);
+  });
 
-  wrap.innerHTML = html;
   // Scroll to bottom
   wrap.scrollTop = wrap.scrollHeight;
 }

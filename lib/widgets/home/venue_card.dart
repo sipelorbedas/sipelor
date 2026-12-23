@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -18,11 +18,13 @@ class VenueCard extends StatelessWidget {
   final String? satuan; // NEW: Satuan (per jam, per hari, dll)
   final venue_model.Venue? venue;
   final List<Field>? fields;
-  final String? venueId; // Direct venue ID (can be passed separately from venue object)
+  final String?
+  venueId; // Direct venue ID (can be passed separately from venue object)
   final double? latitude; // Koordinat latitude venue
   final double? longitude; // Koordinat longitude venue
   final bool isFullWidth; // NEW: Make card responsive and full-width
-  final double? customImageHeight; // Override image height (e.g. for grid layout)
+  final double?
+  customImageHeight; // Override image height (e.g. for grid layout)
 
   const VenueCard({
     super.key,
@@ -46,18 +48,19 @@ class VenueCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Get field status
-    final fieldStatus = fields != null && fields!.isNotEmpty 
-        ? fields!.first.status 
+    final fieldStatus = fields != null && fields!.isNotEmpty
+        ? fields!.first.status
         : FieldStatus.available;
 
     return GestureDetector(
       onTap: () {
         // Show popup if status is booked or maintenance
-        if (fieldStatus == FieldStatus.booked || fieldStatus == FieldStatus.maintenance) {
+        if (fieldStatus == FieldStatus.booked ||
+            fieldStatus == FieldStatus.maintenance) {
           _showStatusDialog(context, fieldStatus);
           return;
         }
-        
+
         // Navigate to detail screen if available
         Navigator.push(
           context,
@@ -69,8 +72,12 @@ class VenueCard extends StatelessWidget {
               rating: rating,
               reviewCount: reviewCount,
               price: price ?? 'Rp. 0',
-              field: fields != null && fields!.isNotEmpty ? fields!.first : null,
-              venueId: venueId ?? venue?.id, // Use direct venueId or fall back to venue?.id
+              field: fields != null && fields!.isNotEmpty
+                  ? fields!.first
+                  : null,
+              venueId:
+                  venueId ??
+                  venue?.id, // Use direct venueId or fall back to venue?.id
               latitude: latitude,
               longitude: longitude,
             ),
@@ -79,10 +86,7 @@ class VenueCard extends StatelessWidget {
       },
       child: isFullWidth
           ? _buildFullWidthCard(context)
-          : SizedBox(
-              width: 200.0,
-              child: _buildCardContent(context, 200.0),
-            ),
+          : SizedBox(width: 200.0, child: _buildCardContent(context, 200.0)),
     );
   }
 
@@ -117,127 +121,127 @@ class VenueCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-                  // Title
-                  Text(
-                    title,
-                    style: GoogleFonts.mulish(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.primaryDark,
+              // Title
+              Text(
+                title,
+                style: GoogleFonts.mulish(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.primaryDark,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 2),
+
+              // Jenis Venue (NEW)
+              if (venueType != null)
+                Row(
+                  children: [
+                    Icon(
+                      Icons.sports_soccer_outlined,
+                      size: 13,
+                      color: AppColors.secondaryDark,
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        venueType!,
+                        style: GoogleFonts.mulish(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.secondaryDark,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              if (venueType != null) const SizedBox(height: 2),
+
+              // Satuan - positioned above location
+              if (satuan != null)
+                Row(
+                  children: [
+                    Icon(
+                      Icons.schedule_outlined,
+                      size: 13,
+                      color: AppColors.secondaryDark,
+                    ),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        satuan!,
+                        style: GoogleFonts.mulish(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.secondaryDark,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              if (satuan != null) const SizedBox(height: 2),
+
+              // Address/Lokasi
+              Row(
+                children: [
+                  Icon(
+                    Icons.location_on_outlined,
+                    size: 13,
+                    color: AppColors.secondaryDark,
                   ),
-                  const SizedBox(height: 2),
-                  
-                  // Jenis Venue (NEW)
-                  if (venueType != null)
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.sports_soccer_outlined,
-                          size: 13,
-                          color: AppColors.secondaryDark,
-                        ),
-                        const SizedBox(width: 4),
-                        Expanded(
-                          child: Text(
-                            venueType!,
-                            style: GoogleFonts.mulish(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w500,
-                              color: AppColors.secondaryDark,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                  if (venueType != null) const SizedBox(height: 2),
-                  
-                  // Satuan - positioned above location
-                  if (satuan != null)
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.schedule_outlined,
-                          size: 13,
-                          color: AppColors.secondaryDark,
-                        ),
-                        const SizedBox(width: 4),
-                        Expanded(
-                          child: Text(
-                            satuan!,
-                            style: GoogleFonts.mulish(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w500,
-                              color: AppColors.secondaryDark,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                  if (satuan != null) const SizedBox(height: 2),
-                  
-                  // Address/Lokasi
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.location_on_outlined,
-                        size: 13,
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(
+                      address,
+                      style: GoogleFonts.mulish(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w400,
                         color: AppColors.secondaryDark,
                       ),
-                      const SizedBox(width: 4),
-                      Expanded(
-                        child: Text(
-                          address,
-                          style: GoogleFonts.mulish(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w400,
-                            color: AppColors.secondaryDark,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                  const SizedBox(height: 2),
-                  
-                  // Rating
-                  Row(
-                    children: [
-                      SvgPicture.asset(
-                        'assets/icons/star_filled.svg',
-                        width: 10,
-                        height: 10,
-                        colorFilter: const ColorFilter.mode(
-                          Color(0xFFFDC300),
-                          BlendMode.srcIn,
-                        ),
-                      ),
-                      const SizedBox(width: 3),
-                      Flexible(
-                        child: Text(
-                          reviewCount > 0 
-                              ? '${rating.toStringAsFixed(1)} ($reviewCount)'
-                              : 'Belum ada review',
-                          style: GoogleFonts.mulish(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w400,
-                            color: AppColors.secondaryDark,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
+                ],
+              ),
+              const SizedBox(height: 2),
+
+              // Rating
+              Row(
+                children: [
+                  SvgPicture.asset(
+                    'assets/icons/star_filled.svg',
+                    width: 10,
+                    height: 10,
+                    colorFilter: const ColorFilter.mode(
+                      Color(0xFFFDC300),
+                      BlendMode.srcIn,
+                    ),
                   ),
-                  const SizedBox(height: 3),
-                  
+                  const SizedBox(width: 3),
+                  Flexible(
+                    child: Text(
+                      reviewCount > 0
+                          ? '${rating.toStringAsFixed(1)} ($reviewCount)'
+                          : 'Belum ada review',
+                      style: GoogleFonts.mulish(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w400,
+                        color: AppColors.secondaryDark,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 3),
+
               // Price only (Satuan moved above location)
               if (price != null)
                 Text(
@@ -260,7 +264,7 @@ class VenueCard extends StatelessWidget {
   Widget _buildImage(String path, double? width) {
     // Responsive height calculation
     final height = customImageHeight ?? (isFullWidth ? 180.0 : 120.0);
-    
+
     // Check if it's a network URL
     if (path.startsWith('http://') || path.startsWith('https://')) {
       return CachedNetworkImage(
@@ -282,7 +286,9 @@ class VenueCard extends StatelessWidget {
               height: 24,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                valueColor: AlwaysStoppedAnimation<Color>(AppColors.primaryDark),
+                valueColor: AlwaysStoppedAnimation<Color>(
+                  AppColors.primaryDark,
+                ),
               ),
             ),
           ),
@@ -321,11 +327,11 @@ class VenueCard extends StatelessWidget {
       ),
     );
   }
-  
+
   Widget _buildStatusBadge(FieldStatus status) {
     Color backgroundColor;
     String statusText;
-    
+
     switch (status) {
       case FieldStatus.available:
         backgroundColor = AppColors.statusAvailable;
@@ -340,7 +346,7 @@ class VenueCard extends StatelessWidget {
         statusText = 'Maintenance';
         break;
     }
-    
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
@@ -348,7 +354,7 @@ class VenueCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.2),
+            color: Colors.black.withValues(alpha: 0.2),
             blurRadius: 4,
             offset: const Offset(0, 2),
           ),
@@ -364,25 +370,27 @@ class VenueCard extends StatelessWidget {
       ),
     );
   }
-  
+
   void _showStatusDialog(BuildContext context, FieldStatus status) {
     String dialogTitle;
     String dialogMessage;
     IconData dialogIcon;
     Color dialogColor;
-    
+
     if (status == FieldStatus.booked) {
       dialogTitle = 'Booked';
-      dialogMessage = 'Maaf, Lapangan "$title" Sedang Di Booked Oleh Pihak Ketiga, Silahkan Pilih Lapangan Lain atau Waktu Yang Berbeda.';
+      dialogMessage =
+          'Maaf, Lapangan "$title" Sedang Di Booked Oleh Pihak Ketiga, Silahkan Pilih Lapangan Lain atau Waktu Yang Berbeda.';
       dialogIcon = Icons.event_busy;
       dialogColor = AppColors.statusBooked;
     } else {
       dialogTitle = 'Under Maintance';
-      dialogMessage = 'Maaf, Lapangan "$title" Sedang dalam Maintance / Pemeliharaan. Silahkan Pilih Lapangan Lain.';
+      dialogMessage =
+          'Maaf, Lapangan "$title" Sedang dalam Maintance / Pemeliharaan. Silahkan Pilih Lapangan Lain.';
       dialogIcon = Icons.build_circle;
       dialogColor = AppColors.statusMaintenance;
     }
-    
+
     showDialog(
       context: context,
       barrierDismissible: true,
@@ -401,17 +409,13 @@ class VenueCard extends StatelessWidget {
                   width: 64,
                   height: 64,
                   decoration: BoxDecoration(
-                    color: dialogColor.withOpacity(0.1),
+                    color: dialogColor.withValues(alpha: 0.1),
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(
-                    dialogIcon,
-                    size: 32,
-                    color: dialogColor,
-                  ),
+                  child: Icon(dialogIcon, size: 32, color: dialogColor),
                 ),
                 const SizedBox(height: 16),
-                
+
                 // Title
                 Text(
                   dialogTitle,
@@ -423,7 +427,7 @@ class VenueCard extends StatelessWidget {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 12),
-                
+
                 // Message
                 Text(
                   dialogMessage,
@@ -436,7 +440,7 @@ class VenueCard extends StatelessWidget {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 24),
-                
+
                 // OK Button
                 SizedBox(
                   width: double.infinity,

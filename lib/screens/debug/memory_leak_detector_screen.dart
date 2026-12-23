@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../utils/memory_leak_detector.dart';
 
 /// Memory Leak Detector Monitoring Screen
@@ -173,26 +173,21 @@ class _MemoryLeakDetectorScreenState extends State<MemoryLeakDetectorScreen> {
                     const SizedBox(height: 16),
                     Text(
                       'No tracked resources',
-                      style: TextStyle(
-                        fontSize: 16,
-                        color: Colors.grey[600],
-                      ),
+                      style: TextStyle(fontSize: 16, color: Colors.grey[600]),
                     ),
                     const SizedBox(height: 8),
                     Text(
                       'All resources have been properly disposed',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.grey[500],
-                      ),
+                      style: TextStyle(fontSize: 14, color: Colors.grey[500]),
                       textAlign: TextAlign.center,
                     ),
                   ],
                 ),
               )
             else
-              ..._trackedResources
-                  .map((resource) => _buildResourceCard(resource)),
+              ..._trackedResources.map(
+                (resource) => _buildResourceCard(resource),
+              ),
 
             const SizedBox(height: 24),
 
@@ -238,10 +233,7 @@ class _MemoryLeakDetectorScreenState extends State<MemoryLeakDetectorScreen> {
             const SizedBox(height: 8),
             Text(
               value,
-              style: const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
           ],
         ),
@@ -252,10 +244,7 @@ class _MemoryLeakDetectorScreenState extends State<MemoryLeakDetectorScreen> {
   Widget _buildSectionHeader(String title) {
     return Text(
       title,
-      style: const TextStyle(
-        fontSize: 18,
-        fontWeight: FontWeight.bold,
-      ),
+      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
     );
   }
 
@@ -271,29 +260,23 @@ class _MemoryLeakDetectorScreenState extends State<MemoryLeakDetectorScreen> {
       margin: const EdgeInsets.only(bottom: 8),
       child: ExpansionTile(
         leading: CircleAvatar(
-          backgroundColor: statusColor.withOpacity(0.1),
+          backgroundColor: statusColor.withValues(alpha: 0.1),
           child: Icon(_getTypeIcon(type), color: statusColor, size: 20),
         ),
         title: Text(
           id,
-          style: const TextStyle(
-            fontWeight: FontWeight.w500,
-            fontSize: 14,
-          ),
+          style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
         ),
         subtitle: Text(
           type,
-          style: TextStyle(
-            fontSize: 12,
-            color: Colors.grey[600],
-          ),
+          style: TextStyle(fontSize: 12, color: Colors.grey[600]),
         ),
         trailing: Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           decoration: BoxDecoration(
-            color: statusColor.withOpacity(0.1),
+            color: statusColor.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: statusColor.withOpacity(0.3)),
+            border: Border.all(color: statusColor.withValues(alpha: 0.3)),
           ),
           child: Text(
             age,
@@ -313,8 +296,11 @@ class _MemoryLeakDetectorScreenState extends State<MemoryLeakDetectorScreen> {
                 if (description != null) ...[
                   Row(
                     children: [
-                      Icon(Icons.description,
-                          size: 16, color: Colors.grey[600]),
+                      Icon(
+                        Icons.description,
+                        size: 16,
+                        color: Colors.grey[600],
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -335,10 +321,7 @@ class _MemoryLeakDetectorScreenState extends State<MemoryLeakDetectorScreen> {
                     const SizedBox(width: 8),
                     Text(
                       'Created: ${resource['created_at']}',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey[600],
-                      ),
+                      style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                     ),
                   ],
                 ),
@@ -358,10 +341,7 @@ class _MemoryLeakDetectorScreenState extends State<MemoryLeakDetectorScreen> {
                           child: Text(
                             'This resource has been alive for more than 10 minutes. '
                             'Check if it\'s being properly disposed.',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: Colors.red,
-                            ),
+                            style: TextStyle(fontSize: 12, color: Colors.red),
                           ),
                         ),
                       ],
@@ -389,10 +369,7 @@ class _MemoryLeakDetectorScreenState extends State<MemoryLeakDetectorScreen> {
                 const SizedBox(width: 8),
                 const Text(
                   'About Memory Leak Detector',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
               ],
             ),
@@ -404,10 +381,7 @@ class _MemoryLeakDetectorScreenState extends State<MemoryLeakDetectorScreen> {
             const SizedBox(height: 8),
             const Text(
               'Color Indicators:',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-              ),
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 4),
             _buildColorItem(Colors.green, '< 1 minute: Normal'),
@@ -428,16 +402,10 @@ class _MemoryLeakDetectorScreenState extends State<MemoryLeakDetectorScreen> {
           Container(
             width: 16,
             height: 16,
-            decoration: BoxDecoration(
-              color: color,
-              shape: BoxShape.circle,
-            ),
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
           ),
           const SizedBox(width: 8),
-          Text(
-            text,
-            style: const TextStyle(fontSize: 13),
-          ),
+          Text(text, style: const TextStyle(fontSize: 13)),
         ],
       ),
     );

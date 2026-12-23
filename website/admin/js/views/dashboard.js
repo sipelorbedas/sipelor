@@ -5,34 +5,37 @@
 async function renderDashboard(api, container) {
   container.innerHTML = `<div class="page-loader"><span class="spinner spinner-lg"></span><span>Memuat dashboard...</span></div>`;
 
-  const [stats, recent, monthly, byStatus, annualMonthly] = await Promise.all([
+  const [stats, recent, monthly, byStatus, annualMonthly, annualTarget, manualRevenue] = await Promise.all([
     api.getDashboardStats(),
     api.getRecentBookings(7),
     api.getMonthlyRevenue(7),
     api.getBookingsByStatus(),
     api.getAnnualRevenue(),
+    api.getAnnualTarget(),
+    api.getManualRevenue(),
   ]);
 
-  const annualTotal  = annualMonthly.reduce((s, m) => s + m.revenue, 0);
-  const annualTarget = api.getAnnualTarget();
-  const annualPct    = annualTarget > 0 ? Math.min((annualTotal / annualTarget) * 100, 100) : 0;
+  const bookingsTotal = annualMonthly.reduce((s, m) => s + m.revenue, 0);
+  const annualTotal   = bookingsTotal + manualRevenue;
+  const annualPct     = annualTarget > 0 ? Math.min((annualTotal / annualTarget) * 100, 100) : 0;
 
   // Store for edit/save callbacks
-  window._api         = api;
-  window._annualTotal = annualTotal;
+  window._api           = api;
+  window._bookingsTotal = bookingsTotal;
 
   const pendingBadge = stats.pendingPayments > 0
-    ? `<span class="badge badge-warning" style="font-size:11px">${stats.pendingPayments} menunggu</span>` : '';
+    ? `<span class="badge" style="background:#F5C518;color:#0A2550;font-weight:800;font-size:11.5px;padding:6px 12px;">${stats.pendingPayments} Menunggu Verifikasi</span>` : '';
 
   container.innerHTML = `
-  <div class="page-header">
-    <div class="page-header-left">
-      <div class="page-title">Dashboard</div>
-      <div class="page-subtitle">Selamat datang kembali! Berikut ringkasan aktivitas SIPELOR BEDAS.</div>
+  <div class="dash-hero-banner">
+    <div>
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#F5C518;margin-bottom:4px;">Panel Administrasi · DISPORA Kab. Bandung</div>
+      <div style="font-size:22px;font-weight:800;line-height:1.2;">Dashboard SIPELOR BEDAS</div>
+      <div style="font-size:13px;color:rgba(255,255,255,0.82);margin-top:4px;">Selamat datang kembali! Pantau pemesanan lapangan, pendapatan, dan tiket 3D secara real-time.</div>
     </div>
-    <div class="flex gap-2 items-center">
+    <div class="flex gap-2 items-center" style="position:relative;z-index:1;">
       ${pendingBadge}
-      <button class="btn btn-gradient btn-sm" onclick="navigate('bookings')">
+      <button class="btn btn-sm" style="background:#F5C518;color:#0A2550;font-weight:800;border-radius:10px;padding:9px 14px;" onclick="navigate('bookings')">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
         Lihat Semua Pemesanan
       </button>
@@ -41,20 +44,20 @@ async function renderDashboard(api, container) {
 
   <!-- Stat Cards -->
   <div class="stats-grid">
-    ${statCard('📋', 'Total Pemesanan', stats.totalBookings.toLocaleString('id-ID'), 'purple',
+    ${statCard('<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>', 'Total Pemesanan', stats.totalBookings.toLocaleString('id-ID'), 'blue',
         '<svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M18 15l-6-6-6 6"/></svg> +12 bulan ini', 'up')}
-    ${statCard('💰', 'Pendapatan Bulan ini', fmtRp(stats.totalRevenue), 'green',
+    ${statCard('<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>', 'Pendapatan Bulan ini', fmtRp(stats.totalRevenue), 'green',
         '<svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M18 15l-6-6-6 6"/></svg> +8.5% vs bulan lalu', 'up')}
-    ${statCard('🏟️', 'Total Lapangan', stats.totalFields.toString(), 'orange',
+    ${statCard('<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 10.5C3 8.5 7 7 12 7s9 1.5 9 3.5v6c0 1.8-4 3.5-9 3.5s-9-1.7-9-3.5v-6z"/><path d="M3 10.5c0 1.9 4 3.5 9 3.5s9-1.6 9-3.5"/></svg>', 'Total Lapangan', stats.totalFields.toString(), 'orange',
         `<span style="color:var(--text-muted)">Aktif & tersedia</span>`, 'neutral')}
-    ${statCard('👥', 'Total Pengguna', stats.totalUsers.toLocaleString('id-ID'), 'blue',
+    ${statCard('<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>', 'Total Pengguna', stats.totalUsers.toLocaleString('id-ID'), 'purple',
         '<svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M18 15l-6-6-6 6"/></svg> +23 minggu ini', 'up')}
   </div>
 
   <!-- Annual Revenue + Target Cards -->
   <div class="grid-2" style="margin-bottom:20px;">
-    ${annualRevenueCard(annualMonthly, annualTotal)}
-    ${annualTargetCard(annualTotal, annualTarget, annualPct)}
+    ${annualRevenueCard(annualMonthly, bookingsTotal)}
+    ${annualTargetCard(bookingsTotal, manualRevenue, annualTarget, annualPct)}
   </div>
 
   <!-- Charts + Recent -->
@@ -136,12 +139,12 @@ async function renderDashboard(api, container) {
           <div class="card-title">Aksi Cepat</div>
         </div>
         <div class="card-body" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-          ${quickAction('📋','Kelola Pemesanan','bookings','btn-primary')}
-          ${quickAction('🏟️','Tambah Lapangan','fields','btn-success')}
-          ${quickAction('👥','Kelola Staff','staff','btn-outline')}
-          ${quickAction('📊','Laporan Analitik','analytics','btn-outline')}
-          ${quickAction('⭐','Moderasi Review','reviews','btn-outline')}
-          ${quickAction('📝','Audit Log','audit','btn-outline')}
+          ${quickAction('<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>','Kelola Pemesanan','bookings','btn-primary')}
+          ${quickAction('<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>','Tambah Lapangan','fields','btn-success')}
+          ${quickAction('<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>','Kelola Staff','staff','btn-outline')}
+          ${quickAction('<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>','Laporan Analitik','analytics','btn-outline')}
+          ${quickAction('<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>','Moderasi Review','reviews','btn-outline')}
+          ${quickAction('<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>','Audit Log','audit','btn-outline')}
         </div>
       </div>
     </div>
@@ -187,8 +190,9 @@ function drawRevenueChart(data, mode) {
   const label  = isRevenue ? 'Pendapatan (Rp)' : 'Jumlah Pemesanan';
   const values = data.map(d => isRevenue ? d.revenue : d.bookings);
   const grad   = ctx.getContext('2d').createLinearGradient(0, 0, 0, 300);
-  grad.addColorStop(0, 'rgba(124,58,237,0.25)');
-  grad.addColorStop(1, 'rgba(124,58,237,0)');
+  grad.addColorStop(0, 'rgba(21, 101, 216, 0.85)');
+  grad.addColorStop(0.6, 'rgba(14, 165, 233, 0.55)');
+  grad.addColorStop(1, 'rgba(16, 185, 129, 0.25)');
 
   window._revenueChart = new Chart(ctx, {
     type: 'bar',
@@ -197,8 +201,8 @@ function drawRevenueChart(data, mode) {
       datasets: [{
         label,
         data: values,
-        backgroundColor: isRevenue ? grad : 'rgba(59,130,246,0.7)',
-        borderColor:     isRevenue ? '#7C3AED' : '#3B82F6',
+        backgroundColor: isRevenue ? grad : 'rgba(245, 158, 11, 0.82)',
+        borderColor:     isRevenue ? '#1565D8' : '#D97706',
         borderWidth: 2,
         borderRadius: 8,
         borderSkipped: false,
@@ -285,7 +289,10 @@ function annualRevenueCard(monthlyData, total) {
   <div class="card">
     <div class="card-header" style="background:linear-gradient(135deg,rgba(16,185,129,0.06) 0%,transparent 100%);">
       <div>
-        <div class="card-title">💵 Total Pendapatan ${year}</div>
+        <div class="card-title" style="display:flex;align-items:center;gap:8px;">
+          <svg width="18" height="18" fill="none" stroke="var(--success)" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>
+          Total Pendapatan ${year}
+        </div>
         <div class="card-subtitle">Akumulasi pendapatan terverifikasi tahun ini</div>
       </div>
       <span class="badge badge-success" style="font-size:12px;">${year}</span>
@@ -312,8 +319,9 @@ function annualRevenueCard(monthlyData, total) {
 }
 
 // ── Annual Target Card ────────────────────────────────────
-function annualTargetCard(total, target, pct) {
+function annualTargetCard(bookingsTotal, manualRevenue, target, pct) {
   const year          = new Date().getFullYear();
+  const total         = bookingsTotal + manualRevenue;
   const remaining     = Math.max(0, target - total);
   const pctColor      = pct >= 100 ? 'var(--success)' : pct >= 75 ? 'var(--info)' : pct >= 50 ? 'var(--warning)' : 'var(--danger)';
   const pctBadgeCls   = pct >= 100 ? 'badge-success' : pct >= 75 ? 'badge-info' : pct >= 50 ? 'badge-warning' : 'badge-danger';
@@ -323,7 +331,10 @@ function annualTargetCard(total, target, pct) {
   <div class="card" id="target-card">
     <div class="card-header">
       <div>
-        <div class="card-title">🎯 Target Pendapatan Tahunan</div>
+        <div class="card-title" style="display:flex;align-items:center;gap:8px;">
+          <svg width="18" height="18" fill="none" stroke="var(--primary)" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="var(--primary)"/></svg>
+          Target Pendapatan Tahunan
+        </div>
         <div class="card-subtitle">Target tahun ${year} · Dapat diedit</div>
       </div>
       <button class="btn btn-outline btn-sm" onclick="window.editAnnualTarget()" id="target-edit-btn">
@@ -340,7 +351,7 @@ function annualTargetCard(total, target, pct) {
         </div>
         <div style="margin-bottom:12px;">
           <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:6px;">
-            <span>Pencapaian</span>
+            <span>Pencapaian (Sistem + Manual)</span>
             <span id="target-progress-label">${fmtRp(total)} dari ${fmtRp(target)}</span>
           </div>
           <div class="target-progress-track">
@@ -353,21 +364,29 @@ function annualTargetCard(total, target, pct) {
               ? '<span style="color:var(--success);font-weight:700;">🎉 Target Tercapai!</span>'
               : `Sisa: <strong id="target-remaining">${fmtRp(remaining)}</strong>`}
           </span>
-          <span style="color:var(--text-muted);font-size:11px;">💾 Tersimpan di perangkat ini</span>
+          <span style="color:var(--text-muted);font-size:11px;">💾 Tersinkronisasi cloud</span>
         </div>
       </div>
       <!-- Edit mode -->
       <div id="target-edit-mode" style="display:none;">
-        <div class="form-label" style="margin-bottom:6px;">Nominal Target (Rp)</div>
-        <input type="number" id="target-input" class="form-control"
-          placeholder="Contoh: 120000000" value="${target}"
-          style="font-size:16px;font-weight:700;margin-bottom:8px;"
-          onkeydown="if(event.key==='Enter')window.saveAnnualTarget();if(event.key==='Escape')window.cancelEditTarget();">
-        <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:14px;">Target disimpan di browser ini dan berlaku untuk semua sesi admin.</div>
+        <div class="form-group" style="margin-bottom:12px;">
+          <div class="form-label" style="margin-bottom:6px;font-weight:600;">Nominal Target Pendapatan (Rp)</div>
+          <input type="number" id="target-input" class="form-control"
+            placeholder="Contoh: 120000000" value="${target}"
+            style="font-size:16px;font-weight:700;">
+        </div>
+        <div class="form-group" style="margin-bottom:12px;">
+          <div class="form-label" style="margin-bottom:6px;font-weight:600;">Pemasukan Manual Tambahan (Rp)</div>
+          <input type="number" id="manual-revenue-input" class="form-control"
+            placeholder="Contoh: 15000000" value="${manualRevenue}"
+            style="font-size:16px;font-weight:700;">
+          <div style="font-size:11.5px;color:var(--text-muted);margin-top:4px;">Masukkan nominal pendapatan di luar sistem (misal: sebelum aplikasi digunakan).</div>
+        </div>
+        <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:14px;">Target disimpan di database dan tersinkronisasi untuk semua perangkat admin.</div>
         <div style="display:flex;gap:10px;">
           <button class="btn btn-success btn-sm" onclick="window.saveAnnualTarget()">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
-            Simpan Target
+            <span class="btn-text">Simpan Target</span>
           </button>
           <button class="btn btn-outline btn-sm" onclick="window.cancelEditTarget()">Batal</button>
         </div>
@@ -391,21 +410,52 @@ window.cancelEditTarget = function() {
   document.getElementById('target-edit-btn').style.display    = '';
 };
 
-window.saveAnnualTarget = function() {
-  const raw    = document.getElementById('target-input')?.value || '';
-  const amount = parseInt(String(raw).replace(/\D/g, ''), 10);
-  if (!amount || amount <= 0) {
+window.saveAnnualTarget = async function() {
+  const rawTarget = document.getElementById('target-input')?.value || '';
+  const amountTarget = parseInt(String(rawTarget).replace(/\D/g, ''), 10);
+  if (!amountTarget || amountTarget <= 0) {
     document.getElementById('target-input')?.classList.add('error');
     return;
   }
   document.getElementById('target-input')?.classList.remove('error');
-  window._api?.setAnnualTarget(amount);
 
-  const total        = window._annualTotal || 0;
-  const pct          = Math.min((total / amount) * 100, 100);
-  const rem          = Math.max(0, amount - total);
-  const pctColor     = pct >= 100 ? 'var(--success)' : pct >= 75 ? 'var(--info)' : pct >= 50 ? 'var(--warning)' : 'var(--danger)';
-  const pctBadgeCls  = pct >= 100 ? 'badge-success' : pct >= 75 ? 'badge-info' : pct >= 50 ? 'badge-warning' : 'badge-danger';
+  const rawManual = document.getElementById('manual-revenue-input')?.value || '0';
+  const amountManual = parseInt(String(rawManual).replace(/\D/g, ''), 10) || 0;
+  if (amountManual < 0) {
+    document.getElementById('manual-revenue-input')?.classList.add('error');
+    return;
+  }
+  document.getElementById('manual-revenue-input')?.classList.remove('error');
+
+  const btn = document.querySelector('#target-edit-mode .btn-success');
+  const btnText = btn?.querySelector('.btn-text');
+  if (btn) btn.disabled = true;
+  if (btnText) btnText.textContent = 'Menyimpan...';
+
+  try {
+    if (window._api) {
+      await Promise.all([
+        window._api.setAnnualTarget(amountTarget),
+        window._api.setManualRevenue(amountManual)
+      ]);
+    }
+  } catch (e) {
+    console.error('[SIPELOR] Gagal menyimpan data:', e);
+    window.showToast('Gagal menyimpan data ke database ❌', 'error');
+    if (btn) btn.disabled = false;
+    if (btnText) btnText.textContent = 'Simpan Target';
+    return;
+  }
+
+  // Update cached manual revenue
+  window._manualRevenue = amountManual;
+
+  const bookingsTotal = window._bookingsTotal || 0;
+  const total         = bookingsTotal + amountManual;
+  const pct           = Math.min((total / amountTarget) * 100, 100);
+  const rem           = Math.max(0, amountTarget - total);
+  const pctColor      = pct >= 100 ? 'var(--success)' : pct >= 75 ? 'var(--info)' : pct >= 50 ? 'var(--warning)' : 'var(--danger)';
+  const pctBadgeCls   = pct >= 100 ? 'badge-success' : pct >= 75 ? 'badge-info' : pct >= 50 ? 'badge-warning' : 'badge-danger';
 
   const amtEl  = document.getElementById('target-amount-display');
   const lblEl  = document.getElementById('target-progress-label');
@@ -413,12 +463,15 @@ window.saveAnnualTarget = function() {
   const badge  = document.getElementById('target-pct-badge');
   const remEl  = document.getElementById('target-remaining');
 
-  if (amtEl)  amtEl.textContent  = fmtRp(amount);
-  if (lblEl)  lblEl.textContent  = `${fmtRp(total)} dari ${fmtRp(amount)}`;
+  if (amtEl)  amtEl.textContent  = fmtRp(amountTarget);
+  if (lblEl)  lblEl.textContent  = `${fmtRp(total)} dari ${fmtRp(amountTarget)}`;
   if (fill)  { fill.style.width = `${pct}%`; fill.style.background = pctColor; }
   if (badge) { badge.textContent = `${pct.toFixed(1)}%`; badge.className = `badge ${pctBadgeCls}`; badge.style.cssText = 'font-size:13px;padding:5px 12px;'; }
   if (remEl)  remEl.textContent  = fmtRp(rem);
 
+  if (btn) btn.disabled = false;
+  if (btnText) btnText.textContent = 'Simpan Target';
+
   window.cancelEditTarget();
-  window.showToast('Target pendapatan tahunan berhasil disimpan! 🎯', 'success');
+  window.showToast('Target dan pemasukan manual berhasil disimpan! 🎯', 'success');
 };

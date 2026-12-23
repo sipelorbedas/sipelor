@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import '../../constants/app_colors.dart';
@@ -62,7 +62,8 @@ class _AdminChatConversationScreenState
       final profile = await SupabaseService.getUserProfile(user.id);
       if (mounted && profile != null) {
         setState(() {
-          _adminName = profile['full_name'] ??
+          _adminName =
+              profile['full_name'] ??
               profile['username'] ??
               user.email?.split('@').first ??
               'Admin';
@@ -97,8 +98,9 @@ class _AdminChatConversationScreenState
     _streamSub = ChatService.streamAllMessages().listen((all) {
       // Filter to this specific user's conversation
       final filtered = all
-          .where((m) =>
-              m.senderId == widget.userId || m.receiverId == widget.userId)
+          .where(
+            (m) => m.senderId == widget.userId || m.receiverId == widget.userId,
+          )
           .toList()
           .reversed
           .toList();
@@ -196,7 +198,9 @@ class _AdminChatConversationScreenState
                   Text(
                     'Pengguna',
                     style: GoogleFonts.mulish(
-                        color: Colors.white70, fontSize: 12),
+                      color: Colors.white70,
+                      fontSize: 12,
+                    ),
                   ),
                 ],
               ),
@@ -210,8 +214,8 @@ class _AdminChatConversationScreenState
             child: _isLoading
                 ? const Center(child: CircularProgressIndicator())
                 : _messages.isEmpty
-                    ? _buildEmptyState()
-                    : _buildMessageList(),
+                ? _buildEmptyState()
+                : _buildMessageList(),
           ),
           _buildInputArea(),
         ],
@@ -257,10 +261,10 @@ class _AdminChatConversationScreenState
         if (index == 0) {
           showDate = true;
         } else {
-          final prev = DateFormat('yyyy-MM-dd')
-              .format(_messages[index - 1].createdAt);
-          final curr =
-              DateFormat('yyyy-MM-dd').format(message.createdAt);
+          final prev = DateFormat(
+            'yyyy-MM-dd',
+          ).format(_messages[index - 1].createdAt);
+          final curr = DateFormat('yyyy-MM-dd').format(message.createdAt);
           showDate = curr != prev;
         }
 
@@ -295,8 +299,7 @@ class _AdminChatConversationScreenState
 
   Widget _buildBubble(ChatMessage message, bool isAdminMsg) {
     return Align(
-      alignment:
-          isAdminMsg ? Alignment.centerRight : Alignment.centerLeft,
+      alignment: isAdminMsg ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
         margin: const EdgeInsets.only(bottom: 8),
         constraints: BoxConstraints(
@@ -321,23 +324,18 @@ class _AdminChatConversationScreenState
                 ),
               ),
             Container(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: 16, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               decoration: BoxDecoration(
-                color: isAdminMsg
-                    ? AppColors.primaryDark
-                    : Colors.white,
+                color: isAdminMsg ? AppColors.primaryDark : Colors.white,
                 borderRadius: BorderRadius.only(
                   topLeft: const Radius.circular(12),
                   topRight: const Radius.circular(12),
-                  bottomLeft:
-                      Radius.circular(isAdminMsg ? 12 : 0),
-                  bottomRight:
-                      Radius.circular(isAdminMsg ? 0 : 12),
+                  bottomLeft: Radius.circular(isAdminMsg ? 12 : 0),
+                  bottomRight: Radius.circular(isAdminMsg ? 0 : 12),
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
+                    color: Colors.black.withValues(alpha: 0.05),
                     blurRadius: 4,
                     offset: const Offset(0, 2),
                   ),
@@ -346,9 +344,7 @@ class _AdminChatConversationScreenState
               child: Text(
                 message.message,
                 style: TextStyle(
-                  color: isAdminMsg
-                      ? Colors.white
-                      : AppColors.darkPrimaryText,
+                  color: isAdminMsg ? Colors.white : AppColors.darkPrimaryText,
                   fontSize: 14,
                 ),
               ),
@@ -356,8 +352,7 @@ class _AdminChatConversationScreenState
             const SizedBox(height: 4),
             Text(
               '${TimeHelper.formatChatTime(message.createdAt)} WIB',
-              style: TextStyle(
-                  fontSize: 11, color: Colors.grey[600]),
+              style: TextStyle(fontSize: 11, color: Colors.grey[600]),
             ),
           ],
         ),
@@ -371,7 +366,7 @@ class _AdminChatConversationScreenState
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, -2),
           ),
@@ -391,11 +386,12 @@ class _AdminChatConversationScreenState
                   controller: _messageController,
                   decoration: const InputDecoration(
                     hintText: 'Balas pesan...',
-                    hintStyle:
-                        TextStyle(color: AppColors.darkLabelText),
+                    hintStyle: TextStyle(color: AppColors.darkLabelText),
                     border: InputBorder.none,
                     contentPadding: EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 10),
+                      horizontal: 16,
+                      vertical: 10,
+                    ),
                   ),
                   maxLines: null,
                   textCapitalization: TextCapitalization.sentences,
@@ -423,8 +419,7 @@ class _AdminChatConversationScreenState
                               color: Colors.white,
                             ),
                           )
-                        : const Icon(Icons.send,
-                            color: Colors.white, size: 24),
+                        : const Icon(Icons.send, color: Colors.white, size: 24),
                   ),
                 ),
               ),

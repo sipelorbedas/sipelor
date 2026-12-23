@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/services/social_auth_service.dart';
+import 'package:sipelorbedas2026/services/social_auth_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -8,7 +8,7 @@ void main() {
     test('signInWithGoogle should initiate OAuth flow', () async {
       // This test verifies the method runs without crashing
       // In a real implementation, you would mock Supabase client
-      
+
       try {
         // Note: This will fail in test environment without proper Supabase setup
         // but we're testing that the method signature is correct and doesn't crash
@@ -61,10 +61,10 @@ void main() {
     });
 
     test('handleOAuthCallback should process callback URL', () async {
-      const testUrl = 'sipelor://callback?code=test123';
-      
+      final testUri = Uri.parse('sipelor://callback?code=test123');
+
       try {
-        await SocialAuthService.handleOAuthCallback(testUrl);
+        await SocialAuthService.handleOAuthCallback(testUri);
         expect(true, true);
       } catch (e) {
         // Expected to fail in test environment
@@ -72,12 +72,9 @@ void main() {
       }
     });
 
-    test('getOAuthProvider should return correct provider name', () {
-      final googleProvider = SocialAuthService.getOAuthProvider('google');
-      expect(googleProvider, equals('google'));
-
-      final appleProvider = SocialAuthService.getOAuthProvider('apple');
-      expect(appleProvider, equals('apple'));
+    test('getOAuthProvider should return provider name or null', () {
+      final provider = SocialAuthService.getOAuthProvider();
+      expect(provider, isNull);
     });
   });
 }

@@ -1,5 +1,5 @@
 /// App Security Manager — SIPELOR BEDAS
-/// 
+///
 /// Central security orchestrator. Coordinates all security sub-systems:
 ///   Layer 1 — RASP (Runtime Application Self-Protection)
 ///   Layer 2 — Anti-Tamper Guard
@@ -53,8 +53,10 @@ class SecurityAuditReport {
     required this.recommendations,
   });
 
-  bool get isSecure => posture == SecurityPosture.green || posture == SecurityPosture.yellow;
-  bool get requiresAction => posture == SecurityPosture.orange || posture == SecurityPosture.red;
+  bool get isSecure =>
+      posture == SecurityPosture.green || posture == SecurityPosture.yellow;
+  bool get requiresAction =>
+      posture == SecurityPosture.orange || posture == SecurityPosture.red;
 }
 
 /// Central coordinator for all application security checks.
@@ -75,30 +77,40 @@ class AppSecurityManager {
   static Future<void> initialize() async {
     if (_initialized) return;
 
-    if (kDebugMode) debugPrint('🔒 [AppSecurityManager] Initializing security systems...');
+    if (kDebugMode) {
+      debugPrint('🔒 [AppSecurityManager] Initializing security systems...');
+    }
 
     // Run initial audit (non-blocking in release, blocking in debug)
     if (kReleaseMode) {
-      runFullAudit().then((report) {
-        _lastReport = report;
-        _logPosture(report);
-      }).catchError((e) {
-        if (kDebugMode) print('⚠️  [AppSecurityManager] Initial audit error: $e');
-      });
+      runFullAudit()
+          .then((report) {
+            _lastReport = report;
+            _logPosture(report);
+          })
+          .catchError((e) {
+            if (kDebugMode) {
+              print('⚠️  [AppSecurityManager] Initial audit error: $e');
+            }
+          });
     } else {
       _lastReport = await runFullAudit();
       _logPosture(_lastReport!);
     }
 
     _initialized = true;
-    if (kDebugMode) debugPrint('✅ [AppSecurityManager] Security systems initialized');
+    if (kDebugMode) {
+      debugPrint('✅ [AppSecurityManager] Security systems initialized');
+    }
   }
 
   // ─── Full Audit ───────────────────────────────────────────────────────────
 
   /// Run a full security audit across all layers.
   /// Returns cached result if called within [_auditCooldown].
-  static Future<SecurityAuditReport> runFullAudit({bool forceRefresh = false}) async {
+  static Future<SecurityAuditReport> runFullAudit({
+    bool forceRefresh = false,
+  }) async {
     if (!forceRefresh &&
         _lastReport != null &&
         _lastAuditTime != null &&
@@ -131,7 +143,9 @@ class AppSecurityManager {
 
     // Generate recommendations
     final recommendations = _generateRecommendations(
-      raspResult, tamperResult, networkResult,
+      raspResult,
+      tamperResult,
+      networkResult,
     );
 
     final report = SecurityAuditReport(
@@ -182,7 +196,9 @@ class AppSecurityManager {
     _monitoringTimer?.cancel();
 
     if (kDebugMode) {
-      debugPrint('🔒 [AppSecurityManager] Monitoring started (interval: ${interval.inMinutes}m)');
+      debugPrint(
+        '🔒 [AppSecurityManager] Monitoring started (interval: ${interval.inMinutes}m)',
+      );
     }
 
     _monitoringTimer = Timer.periodic(interval, (_) async {
@@ -216,7 +232,9 @@ class AppSecurityManager {
     NetworkSecurityResult network,
   ) {
     // Critical: RASP detected severe threats
-    if (rasp.securityLevel == SecurityLevel.critical) return SecurityPosture.red;
+    if (rasp.securityLevel == SecurityLevel.critical) {
+      return SecurityPosture.red;
+    }
 
     // Critical: App tampering confirmed
     if (tamper.isTampered && tamper.severity == TamperSeverity.critical) {
@@ -224,15 +242,25 @@ class AppSecurityManager {
     }
 
     // Orange: High-level threats
-    if (rasp.securityLevel == SecurityLevel.danger) return SecurityPosture.orange;
+    if (rasp.securityLevel == SecurityLevel.danger) {
+      return SecurityPosture.orange;
+    }
     if (tamper.severity == TamperSeverity.high) return SecurityPosture.orange;
-    if (network.riskLevel == NetworkRiskLevel.critical) return SecurityPosture.orange;
+    if (network.riskLevel == NetworkRiskLevel.critical) {
+      return SecurityPosture.orange;
+    }
 
     // Yellow: Warnings present but manageable
-    if (rasp.securityLevel == SecurityLevel.warning) return SecurityPosture.yellow;
+    if (rasp.securityLevel == SecurityLevel.warning) {
+      return SecurityPosture.yellow;
+    }
     if (tamper.severity == TamperSeverity.medium) return SecurityPosture.yellow;
-    if (network.riskLevel == NetworkRiskLevel.high) return SecurityPosture.yellow;
-    if (network.riskLevel == NetworkRiskLevel.medium) return SecurityPosture.yellow;
+    if (network.riskLevel == NetworkRiskLevel.high) {
+      return SecurityPosture.yellow;
+    }
+    if (network.riskLevel == NetworkRiskLevel.medium) {
+      return SecurityPosture.yellow;
+    }
 
     return SecurityPosture.green;
   }
@@ -247,7 +275,9 @@ class AppSecurityManager {
     final recs = <String>[];
 
     if (rasp.threats.any((t) => t.toLowerCase().contains('root'))) {
-      recs.add('Gunakan perangkat yang tidak di-root untuk keamanan transaksi.');
+      recs.add(
+        'Gunakan perangkat yang tidak di-root untuk keamanan transaksi.',
+      );
     }
     if (rasp.threats.any((t) => t.toLowerCase().contains('emulator'))) {
       recs.add('Hindari penggunaan emulator untuk transaksi sensitif.');
@@ -256,7 +286,9 @@ class AppSecurityManager {
       recs.add('Deteksi alat hacking. Hubungi administrator segera.');
     }
     if (network.warnings.any((w) => w.contains('proxy'))) {
-      recs.add('Proxy jaringan terdeteksi. Pastikan Anda menggunakan jaringan tepercaya.');
+      recs.add(
+        'Proxy jaringan terdeteksi. Pastikan Anda menggunakan jaringan tepercaya.',
+      );
     }
     if (network.warnings.any((w) => w.contains('VPN'))) {
       recs.add('VPN aktif. Pastikan VPN yang digunakan tepercaya.');

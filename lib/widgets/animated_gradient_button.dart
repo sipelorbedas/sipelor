@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../constants/app_text_styles.dart';
 
 class AnimatedGradientButton extends StatefulWidget {
@@ -28,14 +28,14 @@ class _AnimatedGradientButtonState extends State<AnimatedGradientButton>
   late AnimationController _scaleController;
   late Animation<double> _rippleAnimation;
   late Animation<double> _scaleAnimation;
-  
+
   Offset? _tapPosition;
   bool _isPressed = false;
 
   @override
   void initState() {
     super.initState();
-    
+
     // Ripple animation controller
     _rippleController = AnimationController(
       vsync: this,
@@ -43,10 +43,7 @@ class _AnimatedGradientButtonState extends State<AnimatedGradientButton>
     );
 
     _rippleAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _rippleController,
-        curve: Curves.easeOut,
-      ),
+      CurvedAnimation(parent: _rippleController, curve: Curves.easeOut),
     );
 
     // Scale animation controller (for press effect)
@@ -56,10 +53,7 @@ class _AnimatedGradientButtonState extends State<AnimatedGradientButton>
     );
 
     _scaleAnimation = Tween<double>(begin: 1.0, end: 0.95).animate(
-      CurvedAnimation(
-        parent: _scaleController,
-        curve: Curves.easeInOut,
-      ),
+      CurvedAnimation(parent: _scaleController, curve: Curves.easeInOut),
     );
   }
 
@@ -126,7 +120,7 @@ class _AnimatedGradientButtonState extends State<AnimatedGradientButton>
                 borderRadius: BorderRadius.circular(24),
                 boxShadow: [
                   BoxShadow(
-                    color: widget.gradientColors[0].withOpacity(0.3),
+                    color: widget.gradientColors[0].withValues(alpha: 0.3),
                     offset: const Offset(0, 4),
                     blurRadius: 12,
                   ),
@@ -143,7 +137,7 @@ class _AnimatedGradientButtonState extends State<AnimatedGradientButton>
                         builder: (context, child) {
                           final size = MediaQuery.of(context).size.width * 2;
                           final animatedSize = size * _rippleAnimation.value;
-                          
+
                           return Positioned(
                             left: _tapPosition!.dx - animatedSize / 2,
                             top: _tapPosition!.dy - animatedSize / 2,
@@ -152,15 +146,15 @@ class _AnimatedGradientButtonState extends State<AnimatedGradientButton>
                               height: animatedSize,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: Colors.white.withOpacity(
-                                  0.3 * (1 - _rippleAnimation.value),
+                                color: Colors.white.withValues(
+                                  alpha: 0.3 * (1 - _rippleAnimation.value),
                                 ),
                               ),
                             ),
                           );
                         },
                       ),
-                    
+
                     // Button content
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 14),

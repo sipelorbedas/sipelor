@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../constants/app_colors.dart';
@@ -37,7 +37,6 @@ class _UserBookingsScreenState extends State<UserBookingsScreen> {
   RealtimeChannel? _bookingsSubscription;
   int _bookingNotificationCount = 0;
   int _chatNotificationCount = 0;
-  int _completedBookingsNeedingReview = 0;
 
   final List<String> _filters = [
     'Semua',
@@ -131,26 +130,11 @@ class _UserBookingsScreenState extends State<UserBookingsScreen> {
       if (mounted) {
         // Calculate unread count for navbar badge
         final unreadCount = await NotificationService.getUnreadCount(bookings);
-
-        // Count completed bookings needing review (only when online)
-        int completedNeedingReview = 0;
-        if (isOnline) {
-          for (final booking in bookings) {
-            if (booking.status == BookingStatus.completed) {
-              final review = await SupabaseService.fetchReviewByBookingId(
-                bookingId: booking.id,
-              );
-              if (review == null) {
-                completedNeedingReview++;
-              }
-            }
-          }
-        }
+        if (!mounted) return;
 
         setState(() {
           _bookings = bookings;
           _bookingNotificationCount = unreadCount;
-          _completedBookingsNeedingReview = completedNeedingReview;
           _isLoading = false;
         });
 
@@ -433,7 +417,7 @@ class _UserBookingsScreenState extends State<UserBookingsScreen> {
               borderRadius: BorderRadius.circular(12),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.05),
+                  color: Colors.black.withValues(alpha: 0.05),
                   blurRadius: 10,
                   offset: const Offset(0, 2),
                 ),
@@ -652,7 +636,7 @@ class _UserBookingsScreenState extends State<UserBookingsScreen> {
                           borderRadius: BorderRadius.circular(10),
                         ),
                         elevation: 2,
-                        shadowColor: Colors.black.withOpacity(0.3),
+                        shadowColor: Colors.black.withValues(alpha: 0.3),
                       ),
                     ),
                   ),
@@ -674,7 +658,7 @@ class _UserBookingsScreenState extends State<UserBookingsScreen> {
                       borderRadius: BorderRadius.circular(10),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFFFFA726).withOpacity(0.3),
+                          color: const Color(0xFFFFA726).withValues(alpha: 0.3),
                           blurRadius: 8,
                           offset: const Offset(0, 4),
                         ),

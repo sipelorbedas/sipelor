@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../constants/app_colors.dart';
 
@@ -28,7 +28,8 @@ class _HelpFaqScreenState extends State<HelpFaqScreen> {
     FaqItem(
       category: 'Akun',
       question: 'Bagaimana cara mendaftar di SIPELOR?',
-      answer: 'Untuk mendaftar:\n'
+      answer:
+          'Untuk mendaftar:\n'
           '1. Buka aplikasi SIPELOR\n'
           '2. Klik "Daftar" atau "Sign Up"\n'
           '3. Masukkan email, username, dan password\n'
@@ -38,17 +39,18 @@ class _HelpFaqScreenState extends State<HelpFaqScreen> {
     FaqItem(
       category: 'Akun',
       question: 'Lupa password, bagaimana cara reset?',
-      answer: 'Jika lupa password:\n'
-          '1. Klik "Lupa Password" di halaman login\n'
-          '2. Masukkan email yang terdaftar\n'
-          '3. Cek email untuk link reset password\n'
-          '4. Klik link dan buat password baru\n'
-          '5. Login dengan password baru',
+      answer:
+          'Jika lupa password:\n'
+          '1. Klik "Lupa kata sandi?" di halaman login\n'
+          '2. Masukkan email atau username Anda\n'
+          '3. Masukkan kata sandi baru Anda\n'
+          '4. Klik "Ubah Kata Sandi" untuk mereset langsung',
     ),
     FaqItem(
       category: 'Akun',
       question: 'Bagaimana cara mengubah profil saya?',
-      answer: 'Untuk mengubah profil:\n'
+      answer:
+          'Untuk mengubah profil:\n'
           '1. Buka menu "Profil"\n'
           '2. Klik "Edit Profil"\n'
           '3. Ubah informasi yang diperlukan (nama, nomor HP, foto profil)\n'
@@ -59,7 +61,8 @@ class _HelpFaqScreenState extends State<HelpFaqScreen> {
     FaqItem(
       category: 'Booking',
       question: 'Bagaimana cara booking lapangan?',
-      answer: 'Cara booking lapangan:\n'
+      answer:
+          'Cara booking lapangan:\n'
           '1. Pilih lapangan yang diinginkan dari daftar\n'
           '2. Pilih tanggal dan waktu yang tersedia\n'
           '3. Periksa detail booking dan total harga\n'
@@ -71,19 +74,22 @@ class _HelpFaqScreenState extends State<HelpFaqScreen> {
     FaqItem(
       category: 'Booking',
       question: 'Berapa lama sebelumnya saya bisa booking?',
-      answer: 'Anda dapat melakukan booking untuk tanggal maksimal 30 hari ke depan dari hari ini. '
+      answer:
+          'Anda dapat melakukan booking untuk tanggal maksimal 30-60 hari ke depan dari hari ini. '
           'Booking minimal dilakukan H-1 (1 hari sebelum tanggal main).',
     ),
     FaqItem(
       category: 'Booking',
       question: 'Apakah bisa booking lebih dari 1 lapangan sekaligus?',
-      answer: 'Ya, Anda dapat melakukan booking untuk beberapa lapangan sekaligus. '
+      answer:
+          'Ya, Anda dapat melakukan booking untuk beberapa lapangan sekaligus. '
           'Setiap booking akan memiliki nomor booking yang berbeda dan harus dibayar secara terpisah.',
     ),
     FaqItem(
       category: 'Booking',
       question: 'Bagaimana cara membatalkan booking?',
-      answer: 'Untuk membatalkan booking:\n'
+      answer:
+          'Untuk membatalkan booking:\n'
           '1. Buka menu "Riwayat Booking"\n'
           '2. Pilih booking yang ingin dibatalkan\n'
           '3. Klik tombol "Batalkan Booking"\n'
@@ -93,14 +99,16 @@ class _HelpFaqScreenState extends State<HelpFaqScreen> {
     FaqItem(
       category: 'Booking',
       question: 'Apakah ada denda jika membatalkan booking?',
-      answer: 'Pembatalan booking yang belum dibayar TIDAK dikenakan denda. '
-          'Namun, jika booking sudah dibayar dan terverifikasi, pembatalan akan dikenakan potongan biaya admin 20% dari total pembayaran. '
-          'Dana akan dikembalikan dalam 3-5 hari kerja.',
+      answer:
+          'Pembatalan booking yang belum dibayar TIDAK dikenakan denda. '
+          'Namun, jika booking sudah dibayar dan terverifikasi, pembatalan tidak bisa dilakukan dan tidak akan ada refund. Pastikan untuk membatalkan sebelum melakukan pembayaran jika Anda berubah pikiran.',
     ),
     FaqItem(
       category: 'Booking',
-      question: 'Berapa lama booking akan otomatis dibatalkan jika tidak bayar?',
-      answer: 'Booking akan otomatis dibatalkan jika pembayaran tidak dilakukan dalam waktu 30 menit sejak booking dibuat. '
+      question:
+          'Berapa lama booking akan otomatis dibatalkan jika tidak bayar?',
+      answer:
+          'Booking akan otomatis dibatalkan jika pembayaran tidak dilakukan dalam waktu 30 menit sejak booking dibuat. '
           'Pastikan Anda segera melakukan pembayaran setelah booking.',
     ),
 
@@ -108,18 +116,17 @@ class _HelpFaqScreenState extends State<HelpFaqScreen> {
     FaqItem(
       category: 'Pembayaran',
       question: 'Metode pembayaran apa saja yang tersedia?',
-      answer: 'Saat ini pembayaran dilakukan melalui transfer bank ke rekening:\n\n'
-          '• BCA - 1234567890\n'
-          '• BRI - 0987654321\n'
-          '• Mandiri - 1122334455\n'
-          '• BNI - 5566778899\n\n'
+      answer:
+          'Saat ini pembayaran dilakukan melalui transfer bank ke rekening:\n\n'
+          '• BJB - 0075787111001\n'
           'a.n. DISPORA Kabupaten Bandung\n\n'
           'Setelah transfer, upload bukti pembayaran di aplikasi.',
     ),
     FaqItem(
       category: 'Pembayaran',
       question: 'Bagaimana cara upload bukti pembayaran?',
-      answer: 'Untuk upload bukti pembayaran:\n'
+      answer:
+          'Untuk upload bukti pembayaran:\n'
           '1. Buka detail booking Anda\n'
           '2. Klik tombol "Upload Bukti Bayar"\n'
           '3. Pilih foto/file bukti transfer dari galeri atau kamera\n'
@@ -129,14 +136,16 @@ class _HelpFaqScreenState extends State<HelpFaqScreen> {
     FaqItem(
       category: 'Pembayaran',
       question: 'Berapa lama verifikasi pembayaran?',
-      answer: 'Verifikasi pembayaran biasanya dilakukan dalam waktu 1-24 jam pada hari kerja (Senin-Jumat). '
+      answer:
+          'Verifikasi pembayaran biasanya dilakukan dalam waktu 1-24 jam pada hari kerja (Senin-Jumat). '
           'Untuk pembayaran di akhir pekan, verifikasi akan dilakukan pada hari kerja berikutnya. '
           'Anda akan mendapat notifikasi setelah pembayaran terverifikasi.',
     ),
     FaqItem(
       category: 'Pembayaran',
       question: 'Apa yang terjadi jika pembayaran saya ditolak?',
-      answer: 'Jika pembayaran ditolak:\n'
+      answer:
+          'Jika pembayaran ditolak:\n'
           '1. Anda akan menerima notifikasi penolakan\n'
           '2. Periksa alasan penolakan di detail booking\n'
           '3. Upload ulang bukti pembayaran yang benar\n'
@@ -146,7 +155,8 @@ class _HelpFaqScreenState extends State<HelpFaqScreen> {
     FaqItem(
       category: 'Pembayaran',
       question: 'Apakah ada biaya tambahan selain harga sewa lapangan?',
-      answer: 'Tidak ada biaya tambahan. Harga yang tertera sudah termasuk semua biaya. '
+      answer:
+          'Tidak ada biaya tambahan. Harga yang tertera sudah termasuk semua biaya. '
           'Yang perlu Anda bayar adalah total harga sesuai durasi booking yang dipilih.',
     ),
 
@@ -154,7 +164,8 @@ class _HelpFaqScreenState extends State<HelpFaqScreen> {
     FaqItem(
       category: 'E-Ticket',
       question: 'Bagaimana cara mendapatkan e-ticket?',
-      answer: 'Setelah pembayaran terverifikasi:\n'
+      answer:
+          'Setelah pembayaran terverifikasi:\n'
           '1. Buka menu "Riwayat Booking"\n'
           '2. Pilih booking yang sudah dikonfirmasi\n'
           '3. Klik tombol "Lihat E-Ticket"\n'
@@ -164,13 +175,15 @@ class _HelpFaqScreenState extends State<HelpFaqScreen> {
     FaqItem(
       category: 'E-Ticket',
       question: 'Apakah harus cetak e-ticket?',
-      answer: 'Tidak harus cetak. Anda cukup tunjukkan e-ticket digital dari smartphone saat datang ke lapangan. '
+      answer:
+          'Tidak harus cetak. Anda cukup tunjukkan e-ticket digital dari smartphone saat datang ke lapangan. '
           'Petugas akan melakukan scan QR code untuk validasi.',
     ),
     FaqItem(
       category: 'E-Ticket',
       question: 'Apa yang harus dibawa saat datang ke lapangan?',
-      answer: 'Yang harus dibawa:\n'
+      answer:
+          'Yang harus dibawa:\n'
           '1. E-ticket (digital di HP atau print)\n'
           '2. KTP/Identitas yang sesuai dengan nama booking\n'
           '3. Perlengkapan olahraga pribadi\n\n'
@@ -179,7 +192,8 @@ class _HelpFaqScreenState extends State<HelpFaqScreen> {
     FaqItem(
       category: 'E-Ticket',
       question: 'Berapa lama sebelum waktu main harus datang?',
-      answer: 'Disarankan datang 15-30 menit sebelum waktu booking untuk proses check-in. '
+      answer:
+          'Disarankan datang 15-30 menit sebelum waktu booking untuk proses check-in. '
           'Keterlambatan lebih dari 30 menit dapat mengakibatkan pembatalan otomatis tanpa refund.',
     ),
 
@@ -187,13 +201,15 @@ class _HelpFaqScreenState extends State<HelpFaqScreen> {
     FaqItem(
       category: 'Lainnya',
       question: 'Apa itu harga khusus untuk pimpinan?',
-      answer: 'Harga khusus adalah benefit yang diberikan kepada pejabat/pimpinan tertentu yang telah ditentukan oleh DISPORA. '
+      answer:
+          'Harga khusus adalah benefit yang diberikan kepada pejabat/pimpinan tertentu yang telah ditentukan oleh Pihak DISPORA. '
           'Pengguna dengan username yang terdaftar akan otomatis mendapat harga khusus atau gratis sesuai kebijakan yang berlaku.',
     ),
     FaqItem(
       category: 'Lainnya',
       question: 'Bagaimana cara memberikan review/rating?',
-      answer: 'Untuk memberikan review:\n'
+      answer:
+          'Untuk memberikan review:\n'
           '1. Review hanya bisa diberikan setelah booking selesai (status "Selesai")\n'
           '2. Buka detail booking\n'
           '3. Klik "Berikan Review"\n'
@@ -204,7 +220,8 @@ class _HelpFaqScreenState extends State<HelpFaqScreen> {
     FaqItem(
       category: 'Lainnya',
       question: 'Fasilitas apa saja yang tersedia di lapangan?',
-      answer: 'Fasilitas yang tersedia bervariasi tergantung lokasi lapangan:\n'
+      answer:
+          'Fasilitas yang tersedia bervariasi tergantung lokasi lapangan:\n'
           '• Kamar ganti/ruang ganti\n'
           '• Toilet/kamar mandi\n'
           '• Tempat parkir\n'
@@ -216,7 +233,8 @@ class _HelpFaqScreenState extends State<HelpFaqScreen> {
     FaqItem(
       category: 'Lainnya',
       question: 'Bagaimana jika cuaca buruk/hujan saat jadwal booking?',
-      answer: 'Untuk lapangan outdoor:\n'
+      answer:
+          'Untuk lapangan outdoor:\n'
           '• Jika hujan, Anda bisa reschedule dengan menghubungi admin\n'
           '• Reschedule dapat dilakukan maksimal 1 kali tanpa biaya tambahan\n'
           '• Bukti cuaca buruk dapat berupa foto/video saat waktu booking\n\n'
@@ -225,28 +243,22 @@ class _HelpFaqScreenState extends State<HelpFaqScreen> {
     FaqItem(
       category: 'Lainnya',
       question: 'Apakah bisa booking untuk turnamen atau event?',
-      answer: 'Ya, untuk booking event/turnamen dengan durasi panjang atau multi-lapangan:\n'
+      answer:
+          'Ya, untuk booking event/turnamen dengan durasi panjang atau multi-lapangan:\n'
           '1. Hubungi admin/customer service terlebih dahulu\n'
           '2. Diskusikan kebutuhan dan jadwal event\n'
           '3. Admin akan memberikan penawaran khusus\n'
           '4. Pembayaran dapat dilakukan dengan sistem DP\n\n'
           'Kontak: (022) 1234-5678 atau email: dispora@bandungkab.go.id',
     ),
-    FaqItem(
-      category: 'Lainnya',
-      question: 'Apakah ada program member atau diskon?',
-      answer: 'Saat ini belum ada program membership khusus. Namun:\n'
-          '• User yang sering booking dapat reward point (coming soon)\n'
-          '• Promo spesial di hari-hari tertentu\n'
-          '• Diskon untuk booking di hari kerja\n'
-          '• Follow sosial media DISPORA untuk info promo terbaru',
-    ),
   ];
 
   List<FaqItem> get _filteredFaqs {
     return _allFaqs.where((faq) {
-      final matchesCategory = _selectedCategory == 'Semua' || faq.category == _selectedCategory;
-      final matchesSearch = _searchQuery.isEmpty ||
+      final matchesCategory =
+          _selectedCategory == 'Semua' || faq.category == _selectedCategory;
+      final matchesSearch =
+          _searchQuery.isEmpty ||
           faq.question.toLowerCase().contains(_searchQuery.toLowerCase()) ||
           faq.answer.toLowerCase().contains(_searchQuery.toLowerCase());
       return matchesCategory && matchesSearch;
@@ -327,11 +339,7 @@ class _HelpFaqScreenState extends State<HelpFaqScreen> {
       ),
       child: Column(
         children: [
-          const Icon(
-            Icons.help_outline,
-            size: 48,
-            color: Colors.white,
-          ),
+          const Icon(Icons.help_outline, size: 48, color: Colors.white),
           const SizedBox(height: 12),
           Text(
             'Ada yang bisa kami bantu?',
@@ -347,7 +355,7 @@ class _HelpFaqScreenState extends State<HelpFaqScreen> {
             style: GoogleFonts.mulish(
               fontSize: 13,
               fontWeight: FontWeight.w400,
-              color: Colors.white.withOpacity(0.9),
+              color: Colors.white.withValues(alpha: 0.9),
             ),
           ),
           const SizedBox(height: 20),
@@ -358,7 +366,7 @@ class _HelpFaqScreenState extends State<HelpFaqScreen> {
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
+                  color: Colors.black.withValues(alpha: 0.1),
                   blurRadius: 10,
                   offset: const Offset(0, 5),
                 ),
@@ -375,17 +383,17 @@ class _HelpFaqScreenState extends State<HelpFaqScreen> {
                 hintText: 'Cari pertanyaan...',
                 hintStyle: GoogleFonts.mulish(
                   fontSize: 14,
-                  color: AppColors.secondaryDark.withOpacity(0.5),
+                  color: AppColors.secondaryDark.withValues(alpha: 0.5),
                 ),
                 prefixIcon: Icon(
                   Icons.search,
-                  color: AppColors.secondaryDark.withOpacity(0.5),
+                  color: AppColors.secondaryDark.withValues(alpha: 0.5),
                 ),
                 suffixIcon: _searchQuery.isNotEmpty
                     ? IconButton(
                         icon: Icon(
                           Icons.clear,
-                          color: AppColors.secondaryDark.withOpacity(0.5),
+                          color: AppColors.secondaryDark.withValues(alpha: 0.5),
                         ),
                         onPressed: () {
                           setState(() {
@@ -430,7 +438,10 @@ class _HelpFaqScreenState extends State<HelpFaqScreen> {
               },
               borderRadius: BorderRadius.circular(20),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   gradient: isSelected
                       ? const LinearGradient(
@@ -445,13 +456,17 @@ class _HelpFaqScreenState extends State<HelpFaqScreen> {
                   border: Border.all(
                     color: isSelected
                         ? Colors.transparent
-                        : AppColors.borderGray.withOpacity(0.3),
+                        : AppColors.borderGray.withValues(alpha: 0.3),
                   ),
                   boxShadow: isSelected
                       ? [
                           BoxShadow(
-                            color: const Color.fromARGB(255, 0, 113, 72)
-                                .withOpacity(0.3),
+                            color: const Color.fromARGB(
+                              255,
+                              0,
+                              113,
+                              72,
+                            ).withValues(alpha: 0.3),
                             blurRadius: 8,
                             offset: const Offset(0, 4),
                           ),
@@ -464,7 +479,9 @@ class _HelpFaqScreenState extends State<HelpFaqScreen> {
                     style: GoogleFonts.mulish(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: isSelected ? Colors.white : AppColors.secondaryDark,
+                      color: isSelected
+                          ? Colors.white
+                          : AppColors.secondaryDark,
                     ),
                   ),
                 ),
@@ -485,7 +502,7 @@ class _HelpFaqScreenState extends State<HelpFaqScreen> {
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withValues(alpha: 0.05),
               blurRadius: 10,
               offset: const Offset(0, 5),
             ),
@@ -494,12 +511,15 @@ class _HelpFaqScreenState extends State<HelpFaqScreen> {
         child: Theme(
           data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
           child: ExpansionTile(
-            tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            tilePadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 4,
+            ),
             childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             leading: Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: const Color.fromARGB(255, 0, 113, 72).withOpacity(0.1),
+                color: const Color.fromARGB(255, 0, 113, 72).withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: const Icon(
@@ -548,7 +568,7 @@ class _HelpFaqScreenState extends State<HelpFaqScreen> {
             Icon(
               Icons.search_off,
               size: 64,
-              color: AppColors.secondaryDark.withOpacity(0.3),
+              color: AppColors.secondaryDark.withValues(alpha: 0.3),
             ),
             const SizedBox(height: 16),
             Text(
@@ -584,7 +604,7 @@ class _HelpFaqScreenState extends State<HelpFaqScreen> {
           color: Colors.white,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withValues(alpha: 0.05),
               blurRadius: 10,
               offset: const Offset(0, -5),
             ),
@@ -722,19 +742,15 @@ class _HelpFaqScreenState extends State<HelpFaqScreen> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color.fromARGB(255, 0, 113, 72).withOpacity(0.05),
+        color: const Color.fromARGB(255, 0, 113, 72).withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: const Color.fromARGB(255, 0, 113, 72).withOpacity(0.1),
+          color: const Color.fromARGB(255, 0, 113, 72).withValues(alpha: 0.1),
         ),
       ),
       child: Row(
         children: [
-          Icon(
-            icon,
-            size: 20,
-            color: const Color.fromARGB(255, 0, 113, 72),
-          ),
+          Icon(icon, size: 20, color: const Color.fromARGB(255, 0, 113, 72)),
           const SizedBox(width: 12),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,

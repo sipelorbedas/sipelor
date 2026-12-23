@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jadwal &amp; Sewa Lapangan — SIPELOR BEDAS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    @media print {
+      #site-navbar, #site-footer, #booking-steps-bar, .no-print { display: none !important; }
+      body { background: #fff !important; }
+    }
+  </style>
+</head>
+<body class="bg-[#F4F7FC] text-slate-800 antialiased">
+  <div id="site-navbar"></div>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <div id="booking-steps-bar" class="anim-enter bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h1 class="text-xl font-extrabold text-[#0A2550]">Reservasi Lapangan Si Jalak Harupat</h1>
+        <p class="text-xs text-slate-500 mt-0.5">Pilih jam kosong, transfer Bank BJB, dan dapatkan E-Tiket QR secara instan.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5 text-xs font-bold">
+        <span id="st-1" class="px-3 py-1.5 rounded-full bg-[#1565D8] text-white">1. Jadwal</span>
+        <span class="text-slate-300">›</span>
+        <span id="st-2" class="px-3 py-1.5 rounded-full bg-slate-100 text-slate-500">2. Data</span>
+        <span class="text-slate-300">›</span>
+        <span id="st-3" class="px-3 py-1.5 rounded-full bg-slate-100 text-slate-500">3. Bayar</span>
+        <span class="text-slate-300">›</span>
+        <span id="st-4" class="px-3 py-1.5 rounded-full bg-slate-100 text-slate-500">4. E-Tiket</span>
+      </div>
+    </div>
+
+    <!-- Step 1 -->
+    <section id="panel-step-1" class="anim-enter d-1 grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Fasilitas / Lapangan</label>
+            <select id="field-select" onchange="loadBookedSlots()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-[#1565D8]"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Tanggal Pemakaian</label>
+            <input id="date-select" type="date" onchange="loadBookedSlots()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#1565D8]" />
+          </div>
+        </div>
+
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <span class="text-xs font-bold text-slate-700">Pilih Jam Bermain</span>
+            <div class="flex items-center gap-3 text-[11px]">
+              <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded bg-emerald-500 inline-block"></i> Tersedia</span>
+              <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded bg-[#1565D8] inline-block"></i> Dipilih</span>
+              <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded bg-slate-200 inline-block"></i> Terisi</span>
+            </div>
+          </div>
+          <div id="slots-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4 h-fit">
+        <h3 class="font-extrabold text-sm text-[#0A2550] border-b border-slate-100 pb-2.5">Ringkasan Sewa</h3>
+        <div class="space-y-2 text-xs">
+          <div class="flex justify-between gap-2"><span class="text-slate-500">Lapangan</span><span id="sum-field" class="font-bold text-right">-</span></div>
+          <div class="flex justify-between gap-2"><span class="text-slate-500">Tanggal</span><span id="sum-date" class="font-bold text-right">-</span></div>
+          <div class="flex justify-between gap-2"><span class="text-slate-500">Jam</span><span id="sum-hours" class="font-bold text-right">Belum dipilih</span></div>
+          <div class="flex justify-between gap-2"><span class="text-slate-500">Durasi</span><span id="sum-dur" class="font-bold text-right">0 jam</span></div>
+        </div>
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-600">Total Biaya</span>
+          <span id="sum-total" class="text-lg font-extrabold text-[#0A2550]">Rp 0</span>
+        </div>
+        <button id="btn-to-step-2" onclick="goToStep(2)" disabled class="btn-press w-full py-3 rounded-xl bg-[#F5C518] disabled:bg-slate-200 disabled:text-slate-400 text-[#0A2550] font-extrabold text-sm cursor-pointer">
+          Lanjut Isi Data →
+        </button>
+      </div>
+    </section>
+
+    <!-- Step 2 -->
+    <section id="panel-step-2" class="hidden anim-enter bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4 max-w-2xl mx-auto">
+      <h2 class="text-lg font-extrabold text-[#0A2550]">Data Pemesan / Penanggung Jawab</h2>
+      <div id="guest-auth-notice" class="hidden p-3 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-between gap-3 text-xs">
+        <span class="text-[#0A2550]">Masuk akun SIPELOR agar riwayat pesanan &amp; E-Tiket tersimpan di akun Anda.</span>
+        <button onclick="openAuthModal()" class="px-3 py-1.5 rounded-lg bg-[#1565D8] text-white font-bold shrink-0 cursor-pointer">Masuk</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap / Tim *</label>
+          <input id="cust-name" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" placeholder="Contoh: Persib U-19 / Budi" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">No. WhatsApp *</label>
+          <input id="cust-phone" type="tel" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" placeholder="0812xxxxxxxx" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Catatan Tambahan</label>
+        <textarea id="cust-notes" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" placeholder="Keperluan latihan, sparing, atau event"></textarea>
+      </div>
+      <div class="flex justify-between pt-2">
+        <button onclick="goToStep(1)" class="btn-press px-5 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm cursor-pointer">← Kembali</button>
+        <button onclick="validateAndToStep3()" class="btn-press px-6 py-2.5 rounded-xl bg-[#1565D8] text-white font-bold text-sm cursor-pointer">Lanjut Pembayaran →</button>
+      </div>
+    </section>
+
+    <!-- Step 3 -->
+    <section id="panel-step-3" class="hidden anim-enter bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-5 max-w-2xl mx-auto">
+      <h2 class="text-lg font-extrabold text-[#0A2550]">Pembayaran Resmi Bank BJB</h2>
+      <div class="bg-[#F4F7FC] border border-slate-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div class="text-xs font-extrabold text-[#1565D8] uppercase">bank bjb</div>
+          <div class="text-2xl font-extrabold text-[#0A2550] tracking-wide">0023 3700 1234</div>
+          <div class="text-xs text-slate-600">a.n. Dispora Kab. Bandung</div>
+        </div>
+        <div class="text-right">
+          <div class="text-xs text-slate-500">Total Tagihan</div>
+          <div id="pay-total" class="text-2xl font-extrabold text-[#0A2550]">Rp 0</div>
+          <button onclick="copyRekening()" class="mt-1 px-3 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold text-[#0A2550] cursor-pointer">Salin Rekening</button>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1.5">Unggah Bukti Transfer (JPG / PNG) *</label>
+        <input id="proof-file" type="file" accept="image/*" class="w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-[#1565D8] file:text-white file:font-bold border border-slate-300 rounded-xl p-2" />
+      </div>
+
+      <div id="submit-err" class="hidden text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl p-3"></div>
+
+      <div class="flex justify-between pt-2">
+        <button onclick="goToStep(2)" class="btn-press px-5 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm cursor-pointer">← Kembali</button>
+        <button id="btn-submit-booking" onclick="submitBooking()" class="btn-press px-6 py-3 rounded-xl bg-[#F5C518] hover:bg-[#eab308] text-[#0A2550] font-extrabold text-sm cursor-pointer">
+          Konfirmasi &amp; Terbitkan E-Tiket ✓
+        </button>
+      </div>
+    </section>
+
+    <!-- Step 4 -->
+    <section id="panel-step-4" class="hidden anim-enter max-w-xl mx-auto">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden">
+        <div class="bg-gradient-to-r from-[#0A2550] to-[#1565D8] text-white p-5 flex items-center justify-between">
+          <div>
+            <div class="text-xs font-bold text-[#F5C518] uppercase">E-Tiket Resmi SIPELOR BEDAS</div>
+            <div id="eticket-code" class="text-2xl font-extrabold tracking-wider mt-0.5">-</div>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-emerald-500 text-white text-xs font-extrabold">Menunggu Verifikasi</span>
+        </div>
+
+        <div class="p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row items-center gap-5">
+            <div id="eticket-qr" class="p-3 bg-white border-2 border-slate-200 rounded-2xl shrink-0"></div>
+            <div class="space-y-1.5 text-xs flex-1 w-full">
+              <div class="flex justify-between"><span class="text-slate-500">Pemesan</span><span id="et-name" class="font-bold">-</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">Lapangan</span><span id="et-field" class="font-bold">-</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">Tanggal</span><span id="et-date" class="font-bold">-</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">Waktu</span><span id="et-time" class="font-bold">-</span></div>
+              <div class="flex justify-between pt-1 border-t border-slate-100"><span class="text-slate-500">Total Bayar</span><span id="et-total" class="font-extrabold text-[#0A2550] text-sm">-</span></div>
+            </div>
+          </div>
+
+          <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 text-xs text-[#0A2550]">
+            Tunjukkan QR Code ini kepada petugas di lokasi untuk proses <strong>Check-In</strong>.
+          </div>
+
+          <div class="no-print flex flex-wrap gap-2.5">
+            <button onclick="window.print()" class="btn-press flex-1 py-2.5 rounded-xl bg-[#1565D8] text-white text-xs font-bold cursor-pointer">🖨️ Cetak / Simpan PDF</button>
+            <a href="pesanan.html" class="btn-press flex-1 text-center py-2.5 rounded-xl bg-[#F5C518] text-[#0A2550] text-xs font-extrabold">Lihat Status Pesanan →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/app.js"></script>
+  <script>
+    renderSiteChrome('booking');
+
+    let _fields = [];
+    let _bookedHours = new Set();
+    let _selectedHours = new Set();
+
+    async function initBooking() {
+      _fields = await fetchActiveFields();
+      const params = new URLSearchParams(window.location.search);
+      const qField = params.get('field');
+      const qDate = params.get('date') || new Date().toISOString().split('T')[0];
+
+      const sel = document.getElementById('field-select');
+      sel.innerHTML = _fields.map(f =>
+        `<option value="${escapeHtml(f.id)}">${escapeHtml(f.venue_name)} — ${formatRupiah(f.price_per_hour)}/jam</option>`
+      ).join('');
+      if (qField && _fields.some(f => f.id === qField)) sel.value = qField;
+      document.getElementById('date-select').value = qDate;
+
+      const user = await getCurrentUser();
+      document.getElementById('guest-auth-notice').classList.toggle('hidden', !!user);
+      if (user) document.getElementById('cust-name').value = user.user_metadata?.full_name || '';
+
+      await loadBookedSlots();
+    }
+
+    async function loadBookedSlots() {
+      const fieldId = document.getElementById('field-select').value;
+      const dateVal = document.getElementById('date-select').value;
+      _bookedHours = new Set();
+      _selectedHours = new Set();
+
+      try {
+        if (!fieldId.startsWith('demo-')) {
+          const { data } = await sb
+            .from('bookings')
+            .select('start_time, end_time')
+            .eq('field_id', fieldId)
+            .eq('booking_date', dateVal)
+            .neq('status', 'cancelled');
+          (data || []).forEach(b => {
+            const s = parseInt((b.start_time || '0').split(':')[0], 10);
+            const e = parseInt((b.end_time || '0').split(':')[0], 10);
+            for (let h = s; h < e; h++) _bookedHours.add(h);
+          });
+        }
+      } catch {}
+
+      renderSlots();
+      updateSummary();
+    }
+
+    function renderSlots() {
+      const grid = document.getElementById('slots-grid');
+      const hours = [];
+      for (let h = 6; h <= 21; h++) hours.push(h);
+
+      grid.innerHTML = hours.map(h => {
+        const booked = _bookedHours.has(h);
+        const picked = _selectedHours.has(h);
+        const label = `${String(h).padStart(2, '0')}:00 - ${String(h + 1).padStart(2, '0')}:00`;
+        if (booked) {
+          return `<div class="py-2.5 px-2 rounded-xl bg-slate-100 text-slate-400 text-xs font-semibold text-center line-through">${label}</div>`;
+        }
+        return `
+          <button type="button" onclick="toggleHour(${h})"
+            class="btn-press py-2.5 px-2 rounded-xl text-xs font-bold text-center cursor-pointer border ${
+              picked
+                ? 'bg-[#1565D8] text-white border-[#1565D8] shadow'
+                : 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
+            }">
+            ${label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleHour(h) {
+      if (_selectedHours.has(h)) _selectedHours.delete(h);
+      else _selectedHours.add(h);
+      renderSlots();
+      updateSummary();
+    }
+
+    function getSelectionInfo() {
+      const fieldId = document.getElementById('field-select').value;
+      const field = _fields.find(f => f.id === fieldId) || _fields[0];
+      const dateVal = document.getElementById('date-select').value;
+      const sorted = [..._selectedHours].sort((a, b) => a - b);
+      const startH = sorted[0];
+      const endH = sorted[sorted.length - 1] + 1;
+      const duration = sorted.length;
+      const total = duration * (field?.price_per_hour || 0);
+      return { field, dateVal, sorted, startH, endH, duration, total };
+    }
+
+    function updateSummary() {
+      const { field, dateVal, sorted, duration, total } = getSelectionInfo();
+      document.getElementById('sum-field').textContent = field?.venue_name || '-';
+      document.getElementById('sum-date').textContent = formatTanggalID(dateVal);
+      document.getElementById('sum-dur').textContent = `${duration} jam`;
+      document.getElementById('sum-total').textContent = formatRupiah(total);
+      document.getElementById('pay-total').textContent = formatRupiah(total);
+      document.getElementById('sum-hours').textContent = sorted.length
+        ? sorted.map(h => `${String(h).padStart(2, '0')}:00`).join(', ')
+        : 'Belum dipilih';
+      document.getElementById('btn-to-step-2').disabled = duration === 0;
+    }
+
+    function goToStep(n) {
+      [1, 2, 3, 4].forEach(i => {
+        document.getElementById(`panel-step-${i}`).classList.toggle('hidden', i !== n);
+        const pill = document.getElementById(`st-${i}`);
+        pill.className = i === n
+          ? 'px-3 py-1.5 rounded-full bg-[#1565D8] text-white'
+          : (i < n ? 'px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-700' : 'px-3 py-1.5 rounded-full bg-slate-100 text-slate-500');
+      });
+    }
+
+    function validateAndToStep3() {
+      const name = document.getElementById('cust-name').value.trim();
+      const phone = document.getElementById('cust-phone').value.trim();
+      if (!name || !phone) {
+        alert('Nama lengkap dan No. WhatsApp wajib diisi.');
+        return;
+      }
+      goToStep(3);
+    }
+
+    function copyRekening() {
+      navigator.clipboard?.writeText('002337001234');
+      alert('Nomor rekening Bank BJB 0023 3700 1234 berhasil disalin!');
+    }
+
+    async function submitBooking() {
+      const errBox = document.getElementById('submit-err');
+      errBox.classList.add('hidden');
+      const btn = document.getElementById('btn-submit-booking');
+      const file = document.getElementById('proof-file').files[0];
+
+      if (!file) {
+        errBox.textContent = 'Silakan unggah foto bukti transfer terlebih dahulu.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Memproses pesanan...';
+
+      const { field, dateVal, startH, endH, duration, total } = getSelectionInfo();
+      const name = document.getElementById('cust-name').value.trim();
+      const phone = document.getElementById('cust-phone').value.trim();
+      const notes = document.getElementById('cust-notes').value.trim();
+      const startTime = `${String(startH).padStart(2, '0')}:00`;
+      const endTime = `${String(endH).padStart(2, '0')}:00`;
+      const bookingCode = 'SJH-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+
+      try {
+        const user = await getCurrentUser();
+        if (user && !field.id.startsWith('demo-')) {
+          let newBookingUuid = null;
+          const { data: rpcId, error: rpcErr } = await sb.rpc('create_field_booking_atomic', {
+            p_booking_id: bookingCode,
+            p_user_id: user.id,
+            p_field_id: field.id,
+            p_venue_id: field.venue_id || field.id,
+            p_booking_date: dateVal,
+            p_start_time: startTime,
+            p_end_time: endTime,
+            p_duration_hours: duration,
+            p_total_amount: total,
+            p_notes: `Pemesan: ${name} (${phone})${notes ? ' • ' + notes : ''}`
+          });
+
+          if (!rpcErr && rpcId) {
+            newBookingUuid = rpcId;
+          } else if (rpcErr && (rpcErr.message || '').includes('SLOT_TAKEN')) {
+            await loadBookedSlots();
+            goToStep(1);
+            throw new Error('Slot jam yang dipilih baru saja dipesan pengguna lain. Silakan pilih jam lain yang tersedia.');
+          } else {
+            // Fallback jika RPC belum dijalankan di SQL Editor
+            const { data: bk, error: bkErr } = await sb.from('bookings').insert({
+              booking_id: bookingCode,
+              user_id: user.id,
+              field_id: field.id,
+              venue_id: field.venue_id || field.id,
+              booking_date: dateVal,
+              start_time: startTime,
+              end_time: endTime,
+              duration_hours: duration,
+              total_amount: total,
+              status: 'pending',
+              payment_status: 'pending',
+              notes: `Pemesan: ${name} (${phone})${notes ? ' • ' + notes : ''}`
+            }).select().single();
+            if (bkErr) throw bkErr;
+            newBookingUuid = bk?.id;
+          }
+
+          const ext = file.name.split('.').pop() || 'jpg';
+          const path = `${user.id}/${bookingCode}.${ext}`;
+          const { error: upErr } = await sb.storage.from('payment-proofs').upload(path, file, { upsert: true });
+          if (!upErr && newBookingUuid) {
+            await sb.from('payment_proofs').insert({
+              booking_id: newBookingUuid,
+              user_id: user.id,
+              file_path: path,
+              status: 'pending'
+            });
+          }
+        }
+
+        document.getElementById('eticket-code').textContent = bookingCode;
+        document.getElementById('et-name').textContent = `${name} (${phone})`;
+        document.getElementById('et-field').textContent = field.venue_name;
+        document.getElementById('et-date').textContent = formatTanggalID(dateVal);
+        document.getElementById('et-time').textContent = `${startTime} - ${endTime} (${duration} jam)`;
+        document.getElementById('et-total').textContent = formatRupiah(total);
+
+        const qrEl = document.getElementById('eticket-qr');
+        qrEl.innerHTML = '';
+        new QRCode(qrEl, { text: bookingCode, width: 140, height: 140, colorDark: '#0A2550', colorLight: '#ffffff' });
+
+        goToStep(4);
+      } catch (e) {
+        errBox.textContent = e.message || 'Gagal menyimpan pesanan. Pastikan Anda sudah masuk atau coba lagi.';
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Konfirmasi & Terbitkan E-Tiket ✓';
+      }
+    }
+
+    initBooking();
+  </script>
+</body>
+</html>

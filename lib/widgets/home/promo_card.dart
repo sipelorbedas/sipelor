@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class PromoCard extends StatefulWidget {
@@ -23,10 +23,10 @@ class PromoCard extends StatefulWidget {
   State<PromoCard> createState() => _PromoCardState();
 }
 
-class _PromoCardState extends State<PromoCard> with SingleTickerProviderStateMixin {
+class _PromoCardState extends State<PromoCard>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
-  bool _isPressed = false;
 
   @override
   void initState() {
@@ -35,9 +35,10 @@ class _PromoCardState extends State<PromoCard> with SingleTickerProviderStateMix
       duration: const Duration(milliseconds: 150),
       vsync: this,
     );
-    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.95).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
+    _scaleAnimation = Tween<double>(
+      begin: 1.0,
+      end: 0.95,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
   }
 
   @override
@@ -47,17 +48,14 @@ class _PromoCardState extends State<PromoCard> with SingleTickerProviderStateMix
   }
 
   void _handleTapDown(TapDownDetails details) {
-    setState(() => _isPressed = true);
     _controller.forward();
   }
 
   void _handleTapUp(TapUpDetails details) {
-    setState(() => _isPressed = false);
     _controller.reverse();
   }
 
   void _handleTapCancel() {
-    setState(() => _isPressed = false);
     _controller.reverse();
   }
 
@@ -87,7 +85,7 @@ class _PromoCardState extends State<PromoCard> with SingleTickerProviderStateMix
                 borderRadius: BorderRadius.circular(20),
                 boxShadow: [
                   BoxShadow(
-                    color: widget.gradientStart.withOpacity(0.4),
+                    color: widget.gradientStart.withValues(alpha: 0.4),
                     offset: const Offset(0, 8),
                     blurRadius: 20,
                   ),
@@ -106,7 +104,7 @@ class _PromoCardState extends State<PromoCard> with SingleTickerProviderStateMix
                         height: 120,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: Colors.white.withOpacity(0.1),
+                          color: Colors.white.withValues(alpha: 0.1),
                         ),
                       ),
                     ),
@@ -118,7 +116,7 @@ class _PromoCardState extends State<PromoCard> with SingleTickerProviderStateMix
                         height: 100,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: Colors.white.withOpacity(0.05),
+                          color: Colors.white.withValues(alpha: 0.05),
                         ),
                       ),
                     ),
@@ -173,7 +171,7 @@ class _PromoCardState extends State<PromoCard> with SingleTickerProviderStateMix
                                   style: GoogleFonts.mulish(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w500,
-                                    color: Colors.white.withOpacity(0.9),
+                                    color: Colors.white.withValues(alpha: 0.9),
                                   ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
@@ -189,7 +187,7 @@ class _PromoCardState extends State<PromoCard> with SingleTickerProviderStateMix
                               child: Icon(
                                 _getIconForPromo(widget.imagePath),
                                 size: 80,
-                                color: Colors.white.withOpacity(0.9),
+                                color: Colors.white.withValues(alpha: 0.9),
                               ),
                             ),
                           ),

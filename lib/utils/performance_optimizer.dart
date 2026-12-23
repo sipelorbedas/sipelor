@@ -2,18 +2,19 @@ import 'package:flutter/foundation.dart';
 import 'dart:async';
 
 /// Enhanced Performance Optimizer
-/// 
+///
 /// Provides utilities for monitoring and optimizing app performance.
 /// Tracks critical metrics and provides optimization recommendations.
 class PerformanceOptimizer {
-  static final PerformanceOptimizer _instance = PerformanceOptimizer._internal();
+  static final PerformanceOptimizer _instance =
+      PerformanceOptimizer._internal();
   factory PerformanceOptimizer() => _instance;
   PerformanceOptimizer._internal();
 
   // Performance metrics storage
   final Map<String, List<Duration>> _operationDurations = {};
   final Map<String, int> _operationCounts = {};
-  
+
   // Thresholds for warnings
   static const Duration _slowOperationThreshold = Duration(milliseconds: 500);
   static const Duration _verySlowOperationThreshold = Duration(seconds: 2);
@@ -33,9 +34,9 @@ class PerformanceOptimizer {
     try {
       final result = await operation();
       stopwatch.stop();
-      
+
       _recordDuration(operationName, stopwatch.elapsed);
-      
+
       return result;
     } catch (e) {
       stopwatch.stop();
@@ -45,10 +46,7 @@ class PerformanceOptimizer {
   }
 
   /// Measure synchronous operation
-  T measureSync<T>(
-    String operationName,
-    T Function() operation,
-  ) {
+  T measureSync<T>(String operationName, T Function() operation) {
     if (!kDebugMode) {
       return operation();
     }
@@ -57,9 +55,9 @@ class PerformanceOptimizer {
     try {
       final result = operation();
       stopwatch.stop();
-      
+
       _recordDuration(operationName, stopwatch.elapsed);
-      
+
       return result;
     } catch (e) {
       stopwatch.stop();
@@ -75,19 +73,26 @@ class PerformanceOptimizer {
     _operationDurations[operationName]!.add(duration);
 
     // Increment count
-    _operationCounts[operationName] = (_operationCounts[operationName] ?? 0) + 1;
+    _operationCounts[operationName] =
+        (_operationCounts[operationName] ?? 0) + 1;
 
     // Log slow operations
     if (duration > _verySlowOperationThreshold) {
-      debugPrint('🔴 [Performance] VERY SLOW: $operationName took ${duration.inMilliseconds}ms');
+      debugPrint(
+        '🔴 [Performance] VERY SLOW: $operationName took ${duration.inMilliseconds}ms',
+      );
     } else if (duration > _slowOperationThreshold) {
-      debugPrint('🟡 [Performance] SLOW: $operationName took ${duration.inMilliseconds}ms');
+      debugPrint(
+        '🟡 [Performance] SLOW: $operationName took ${duration.inMilliseconds}ms',
+      );
     }
 
     // Warn about frequent operations
     final count = _operationCounts[operationName]!;
     if (count == _frequentOperationThreshold) {
-      debugPrint('⚠️  [Performance] FREQUENT: $operationName called $count times');
+      debugPrint(
+        '⚠️  [Performance] FREQUENT: $operationName called $count times',
+      );
     }
   }
 
@@ -100,8 +105,12 @@ class PerformanceOptimizer {
 
     final totalMs = durations.fold<int>(0, (sum, d) => sum + d.inMilliseconds);
     final avgMs = totalMs / durations.length;
-    final maxMs = durations.map((d) => d.inMilliseconds).reduce((a, b) => a > b ? a : b);
-    final minMs = durations.map((d) => d.inMilliseconds).reduce((a, b) => a < b ? a : b);
+    final maxMs = durations
+        .map((d) => d.inMilliseconds)
+        .reduce((a, b) => a > b ? a : b);
+    final minMs = durations
+        .map((d) => d.inMilliseconds)
+        .reduce((a, b) => a < b ? a : b);
     final count = _operationCounts[operationName] ?? 0;
 
     return {
@@ -117,7 +126,7 @@ class PerformanceOptimizer {
   /// Get all performance statistics
   Map<String, Map<String, dynamic>> getAllStats() {
     final stats = <String, Map<String, dynamic>>{};
-    
+
     for (final operationName in _operationDurations.keys) {
       final operationStats = getStats(operationName);
       if (operationStats != null) {
@@ -139,10 +148,14 @@ class PerformanceOptimizer {
     }
 
     debugPrint('');
-    debugPrint('╔════════════════════════════════════════════════════════════╗');
+    debugPrint(
+      '╔════════════════════════════════════════════════════════════╗',
+    );
     debugPrint('║              📊 PERFORMANCE REPORT                        ║');
-    debugPrint('╠════════════════════════════════════════════════════════════╣');
-    
+    debugPrint(
+      '╠════════════════════════════════════════════════════════════╣',
+    );
+
     // Sort by average duration (slowest first)
     final sortedStats = stats.entries.toList()
       ..sort((a, b) {
@@ -154,10 +167,14 @@ class PerformanceOptimizer {
     for (final entry in sortedStats) {
       final name = entry.key;
       final data = entry.value;
-      debugPrint('║ ${_truncate(name, 30).padRight(30)} │ Count: ${data['count'].toString().padLeft(5)} │ Avg: ${data['avg_ms'].toString().padLeft(8)}ms ║');
+      debugPrint(
+        '║ ${_truncate(name, 30).padRight(30)} │ Count: ${data['count'].toString().padLeft(5)} │ Avg: ${data['avg_ms'].toString().padLeft(8)}ms ║',
+      );
     }
-    
-    debugPrint('╚════════════════════════════════════════════════════════════╝');
+
+    debugPrint(
+      '╚════════════════════════════════════════════════════════════╝',
+    );
     debugPrint('');
   }
 
@@ -205,10 +222,14 @@ class PerformanceOptimizer {
     }
 
     debugPrint('');
-    debugPrint('╔════════════════════════════════════════════════════════════╗');
+    debugPrint(
+      '╔════════════════════════════════════════════════════════════╗',
+    );
     debugPrint('║         💡 PERFORMANCE RECOMMENDATIONS                    ║');
-    debugPrint('╠════════════════════════════════════════════════════════════╣');
-    
+    debugPrint(
+      '╠════════════════════════════════════════════════════════════╣',
+    );
+
     for (var i = 0; i < recommendations.length; i++) {
       final lines = _wrapText(recommendations[i], 56);
       for (var j = 0; j < lines.length; j++) {
@@ -216,11 +237,15 @@ class PerformanceOptimizer {
         debugPrint('║ $prefix${lines[j].padRight(56 - prefix.length)} ║');
       }
       if (i < recommendations.length - 1) {
-        debugPrint('╟────────────────────────────────────────────────────────────╢');
+        debugPrint(
+          '╟────────────────────────────────────────────────────────────╢',
+        );
       }
     }
-    
-    debugPrint('╚════════════════════════════════════════════════════════════╝');
+
+    debugPrint(
+      '╚════════════════════════════════════════════════════════════╝',
+    );
     debugPrint('');
   }
 
@@ -240,7 +265,7 @@ class PerformanceOptimizer {
   List<String> _wrapText(String text, int maxWidth) {
     final lines = <String>[];
     var currentLine = '';
-    
+
     for (final word in text.split(' ')) {
       if ((currentLine + word).length > maxWidth) {
         if (currentLine.isNotEmpty) {
@@ -250,11 +275,11 @@ class PerformanceOptimizer {
       }
       currentLine += '$word ';
     }
-    
+
     if (currentLine.isNotEmpty) {
       lines.add(currentLine.trim());
     }
-    
+
     return lines;
   }
 }

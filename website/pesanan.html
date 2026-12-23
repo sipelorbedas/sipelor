@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cek Status Pesanan &amp; E-Tiket — SIPELOR BEDAS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="bg-[#F4F7FC] text-slate-800 antialiased">
+  <div id="site-navbar"></div>
+
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <div class="anim-enter bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
+      <h1 class="text-xl font-extrabold text-[#0A2550]">Cek Status Pesanan &amp; E-Tiket QR</h1>
+      <p class="text-xs text-slate-500">Masukkan kode booking sewa lapangan Anda untuk melihat status verifikasi dan QR Code Check-In.</p>
+      <div class="flex flex-col sm:flex-row gap-3">
+        <input id="search-code" type="text" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm uppercase" placeholder="Contoh: SJH-8F3K2A" />
+        <button onclick="lookupOrder()" class="btn-press px-6 py-2.5 rounded-xl bg-[#F5C518] hover:bg-[#eab308] text-[#0A2550] font-extrabold text-sm cursor-pointer">
+          🔍 Cari E-Tiket
+        </button>
+      </div>
+      <div id="lookup-result"></div>
+    </div>
+
+    <div class="anim-enter d-1 bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-extrabold text-[#0A2550]">Riwayat Pemesanan Akun Anda</h2>
+        <button onclick="loadMyOrders()" class="text-xs font-bold text-[#1565D8] hover:underline cursor-pointer">Muat Ulang</button>
+      </div>
+      <div id="my-orders-list" class="space-y-3 text-sm text-slate-500">
+        Memeriksa sesi login...
+      </div>
+    </div>
+  </main>
+
+  <div id="qr-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl anim-enter">
+      <div class="text-xs font-extrabold text-[#1565D8] uppercase">QR Code Check-In</div>
+      <div id="qr-modal-code" class="text-xl font-extrabold text-[#0A2550]"></div>
+      <div id="qr-modal-box" class="inline-block p-3 border-2 border-slate-200 rounded-2xl"></div>
+      <div class="flex gap-2">
+        <button onclick="window.print()" class="btn-press flex-1 py-2.5 rounded-xl bg-[#1565D8] text-white text-xs font-bold cursor-pointer">Cetak</button>
+        <button onclick="document.getElementById('qr-modal').classList.add('hidden')" class="btn-press flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="site-footer"></div>
+
+  <script src="js/app.js"></script>
+  <script>
+    renderSiteChrome('pesanan');
+
+    function showQR(code) {
+      document.getElementById('qr-modal-code').textContent = code;
+      const box = document.getElementById('qr-modal-box');
+      box.innerHTML = '';
+      new QRCode(box, { text: code, width: 160, height: 160, colorDark: '#0A2550', colorLight: '#ffffff' });
+      document.getElementById('qr-modal').classList.remove('hidden');
+    }
+
+    async function lookupOrder() {
+      const code = document.getElementById('search-code').value.trim().toUpperCase();
+      const out = document.getElementById('lookup-result');
+      if (!code) return;
+      out.innerHTML = '<div class="text-xs text-slate-500 py-2">Mencari kode...</div>';
+
+      try {
+        const { data: bk } = await sb.from('bookings').select('*, fields(venue_name)').eq('booking_id', code).maybeSingle();
+        if (bk) {
+          out.innerHTML = renderOrderCard({
+            code: bk.booking_id,
+            title: bk.fields?.venue_name || 'Sewa Lapangan SJH',
+            meta: `${formatTanggalID(bk.booking_date)} • ${bk.start_time} - ${bk.end_time}`,
+            amount: bk.total_amount,
+            status: bk.status,
+            payStatus: bk.payment_status
+          });
+        } else {
+          out.innerHTML = '<div class="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl p-3">Kode pesanan tidak ditemukan.</div>';
+        }
+      } catch (e) {
+        out.innerHTML = `<div class="text-xs text-red-600">${escapeHtml(e.message)}</div>`;
+      }
+    }
+
+    function renderOrderCard({ code, title, meta, amount, status, payStatus }) {
+      return `
+        <div class="p-4 rounded-xl border border-slate-200 bg-[#F4F7FC] flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-extrabold text-[#1565D8]">${escapeHtml(code)}</div>
+            <div class="text-sm font-extrabold text-[#0A2550]">${escapeHtml(title)}</div>
+            <div class="text-xs text-slate-600">${escapeHtml(meta)} • ${formatRupiah(amount)}</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white border border-slate-200 text-slate-700">
+              ${escapeHtml(status)} / ${escapeHtml(payStatus || 'pending')}
+            </span>
+            <button onclick="showQR('${escapeHtml(code)}')" class="btn-press px-3.5 py-2 rounded-xl bg-[#1565D8] text-white text-xs font-bold cursor-pointer">
+              QR E-Tiket
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    async function loadMyOrders() {
+      const wrap = document.getElementById('my-orders-list');
+      const user = await getCurrentUser();
+      if (!user) {
+        wrap.innerHTML = `
+          <div class="p-4 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-between gap-3 text-xs text-[#0A2550]">
+            <span>Silakan masuk untuk melihat seluruh riwayat sewa lapangan Anda.</span>
+            <button onclick="openAuthModal()" class="px-3.5 py-2 rounded-xl bg-[#1565D8] text-white font-bold cursor-pointer shrink-0">Masuk</button>
+          </div>
+        `;
+        return;
+      }
+
+      const { data: bks } = await sb
+        .from('bookings')
+        .select('*, fields(venue_name)')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false })
+        .limit(20);
+
+      const cards = (bks || []).map(b => renderOrderCard({
+        code: b.booking_id,
+        title: b.fields?.venue_name || 'Sewa Lapangan SJH',
+        meta: `${formatTanggalID(b.booking_date)} • ${b.start_time} - ${b.end_time}`,
+        amount: b.total_amount,
+        status: b.status,
+        payStatus: b.payment_status
+      }));
+
+      wrap.innerHTML = cards.length ? cards.join('') : '<div class="text-xs text-slate-500">Belum ada riwayat pesanan di akun ini.</div>';
+    }
+
+    window.addEventListener('sipelor-auth-changed', loadMyOrders);
+    loadMyOrders();
+  </script>
+</body>
+</html>

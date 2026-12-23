@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/models/maintenance_schedule.dart';
+import 'package:sipelorbedas2026/models/maintenance_schedule.dart';
 
 void main() {
   group('MaintenanceStatus Enum', () {
@@ -18,19 +18,40 @@ void main() {
     });
 
     test('fromString should parse correctly', () {
-      expect(MaintenanceStatus.fromString('scheduled'), MaintenanceStatus.scheduled);
-      expect(MaintenanceStatus.fromString('in_progress'), MaintenanceStatus.inProgress);
-      expect(MaintenanceStatus.fromString('completed'), MaintenanceStatus.completed);
-      expect(MaintenanceStatus.fromString('cancelled'), MaintenanceStatus.cancelled);
+      expect(
+        MaintenanceStatus.fromString('scheduled'),
+        MaintenanceStatus.scheduled,
+      );
+      expect(
+        MaintenanceStatus.fromString('in_progress'),
+        MaintenanceStatus.inProgress,
+      );
+      expect(
+        MaintenanceStatus.fromString('completed'),
+        MaintenanceStatus.completed,
+      );
+      expect(
+        MaintenanceStatus.fromString('cancelled'),
+        MaintenanceStatus.cancelled,
+      );
     });
 
     test('fromString should be case insensitive', () {
-      expect(MaintenanceStatus.fromString('SCHEDULED'), MaintenanceStatus.scheduled);
-      expect(MaintenanceStatus.fromString('In_Progress'), MaintenanceStatus.inProgress);
+      expect(
+        MaintenanceStatus.fromString('SCHEDULED'),
+        MaintenanceStatus.scheduled,
+      );
+      expect(
+        MaintenanceStatus.fromString('In_Progress'),
+        MaintenanceStatus.inProgress,
+      );
     });
 
     test('fromString should default to scheduled for invalid input', () {
-      expect(MaintenanceStatus.fromString('invalid'), MaintenanceStatus.scheduled);
+      expect(
+        MaintenanceStatus.fromString('invalid'),
+        MaintenanceStatus.scheduled,
+      );
     });
   });
 
@@ -38,7 +59,7 @@ void main() {
     final testDateTime = DateTime(2024, 1, 1, 12, 0);
     final startDate = DateTime(2024, 1, 10);
     final endDate = DateTime(2024, 1, 12);
-    
+
     final testSchedule = MaintenanceSchedule(
       id: 'maint123',
       venueId: 'venue456',
@@ -168,21 +189,48 @@ void main() {
     });
 
     test('isActive should return true only for inProgress', () {
-      expect(testSchedule.copyWith(status: MaintenanceStatus.inProgress).isActive, true);
-      expect(testSchedule.copyWith(status: MaintenanceStatus.scheduled).isActive, false);
-      expect(testSchedule.copyWith(status: MaintenanceStatus.completed).isActive, false);
-      expect(testSchedule.copyWith(status: MaintenanceStatus.cancelled).isActive, false);
+      expect(
+        testSchedule.copyWith(status: MaintenanceStatus.inProgress).isActive,
+        true,
+      );
+      expect(
+        testSchedule.copyWith(status: MaintenanceStatus.scheduled).isActive,
+        false,
+      );
+      expect(
+        testSchedule.copyWith(status: MaintenanceStatus.completed).isActive,
+        false,
+      );
+      expect(
+        testSchedule.copyWith(status: MaintenanceStatus.cancelled).isActive,
+        false,
+      );
     });
 
     test('isPending should return true only for scheduled', () {
-      expect(testSchedule.copyWith(status: MaintenanceStatus.scheduled).isPending, true);
-      expect(testSchedule.copyWith(status: MaintenanceStatus.inProgress).isPending, false);
+      expect(
+        testSchedule.copyWith(status: MaintenanceStatus.scheduled).isPending,
+        true,
+      );
+      expect(
+        testSchedule.copyWith(status: MaintenanceStatus.inProgress).isPending,
+        false,
+      );
     });
 
     test('isDone should return true only for completed', () {
-      expect(testSchedule.copyWith(status: MaintenanceStatus.completed).isDone, true);
-      expect(testSchedule.copyWith(status: MaintenanceStatus.scheduled).isDone, false);
-      expect(testSchedule.copyWith(status: MaintenanceStatus.inProgress).isDone, false);
+      expect(
+        testSchedule.copyWith(status: MaintenanceStatus.completed).isDone,
+        true,
+      );
+      expect(
+        testSchedule.copyWith(status: MaintenanceStatus.scheduled).isDone,
+        false,
+      );
+      expect(
+        testSchedule.copyWith(status: MaintenanceStatus.inProgress).isDone,
+        false,
+      );
     });
   });
 }

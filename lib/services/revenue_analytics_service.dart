@@ -80,7 +80,7 @@ class RevenueAnalyticsService {
       for (final booking in bookings) {
         if (booking.status != BookingStatus.cancelled) {
           final dateKey = DateFormat('yyyy-MM-dd').format(booking.bookingDate);
-          
+
           if (!dailyMap.containsKey(dateKey)) {
             dailyMap[dateKey] = DailyRevenue(
               date: booking.bookingDate,
@@ -91,7 +91,8 @@ class RevenueAnalyticsService {
 
           dailyMap[dateKey] = DailyRevenue(
             date: dailyMap[dateKey]!.date,
-            revenue: dailyMap[dateKey]!.revenue + booking.totalAmount.toDouble(),
+            revenue:
+                dailyMap[dateKey]!.revenue + booking.totalAmount.toDouble(),
             bookings: dailyMap[dateKey]!.bookings + 1,
           );
         }
@@ -101,8 +102,16 @@ class RevenueAnalyticsService {
         ..sort((a, b) => a.date.compareTo(b.date));
 
       if (kDebugMode) {
-        if (kDebugMode) print('✅ Generated analytics for period: ${DateFormat('dd/MM/yyyy').format(startDate)} - ${DateFormat('dd/MM/yyyy').format(endDate)}');
-        if (kDebugMode) print('   Total Revenue: Rp ${NumberFormat('#,###').format(totalRevenue)}');
+        if (kDebugMode) {
+          print(
+            '✅ Generated analytics for period: ${DateFormat('dd/MM/yyyy').format(startDate)} - ${DateFormat('dd/MM/yyyy').format(endDate)}',
+          );
+        }
+        if (kDebugMode) {
+          print(
+            '   Total Revenue: Rp ${NumberFormat('#,###').format(totalRevenue)}',
+          );
+        }
         if (kDebugMode) print('   Total Bookings: $totalBookings');
       }
 
@@ -183,29 +192,39 @@ class RevenueAnalyticsService {
 
         final reviews = reviewsResponse as List;
         final avgRating = reviews.isNotEmpty
-            ? reviews.map((r) => r['rating'] as int).reduce((a, b) => a + b) / reviews.length
+            ? reviews.map((r) => r['rating'] as int).reduce((a, b) => a + b) /
+                  reviews.length
             : 0.0;
 
         // Calculate occupancy rate (simplified - would need time slots data for accurate calculation)
-        final occupancyRate = (data['totalBookings'] as int) * 2.5; // Mock calculation
+        final occupancyRate =
+            (data['totalBookings'] as int) * 2.5; // Mock calculation
 
-        venuePerformances.add(VenuePerformance(
-          venueId: data['venueId'],
-          venueName: data['venueName'],
-          venueType: data['venueType'],
-          totalRevenue: data['totalRevenue'],
-          totalBookings: data['totalBookings'],
-          averageRating: avgRating,
-          totalReviews: reviews.length,
-          occupancyRate: occupancyRate.clamp(0.0, 100.0),
-        ));
+        venuePerformances.add(
+          VenuePerformance(
+            venueId: data['venueId'],
+            venueName: data['venueName'],
+            venueType: data['venueType'],
+            totalRevenue: data['totalRevenue'],
+            totalBookings: data['totalBookings'],
+            averageRating: avgRating,
+            totalReviews: reviews.length,
+            occupancyRate: occupancyRate.clamp(0.0, 100.0),
+          ),
+        );
       }
 
       // Sort by revenue descending
-      venuePerformances.sort((a, b) => b.totalRevenue.compareTo(a.totalRevenue));
+      venuePerformances.sort(
+        (a, b) => b.totalRevenue.compareTo(a.totalRevenue),
+      );
 
       if (kDebugMode) {
-        if (kDebugMode) print('✅ Generated performance for ${venuePerformances.length} venues');
+        if (kDebugMode) {
+          print(
+            '✅ Generated performance for ${venuePerformances.length} venues',
+          );
+        }
       }
 
       return venuePerformances;
@@ -243,7 +262,9 @@ class RevenueAnalyticsService {
       }
 
       if (kDebugMode) {
-        if (kDebugMode) print('✅ Generated monthly revenue for last $months months');
+        if (kDebugMode) {
+          print('✅ Generated monthly revenue for last $months months');
+        }
       }
 
       return monthlyRevenue;
@@ -277,15 +298,17 @@ class RevenueAnalyticsService {
       );
 
       final revenueGrowth = lastYearAnalytics.totalRevenue > 0
-          ? ((currentYearAnalytics.totalRevenue - lastYearAnalytics.totalRevenue) /
-                  lastYearAnalytics.totalRevenue) *
-              100
+          ? ((currentYearAnalytics.totalRevenue -
+                        lastYearAnalytics.totalRevenue) /
+                    lastYearAnalytics.totalRevenue) *
+                100
           : 0.0;
 
       final bookingGrowth = lastYearAnalytics.totalBookings > 0
-          ? ((currentYearAnalytics.totalBookings - lastYearAnalytics.totalBookings) /
-                  lastYearAnalytics.totalBookings) *
-              100
+          ? ((currentYearAnalytics.totalBookings -
+                        lastYearAnalytics.totalBookings) /
+                    lastYearAnalytics.totalBookings) *
+                100
           : 0.0;
 
       return {

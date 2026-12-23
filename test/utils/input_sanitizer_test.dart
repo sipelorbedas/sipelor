@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/utils/input_sanitizer.dart';
+import 'package:sipelorbedas2026/utils/input_sanitizer.dart';
 
 void main() {
   group('InputSanitizer Tests', () {
@@ -39,8 +39,11 @@ void main() {
 
         // Act & Assert
         for (final input in maliciousInputs) {
-          expect(InputSanitizer.containsMaliciousPattern(input), isTrue,
-              reason: '$input should be detected as malicious');
+          expect(
+            InputSanitizer.containsMaliciousPattern(input),
+            isTrue,
+            reason: '$input should be detected as malicious',
+          );
         }
       });
     });
@@ -81,8 +84,11 @@ void main() {
 
         // Act & Assert
         for (final email in emails) {
-          expect(InputSanitizer.isValidEmail(email), isTrue,
-              reason: '$email should be valid');
+          expect(
+            InputSanitizer.isValidEmail(email),
+            isTrue,
+            reason: '$email should be valid',
+          );
         }
       });
 
@@ -97,8 +103,11 @@ void main() {
 
         // Act & Assert
         for (final email in emails) {
-          expect(InputSanitizer.isValidEmail(email), isFalse,
-              reason: '$email should be invalid');
+          expect(
+            InputSanitizer.isValidEmail(email),
+            isFalse,
+            reason: '$email should be invalid',
+          );
         }
       });
     });
@@ -115,8 +124,11 @@ void main() {
 
         // Act & Assert
         for (final phone in phones) {
-          expect(InputSanitizer.isValidPhone(phone), isTrue,
-              reason: '$phone should be valid');
+          expect(
+            InputSanitizer.isValidPhone(phone),
+            isTrue,
+            reason: '$phone should be valid',
+          );
         }
       });
 
@@ -131,8 +143,11 @@ void main() {
 
         // Act & Assert
         for (final phone in phones) {
-          expect(InputSanitizer.isValidPhone(phone), isFalse,
-              reason: '$phone should be invalid');
+          expect(
+            InputSanitizer.isValidPhone(phone),
+            isFalse,
+            reason: '$phone should be invalid',
+          );
         }
       });
     });
@@ -191,7 +206,10 @@ void main() {
 
         // Act & Assert
         expect(
-          InputSanitizer.isValidFileExtension('document.pdf', allowedExtensions),
+          InputSanitizer.isValidFileExtension(
+            'document.pdf',
+            allowedExtensions,
+          ),
           isTrue,
         );
         expect(

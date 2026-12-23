@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
@@ -10,10 +11,10 @@ import '../security/request_signing.dart';
 import 'error_tracking_service.dart';
 
 /// HTTP Client with SSL Certificate Pinning
-/// 
+///
 /// This client wraps Dio with SSL pinning support to prevent
 /// Man-in-the-Middle (MITM) attacks.
-/// 
+///
 /// Usage:
 /// ```dart
 /// final client = PinnedHttpClient.instance;
@@ -22,13 +23,13 @@ import 'error_tracking_service.dart';
 class PinnedHttpClient {
   static PinnedHttpClient? _instance;
   late final Dio _dio;
-  
+
   /// Singleton instance
   static PinnedHttpClient get instance {
     _instance ??= PinnedHttpClient._internal();
     return _instance!;
   }
-  
+
   /// Private constructor
   PinnedHttpClient._internal() {
     _dio = Dio(
@@ -39,101 +40,128 @@ class PinnedHttpClient {
         validateStatus: (status) => status != null && status < 500,
       ),
     );
-    
+
     // Configure SSL pinning
     _configureSslPinning();
-    
+
     // Add interceptors
     _addInterceptors();
-    
+
     if (kDebugMode) {
-      if (kDebugMode) print('✅ [PinnedHttpClient] Initialized with SSL pinning: ${SSLConfig.sslPinningEnabled}');
+      if (kDebugMode) {
+        print(
+          '✅ [PinnedHttpClient] Initialized with SSL pinning: ${SSLConfig.sslPinningEnabled}',
+        );
+      }
     }
   }
-  
+
   /// Configure SSL certificate pinning
   void _configureSslPinning() {
     // SSL pinning via IOHttpClientAdapter is not supported on Flutter Web
     if (kIsWeb) {
       if (kDebugMode) {
-        if (kDebugMode) print('ℹ️  [PinnedHttpClient] SSL pinning skipped on web platform');
+        if (kDebugMode) {
+          print('ℹ️  [PinnedHttpClient] SSL pinning skipped on web platform');
+        }
       }
       return;
     }
 
     if (!SSLConfig.sslPinningEnabled) {
       if (kDebugMode) {
-        if (kDebugMode) print('ℹ️  [PinnedHttpClient] SSL pinning disabled (development mode)');
+        if (kDebugMode) {
+          print(
+            'ℹ️  [PinnedHttpClient] SSL pinning disabled (development mode)',
+          );
+        }
       }
       return;
     }
-    
+
     // Validate SSL configuration
     if (!SSLConfig.validate()) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [PinnedHttpClient] SSL configuration validation failed');
+        if (kDebugMode) {
+          print('❌ [PinnedHttpClient] SSL configuration validation failed');
+        }
       }
       if (SSLConfig.isProduction) {
         throw Exception('Invalid SSL configuration in production mode');
       }
     }
-    
+
     (_dio.httpClientAdapter as IOHttpClientAdapter).createHttpClient = () {
       final client = HttpClient();
-      
+
       // Set security context with certificate pinning
-      client.badCertificateCallback = (X509Certificate cert, String host, int port) {
-        // Only pin certificates for configured domains
-        if (!_shouldPinDomain(host)) {
-          if (kDebugMode) {
-            if (kDebugMode) print('ℹ️  [SSL] Allowing unpinned domain: $host');
-          }
-          return true;
-        }
-        
-        // Extract SHA-256 fingerprint from certificate
-        final certSha256 = _getCertificateSha256(cert);
-        final pinMatched = SSLConfig.certificatePins.any((pin) {
-          final pinHash = pin.replaceFirst('sha256/', '');
-          return certSha256 == pinHash;
-        });
-        
-        if (!pinMatched) {
-          if (kDebugMode) {
-            if (kDebugMode) print('❌ [SSL] Certificate pin mismatch for $host');
-            if (kDebugMode) print('   Expected one of: ${SSLConfig.certificatePins}');
-            if (kDebugMode) print('   Got: sha256/$certSha256');
-          }
-          // FIX: Kirim security event SSL pin mismatch ke Sentry
-          ErrorTrackingService.logMessage(
-            '[Security] SSL certificate pin mismatch — possible MITM attack',
-            level: SentryLevel.error,
-            extra: {
-              'host': host,
-              'port': port,
-              'received_fingerprint': 'sha256/$certSha256',
-            },
-          );
-          
-          // In development, allow bypass if configured
-          if (SSLConfig.allowBypassOnFailure) {
-            if (kDebugMode) print('⚠️  [SSL] Bypassing pinning failure (development mode)');
+      client.badCertificateCallback =
+          (X509Certificate cert, String host, int port) {
+            // Only pin certificates for configured domains
+            if (!_shouldPinDomain(host)) {
+              if (kDebugMode) {
+                if (kDebugMode) {
+                  print('ℹ️  [SSL] Allowing unpinned domain: $host');
+                }
+              }
+              return true;
+            }
+
+            // Extract SHA-256 fingerprints from certificate
+            final certSha256Hex = _getCertificateSha256Hex(cert);
+            final certSha256B64 = _getCertificateSha256B64(cert);
+            final pinMatched = SSLConfig.certificatePins.any((pin) {
+              final pinHash = pin.replaceFirst('sha256/', '').trim();
+              return certSha256Hex == pinHash.toUpperCase() ||
+                  certSha256B64 == pinHash;
+            });
+
+            if (!pinMatched) {
+              if (kDebugMode) {
+                if (kDebugMode) {
+                  print('❌ [SSL] Certificate pin mismatch for $host');
+                }
+                if (kDebugMode) {
+                  print('   Expected one of: ${SSLConfig.certificatePins}');
+                }
+                if (kDebugMode) print('   Got: sha256/$certSha256B64');
+              }
+              // FIX: Kirim security event SSL pin mismatch ke Sentry
+              ErrorTrackingService.logMessage(
+                '[Security] SSL certificate pin mismatch — possible MITM attack',
+                level: SentryLevel.error,
+                extra: {
+                  'host': host,
+                  'port': port,
+                  'received_fingerprint': 'sha256/$certSha256B64',
+                },
+              );
+
+              // In development, allow bypass if configured
+              if (SSLConfig.allowBypassOnFailure) {
+                if (kDebugMode) {
+                  print(
+                    '⚠️  [SSL] Bypassing pinning failure (development mode)',
+                  );
+                }
+                return true;
+              }
+
+              return false;
+            }
+
+            if (kDebugMode) {
+              if (kDebugMode) {
+                print('✅ [SSL] Certificate pin validated for $host');
+              }
+            }
             return true;
-          }
-          
-          return false;
-        }
-        
-        if (kDebugMode) {
-          if (kDebugMode) print('✅ [SSL] Certificate pin validated for $host');
-        }
-        return true;
-      };
-      
+          };
+
       return client;
     };
   }
-  
+
   /// Check if domain should be pinned
   bool _shouldPinDomain(String host) {
     for (final domain in SSLConfig.pinnedDomains) {
@@ -152,14 +180,21 @@ class PinnedHttpClient {
     }
     return false;
   }
-  
-  /// Extract SHA-256 fingerprint from certificate
-  String _getCertificateSha256(X509Certificate cert) {
+
+  /// Extract SHA-256 fingerprint in HEX from certificate
+  String _getCertificateSha256Hex(X509Certificate cert) {
     final der = cert.der;
     final digest = sha256.convert(der);
     return digest.toString().toUpperCase();
   }
-  
+
+  /// Extract SHA-256 fingerprint in Base64 from certificate
+  String _getCertificateSha256B64(X509Certificate cert) {
+    final der = cert.der;
+    final digest = sha256.convert(der);
+    return base64.encode(digest.bytes);
+  }
+
   /// Add request/response interceptors
   void _addInterceptors() {
     _dio.interceptors.add(
@@ -169,7 +204,9 @@ class PinnedHttpClient {
           if (SecurityConfig.requireHttps && SSLConfig.isProduction) {
             if (!options.uri.scheme.startsWith('https')) {
               if (kDebugMode) {
-                if (kDebugMode) print('❌ [HTTP] Blocked insecure request: ${options.uri}');
+                if (kDebugMode) {
+                  print('❌ [HTTP] Blocked insecure request: ${options.uri}');
+                }
               }
               // FIX: Kirim security event ke Sentry agar terdeteksi di production
               ErrorTrackingService.logMessage(
@@ -205,7 +242,11 @@ class PinnedHttpClient {
         },
         onResponse: (response, handler) {
           if (kDebugMode) {
-            if (kDebugMode) print('← [HTTP] ${response.statusCode} ${response.requestOptions.uri}');
+            if (kDebugMode) {
+              print(
+                '← [HTTP] ${response.statusCode} ${response.requestOptions.uri}',
+              );
+            }
           }
           return handler.next(response);
         },
@@ -222,9 +263,9 @@ class PinnedHttpClient {
       ),
     );
   }
-  
+
   // ==================== HTTP Methods ====================
-  
+
   /// GET request
   Future<Response<T>> get<T>(
     String path, {
@@ -241,7 +282,7 @@ class PinnedHttpClient {
       onReceiveProgress: onReceiveProgress,
     );
   }
-  
+
   /// POST request
   Future<Response<T>> post<T>(
     String path, {
@@ -262,7 +303,7 @@ class PinnedHttpClient {
       onReceiveProgress: onReceiveProgress,
     );
   }
-  
+
   /// PUT request
   Future<Response<T>> put<T>(
     String path, {
@@ -283,7 +324,7 @@ class PinnedHttpClient {
       onReceiveProgress: onReceiveProgress,
     );
   }
-  
+
   /// DELETE request
   Future<Response<T>> delete<T>(
     String path, {
@@ -300,10 +341,10 @@ class PinnedHttpClient {
       cancelToken: cancelToken,
     );
   }
-  
+
   /// Get underlying Dio instance (for advanced usage)
   Dio get dio => _dio;
-  
+
   /// Reset instance (for testing)
   static void resetInstance() {
     _instance = null;

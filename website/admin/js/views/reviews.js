@@ -86,7 +86,7 @@ async function loadReviewsTable(api, page = _rPage) {
         const safeComment = (r.comment || '').replace(/`/g, '&#96;').replace(/\$/g, '&#36;');
         return `
         <tr>
-          <td>
+          <td data-label="Pengguna">
             <div class="flex items-center gap-2">
               <div class="avatar-sm">${initial}</div>
               <div>
@@ -95,18 +95,18 @@ async function loadReviewsTable(api, page = _rPage) {
               </div>
             </div>
           </td>
-          <td style="font-size:13px;">${venueName}</td>
-          <td>
+          <td data-label="Lapangan" style="font-size:13px;">${venueName}</td>
+          <td data-label="Rating">
             <div class="stars">${stars}</div>
             <div style="font-size:11px;color:var(--text-muted);">${r.rating || '—'}/5</div>
           </td>
-          <td style="max-width:240px;">
+          <td data-label="Komentar" style="max-width:240px;">
             <div style="font-size:13px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;">
               ${safeComment || '<em style="color:var(--text-muted)">Tidak ada komentar</em>'}
             </div>
           </td>
-          <td style="font-size:12px;color:var(--text-muted);white-space:nowrap;">${fmtDateTime(r.created_at)}</td>
-          <td>
+          <td data-label="Tanggal" style="font-size:12px;color:var(--text-muted);white-space:nowrap;">${fmtDateTime(r.created_at)}</td>
+          <td data-label="Aksi">
             <button class="btn btn-danger btn-sm btn-icon" title="Hapus review" onclick="deleteReview('${r.id}')">🗑️</button>
           </td>
         </tr>`;

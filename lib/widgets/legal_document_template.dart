@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 
@@ -7,10 +7,7 @@ class LegalSection {
   final String title;
   final String content;
 
-  const LegalSection({
-    required this.title,
-    required this.content,
-  });
+  const LegalSection({required this.title, required this.content});
 }
 
 /// Legal review status enum
@@ -73,13 +70,7 @@ class _LegalDocumentTemplateState extends State<LegalDocumentTemplate> {
   }
 
   // Returns (bgColor, textColor, label, icon) based on review status
-  ({
-    Color bgColor,
-    Color textColor,
-    String label,
-    IconData icon,
-    String badge,
-  })
+  ({Color bgColor, Color textColor, String label, IconData icon, String badge})
   get _reviewStatusInfo {
     switch (widget.reviewStatus) {
       case LegalReviewStatus.pendingReview:
@@ -486,7 +477,11 @@ class _LegalDocumentTemplateState extends State<LegalDocumentTemplate> {
   Widget _buildMetaRow(IconData icon, String label, String value) {
     return Row(
       children: [
-        Icon(icon, size: 15, color: widget.headerGradientStart.withValues(alpha: 0.6)),
+        Icon(
+          icon,
+          size: 15,
+          color: widget.headerGradientStart.withValues(alpha: 0.6),
+        ),
         const SizedBox(width: 8),
         Text(
           label,
@@ -581,7 +576,9 @@ class _LegalDocumentTemplateState extends State<LegalDocumentTemplate> {
                           height: 26,
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            color: widget.headerGradientStart.withValues(alpha: 0.1),
+                            color: widget.headerGradientStart.withValues(
+                              alpha: 0.1,
+                            ),
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
@@ -912,11 +909,7 @@ class _LegalDocumentTemplateState extends State<LegalDocumentTemplate> {
           children: [
             Icon(icon, size: 20, color: color),
             if (!isLast)
-              Container(
-                width: 2,
-                height: 28,
-                color: const Color(0xFFE0E0E0),
-              ),
+              Container(width: 2, height: 28, color: const Color(0xFFE0E0E0)),
           ],
         ),
         const SizedBox(width: 12),
@@ -931,7 +924,9 @@ class _LegalDocumentTemplateState extends State<LegalDocumentTemplate> {
                   style: GoogleFonts.mulish(
                     fontSize: 13,
                     fontWeight: isDone ? FontWeight.w600 : FontWeight.w400,
-                    color: isDone ? AppColors.primaryDark : AppColors.secondaryDark,
+                    color: isDone
+                        ? AppColors.primaryDark
+                        : AppColors.secondaryDark,
                   ),
                 ),
                 Text(

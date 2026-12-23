@@ -7,7 +7,9 @@ void main() {
       expect(true, true);
     });
 
-    testWidgets('displays revenue analytics chart', (WidgetTester tester) async {
+    testWidgets('displays revenue analytics chart', (
+      WidgetTester tester,
+    ) async {
       // TODO: Test chart rendering
       expect(true, true);
     });
@@ -27,17 +29,23 @@ void main() {
       expect(true, true);
     });
 
-    testWidgets('shows loading state while fetching data', (WidgetTester tester) async {
+    testWidgets('shows loading state while fetching data', (
+      WidgetTester tester,
+    ) async {
       // TODO: Test loading state
       expect(true, true);
     });
 
-    testWidgets('shows error state on data fetch failure', (WidgetTester tester) async {
+    testWidgets('shows error state on data fetch failure', (
+      WidgetTester tester,
+    ) async {
       // TODO: Test error state
       expect(true, true);
     });
 
-    testWidgets('refreshes data on pull-to-refresh', (WidgetTester tester) async {
+    testWidgets('refreshes data on pull-to-refresh', (
+      WidgetTester tester,
+    ) async {
       // TODO: Test refresh functionality
       expect(true, true);
     });

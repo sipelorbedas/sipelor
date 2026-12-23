@@ -49,10 +49,26 @@ app.*.map.json
 .env.production
 .env.staging
 
+# Admin runtime config (generate from environment or inject at deploy time)
+website/admin/js/config.js
+website/admin-pemuda/js/config.js
+website/public/js/config.js
+
 # Sensitive files
 *.jks
 *.keystore
 key.properties
+
+# PHP / Composer
+**/vendor/
+/vendor/
+composer.phar
+database/*.sqlite
+database/*.sqlite-journal
+website/database/*.sqlite
+website/database/*.sqlite-journal
+*.sqlite
+*.sqlite-journal
 
 # Debug info (from obfuscation)
 build/debug-info/
@@ -75,3 +91,5 @@ logs/
 
 # Version management (temporary build info)
 .kombai/version_info.txt
+# Widget Preview related
+.widget_preview/

@@ -1,20 +1,20 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/services/error_tracking_service.dart';
+import 'package:sipelorbedas2026/services/error_tracking_service.dart';
 
 void main() {
   group('ErrorTrackingService', () {
     test('initialize should set initialized flag', () async {
       // Test that service can initialize without errors
       await ErrorTrackingService.initialize();
-      
+
       // Verify no exceptions thrown
       expect(true, true);
     });
 
     test('captureException should accept any exception', () {
       final testException = Exception('Test exception');
-      
+
       // Should not throw error even if Sentry is not configured
       expect(
         () => ErrorTrackingService.captureException(
@@ -35,11 +35,7 @@ void main() {
 
     test('logError should handle null exception', () {
       expect(
-        () => ErrorTrackingService.logError(
-          'Test error message',
-          null,
-          null,
-        ),
+        () => ErrorTrackingService.logError('Test error message', null, null),
         returnsNormally,
       );
     });
@@ -47,7 +43,7 @@ void main() {
     test('logError should handle exception with stack trace', () {
       final testException = Exception('Test error');
       final stackTrace = StackTrace.current;
-      
+
       expect(
         () => ErrorTrackingService.logError(
           'Test error',
@@ -70,10 +66,7 @@ void main() {
     });
 
     test('clearUserContext should complete without error', () {
-      expect(
-        () => ErrorTrackingService.clearUserContext(),
-        returnsNormally,
-      );
+      expect(() => ErrorTrackingService.clearUserContext(), returnsNormally);
     });
 
     test('addBreadcrumb should accept breadcrumb data', () {
@@ -130,17 +123,17 @@ void main() {
     test('multiple initialization should be safe', () async {
       // First initialization
       await ErrorTrackingService.initialize();
-      
+
       // Second initialization should not crash
       await ErrorTrackingService.initialize();
-      
+
       expect(true, true);
     });
 
     test('should work in debug mode', () {
       // Verify that debug mode flag is respected
       expect(kDebugMode, isA<bool>());
-      
+
       // Service should work regardless of debug mode
       expect(
         () => ErrorTrackingService.captureMessage('Debug test'),

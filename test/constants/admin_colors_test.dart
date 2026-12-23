@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/constants/admin_colors.dart';
+import 'package:sipelorbedas2026/constants/admin_colors.dart';
 
 void main() {
   group('AdminColors', () {
@@ -36,7 +36,7 @@ void main() {
       expect(AdminColors.orderIconBg, isA<Color>());
       expect(AdminColors.salesIconBg, isA<Color>());
       expect(AdminColors.pendingIconBg, isA<Color>());
-      
+
       // Verify they have opacity applied
       expect(AdminColors.userIconBg.opacity, lessThan(1.0));
       expect(AdminColors.orderIconBg.opacity, lessThan(1.0));
@@ -82,10 +82,14 @@ void main() {
     });
 
     test('icon background colors should have same base as icon colors', () {
-      expect(AdminColors.userIconBg.value & 0x00FFFFFF, 
-             AdminColors.userIcon.value & 0x00FFFFFF);
-      expect(AdminColors.orderIconBg.value & 0x00FFFFFF, 
-             AdminColors.orderIcon.value & 0x00FFFFFF);
+      expect(
+        AdminColors.userIconBg.value & 0x00FFFFFF,
+        AdminColors.userIcon.value & 0x00FFFFFF,
+      );
+      expect(
+        AdminColors.orderIconBg.value & 0x00FFFFFF,
+        AdminColors.orderIcon.value & 0x00FFFFFF,
+      );
     });
   });
 }

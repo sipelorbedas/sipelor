@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/config/security_config.dart';
+import 'package:sipelorbedas2026/config/security_config.dart';
 
 void main() {
   group('SecurityConfig - Password Policy', () {
@@ -12,8 +12,10 @@ void main() {
     });
 
     test('recommended password length >= min', () {
-      expect(SecurityConfig.recommendedPasswordLength,
-          greaterThanOrEqualTo(SecurityConfig.minPasswordLength));
+      expect(
+        SecurityConfig.recommendedPasswordLength,
+        greaterThanOrEqualTo(SecurityConfig.minPasswordLength),
+      );
     });
 
     test('all complexity requirements are enabled', () {
@@ -72,7 +74,10 @@ void main() {
 
   group('SecurityConfig - Input Validation', () {
     test('max username length is reasonable', () {
-      expect(SecurityConfig.maxUsernameLength, greaterThan(SecurityConfig.minUsernameLength));
+      expect(
+        SecurityConfig.maxUsernameLength,
+        greaterThan(SecurityConfig.minUsernameLength),
+      );
     });
 
     test('max email length is 254 (RFC 5321 limit)', () {

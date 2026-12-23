@@ -9,8 +9,9 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   group('Booking Flow Integration Tests', () {
-    testWidgets('Complete booking flow - from search to confirmation',
-        (WidgetTester tester) async {
+    testWidgets('Complete booking flow - from search to confirmation', (
+      WidgetTester tester,
+    ) async {
       // This is a comprehensive integration test that tests the entire booking flow
       // In a real scenario, this would test:
       // 1. User login
@@ -48,8 +49,9 @@ void main() {
       expect(true, isTrue);
     });
 
-    testWidgets('User receives notification on booking status change',
-        (WidgetTester tester) async {
+    testWidgets('User receives notification on booking status change', (
+      WidgetTester tester,
+    ) async {
       // Test notification flow
       // 1. Create booking
       // 2. Admin changes status
@@ -88,8 +90,9 @@ void main() {
       expect(true, isTrue);
     });
 
-    testWidgets('User auto-logout after inactivity',
-        (WidgetTester tester) async {
+    testWidgets('User auto-logout after inactivity', (
+      WidgetTester tester,
+    ) async {
       // Test auto-logout
       expect(true, isTrue);
     });
@@ -101,8 +104,9 @@ void main() {
       expect(true, isTrue);
     });
 
-    testWidgets('User can view e-ticket after payment verification',
-        (WidgetTester tester) async {
+    testWidgets('User can view e-ticket after payment verification', (
+      WidgetTester tester,
+    ) async {
       // Test e-ticket generation
       expect(true, isTrue);
     });

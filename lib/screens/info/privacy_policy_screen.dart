@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../widgets/legal_document_template.dart';
 
 /// Privacy Policy screen — legal review styled document
@@ -129,8 +129,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return LegalDocumentTemplate(
       title: 'Kebijakan Privasi',
-      subtitle:
-          'SIPELOR BEDAS · Dinas Pemuda dan Olahraga\nKabupaten Bandung',
+      subtitle: 'SIPELOR BEDAS · Dinas Pemuda dan Olahraga\nKabupaten Bandung',
       documentNumber: 'KP/SIPELOR/2026/001',
       version: 'v1.0',
       effectiveDate: '26 Januari 2026',

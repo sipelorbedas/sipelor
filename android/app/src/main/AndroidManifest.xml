@@ -5,10 +5,9 @@
     
     <!-- Permissions for file storage -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
-        android:maxSdkVersion="32" />
+        android:maxSdkVersion="29" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
-        android:maxSdkVersion="32" />
-    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+        android:maxSdkVersion="29" />
     
     <!-- Permissions for notifications -->
     <uses-permission android:name="android.permission.VIBRATE" />
@@ -61,10 +60,10 @@
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
 
-                <!-- sipelor:// scheme for various callbacks -->
-                <data android:scheme="sipelor" android:host="callback" />
-                <data android:scheme="sipelor" android:host="reset-password" />
-                <data android:scheme="sipelor" android:host="auth" android:pathPrefix="/callback" />
+                <!-- sipelorbedas2026:// scheme for various callbacks -->
+                <data android:scheme="sipelorbedas2026" android:host="callback" />
+                <data android:scheme="sipelorbedas2026" android:host="reset-password" />
+                <data android:scheme="sipelorbedas2026" android:host="auth" android:pathPrefix="/callback" />
             </intent-filter>
             
             <!-- Deep link intent filter for Supabase auth callback (legacy) -->
@@ -73,7 +72,7 @@
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <!-- Supabase auth callback scheme -->
-                <data android:scheme="io.supabase.sipelor"
+                <data android:scheme="io.supabase.sipelorbedas2026"
                       android:host="login-callback"/>
             </intent-filter>
         </activity>
@@ -86,15 +85,18 @@
         <!--
           Google Maps API Key
           ==================    
-          WAJIB diisi sebelum production build!
+          DISABLED (6 Mei 2026): App hanya menggunakan Google Maps URL, tidak embedded map widget
+          Jika ingin menggunakan Google Maps embedded widget:
           1. Buat API key di: https://console.cloud.google.com/apis/credentials
-          2. Restrict API key ke: Maps SDK for Android + package name "com.bedas.sipelor"
-          3. Ganti "YOUR_GOOGLE_MAPS_API_KEY_HERE" di bawah dengan key Anda
+          2. Restrict ke: Maps SDK for Android + package name "com.bedas.sipelorbedas2026"
+          3. Uncomment meta-data di bawah dan ganti dengan API key Anda
           4. JANGAN commit API key ke git — gunakan CI/CD secrets atau local.properties
         -->
+        <!-- DISABLED: Placeholder API key causes crashes
         <meta-data
             android:name="com.google.android.geo.API_KEY"
             android:value="YOUR_GOOGLE_MAPS_API_KEY_HERE" />
+        -->
 
         <!-- Flutter Local Notifications - Required receivers -->
         <receiver android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" 

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/models/booking.dart';
+import 'package:sipelorbedas2026/models/booking.dart';
 
 /// Tests for data formatting logic used across booking screens.
 /// Mirrors the price formatting and status display logic found in

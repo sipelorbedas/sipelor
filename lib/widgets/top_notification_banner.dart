@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_ringtone_player/flutter_ringtone_player.dart';
 import 'package:vibration/vibration.dart';
@@ -214,7 +214,7 @@ class TopNotificationBanner {
       // Vibrate device
       if (vibrate) {
         // Check if device has vibration capability
-        final hasVibrator = await Vibration.hasVibrator() ?? false;
+        final hasVibrator = await Vibration.hasVibrator();
         if (hasVibrator) {
           // Short vibration pattern: vibrate for 200ms
           await Vibration.vibrate(duration: 200);
@@ -329,7 +329,7 @@ class _NotificationBannerWidgetState extends State<_NotificationBannerWidget>
                       borderRadius: BorderRadius.circular(16),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.3),
+                          color: Colors.black.withValues(alpha: 0.3),
                           blurRadius: 20,
                           offset: const Offset(0, 8),
                           spreadRadius: 2,
@@ -350,7 +350,7 @@ class _NotificationBannerWidgetState extends State<_NotificationBannerWidget>
                                   width: 48,
                                   height: 48,
                                   decoration: BoxDecoration(
-                                    color: Colors.white.withOpacity(0.2),
+                                    color: Colors.white.withValues(alpha: 0.2),
                                     shape: BoxShape.circle,
                                   ),
                                   child: Icon(
@@ -382,7 +382,7 @@ class _NotificationBannerWidgetState extends State<_NotificationBannerWidget>
                                         style: GoogleFonts.mulish(
                                           fontSize: 14,
                                           fontWeight: FontWeight.w500,
-                                          color: Colors.white.withOpacity(0.95),
+                                          color: Colors.white.withValues(alpha: 0.95),
                                           height: 1.4,
                                         ),
                                         maxLines: 3,
@@ -397,7 +397,7 @@ class _NotificationBannerWidgetState extends State<_NotificationBannerWidget>
                                   onPressed: _handleDismiss,
                                   icon: Icon(
                                     Icons.close,
-                                    color: Colors.white.withOpacity(0.8),
+                                    color: Colors.white.withValues(alpha: 0.8),
                                     size: 20,
                                   ),
                                   padding: EdgeInsets.zero,
@@ -414,7 +414,7 @@ class _NotificationBannerWidgetState extends State<_NotificationBannerWidget>
                               right: 8,
                               child: Icon(
                                 Icons.touch_app,
-                                color: Colors.white.withOpacity(0.3),
+                                color: Colors.white.withValues(alpha: 0.3),
                                 size: 16,
                               ),
                             ),

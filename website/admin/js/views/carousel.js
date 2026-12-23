@@ -260,22 +260,22 @@ function _carouselRow(b) {
 
   return `
   <tr>
-    <td>
+    <td data-label="Preview">
       <div style="width:56px;height:38px;border-radius:var(--radius);${previewBg}border:1px solid var(--border);flex-shrink:0;"></div>
     </td>
-    <td>
+    <td data-label="Judul">
       <div class="font-bold">${_escHtml(b.title)}</div>
       ${b.subtitle ? `<div class="text-sm text-muted">${_escHtml(b.subtitle)}</div>` : ''}
     </td>
-    <td>
+    <td data-label="Badge">
       ${b.badge_text
         ? `<span class="badge badge-purple">${_escHtml(b.badge_text)}</span>`
         : `<span class="text-muted text-sm">—</span>`}
     </td>
-    <td style="text-align:center;font-weight:700;">${b.sort_order ?? 0}</td>
-    <td>${statusBadge}</td>
-    <td class="text-sm text-muted">${fmtDate(b.created_at)}</td>
-    <td>
+    <td data-label="Urutan" style="text-align:center;font-weight:700;">${b.sort_order ?? 0}</td>
+    <td data-label="Status">${statusBadge}</td>
+    <td data-label="Dibuat" class="text-sm text-muted">${fmtDate(b.created_at)}</td>
+    <td data-label="Aksi">
       <div class="flex gap-2">
         <button class="btn btn-outline btn-sm" onclick="openCarouselModal('${b.id}')" title="Edit">
           <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>

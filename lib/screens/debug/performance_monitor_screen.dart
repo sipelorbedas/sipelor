@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../utils/performance_monitor.dart';
 
 /// Performance Monitor Screen
@@ -67,8 +67,9 @@ class _PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
   @override
   Widget build(BuildContext context) {
     final totalMetrics = _metrics.length;
-    final slowOperations =
-        _metrics.values.where((m) => (m['avg'] as double) > 100).length;
+    final slowOperations = _metrics.values
+        .where((m) => (m['avg'] as double) > 100)
+        .length;
 
     return Scaffold(
       appBar: AppBar(
@@ -126,26 +127,16 @@ class _PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
                 child: Column(
                   children: [
                     const SizedBox(height: 40),
-                    Icon(
-                      Icons.analytics,
-                      size: 64,
-                      color: Colors.grey[400],
-                    ),
+                    Icon(Icons.analytics, size: 64, color: Colors.grey[400]),
                     const SizedBox(height: 16),
                     Text(
                       'No performance data',
-                      style: TextStyle(
-                        fontSize: 16,
-                        color: Colors.grey[600],
-                      ),
+                      style: TextStyle(fontSize: 16, color: Colors.grey[600]),
                     ),
                     const SizedBox(height: 8),
                     Text(
                       'Performance metrics will appear here when operations are tracked',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.grey[500],
-                      ),
+                      style: TextStyle(fontSize: 14, color: Colors.grey[500]),
                       textAlign: TextAlign.center,
                     ),
                   ],
@@ -198,10 +189,7 @@ class _PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
             const SizedBox(height: 8),
             Text(
               value,
-              style: const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
           ],
         ),
@@ -212,10 +200,7 @@ class _PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
   Widget _buildSectionHeader(String title) {
     return Text(
       title,
-      style: const TextStyle(
-        fontSize: 18,
-        fontWeight: FontWeight.bold,
-      ),
+      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
     );
   }
 
@@ -237,32 +222,26 @@ class _PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
       margin: const EdgeInsets.only(bottom: 8),
       child: ExpansionTile(
         leading: CircleAvatar(
-          backgroundColor: color.withOpacity(0.1),
+          backgroundColor: color.withValues(alpha: 0.1),
           child: Icon(Icons.timer, color: color, size: 20),
         ),
         title: Text(
           name,
-          style: const TextStyle(
-            fontWeight: FontWeight.w500,
-            fontSize: 14,
-          ),
+          style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
         ),
         subtitle: Row(
           children: [
             Text(
               '${avg.toStringAsFixed(1)}ms',
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-              ),
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
             ),
             const SizedBox(width: 8),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               decoration: BoxDecoration(
-                color: color.withOpacity(0.1),
+                color: color.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: color.withOpacity(0.3)),
+                border: Border.all(color: color.withValues(alpha: 0.3)),
               ),
               child: Text(
                 label,
@@ -277,10 +256,7 @@ class _PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
         ),
         trailing: Text(
           '$count calls',
-          style: TextStyle(
-            fontSize: 12,
-            color: Colors.grey[600],
-          ),
+          style: TextStyle(fontSize: 12, color: Colors.grey[600]),
         ),
         children: [
           Padding(
@@ -313,18 +289,12 @@ class _PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
             Container(
               width: 8,
               height: 8,
-              decoration: BoxDecoration(
-                color: color,
-                shape: BoxShape.circle,
-              ),
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
             ),
             const SizedBox(width: 8),
             Text(
               label,
-              style: TextStyle(
-                fontSize: 13,
-                color: Colors.grey[700],
-              ),
+              style: TextStyle(fontSize: 13, color: Colors.grey[700]),
             ),
           ],
         ),
@@ -353,10 +323,7 @@ class _PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
                 const SizedBox(width: 8),
                 const Text(
                   'About Performance Monitor',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
               ],
             ),
@@ -368,23 +335,23 @@ class _PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
             const SizedBox(height: 8),
             const Text(
               'Metrics Explained:',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-              ),
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 4),
-            _buildMetricExplanation('Min/Max', 'Fastest and slowest executions'),
-            _buildMetricExplanation('P50 (Median)', '50% of executions are faster'),
+            _buildMetricExplanation(
+              'Min/Max',
+              'Fastest and slowest executions',
+            ),
+            _buildMetricExplanation(
+              'P50 (Median)',
+              '50% of executions are faster',
+            ),
             _buildMetricExplanation('P95', '95% of executions are faster'),
             _buildMetricExplanation('P99', '99% of executions are faster'),
             const SizedBox(height: 12),
             const Text(
               'Performance Levels:',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-              ),
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 4),
             _buildColorItem(Colors.green, '< 50ms: Excellent'),
@@ -431,16 +398,10 @@ class _PerformanceMonitorScreenState extends State<PerformanceMonitorScreen> {
           Container(
             width: 16,
             height: 16,
-            decoration: BoxDecoration(
-              color: color,
-              shape: BoxShape.circle,
-            ),
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
           ),
           const SizedBox(width: 8),
-          Text(
-            text,
-            style: const TextStyle(fontSize: 13),
-          ),
+          Text(text, style: const TextStyle(fontSize: 13)),
         ],
       ),
     );

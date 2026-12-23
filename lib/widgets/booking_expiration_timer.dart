@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 import '../services/booking_expiration_service.dart';
@@ -39,8 +39,10 @@ class _BookingExpirationTimerState extends State<BookingExpirationTimer> {
 
   void _updateRemainingTime() {
     setState(() {
-      _remainingTime = BookingExpirationService.getRemainingTime(widget.bookingCreatedAt);
-      
+      _remainingTime = BookingExpirationService.getRemainingTime(
+        widget.bookingCreatedAt,
+      );
+
       // Check if expired
       if (_remainingTime == Duration.zero && !_hasExpired) {
         _hasExpired = true;
@@ -53,7 +55,7 @@ class _BookingExpirationTimerState extends State<BookingExpirationTimer> {
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (mounted) {
         _updateRemainingTime();
-        
+
         // Stop timer when expired
         if (_hasExpired) {
           timer.cancel();
@@ -64,10 +66,11 @@ class _BookingExpirationTimerState extends State<BookingExpirationTimer> {
 
   Color _getTimerColor() {
     final totalSeconds = _remainingTime.inSeconds;
-    
+
     if (totalSeconds <= 0) {
       return Colors.red;
-    } else if (totalSeconds <= 300) { // 5 minutes or less
+    } else if (totalSeconds <= 300) {
+      // 5 minutes or less
       return Colors.orange;
     } else {
       return const Color.fromARGB(255, 0, 113, 72);
@@ -76,19 +79,18 @@ class _BookingExpirationTimerState extends State<BookingExpirationTimer> {
 
   @override
   Widget build(BuildContext context) {
-    final formattedTime = BookingExpirationService.formatRemainingTime(_remainingTime);
+    final formattedTime = BookingExpirationService.formatRemainingTime(
+      _remainingTime,
+    );
     final timerColor = _getTimerColor();
     final isExpired = _hasExpired || _remainingTime == Duration.zero;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: timerColor.withOpacity(0.1),
+        color: timerColor.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: timerColor,
-          width: 1.5,
-        ),
+        border: Border.all(color: timerColor, width: 1.5),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

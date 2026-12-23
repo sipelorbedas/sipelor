@@ -1,10 +1,10 @@
 /// App Router — SIPELOR BEDAS
 ///
-/// Menyimpan GlobalKey<NavigatorState> yang dapat diakses dari manapun
+/// Menyimpan `GlobalKey<NavigatorState>` yang dapat diakses dari manapun
 /// termasuk dari static methods seperti _onNotificationTapped.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppRouter {
   AppRouter._();
@@ -34,9 +34,7 @@ class AppRouter {
 
   /// Navigate dengan MaterialPageRoute (untuk screen yang butuh object).
   static Future<T?> push<T>(Widget screen) {
-    return navigator!.push<T>(
-      MaterialPageRoute(builder: (_) => screen),
-    );
+    return navigator!.push<T>(MaterialPageRoute(builder: (_) => screen));
   }
 
   /// Pop screen saat ini.

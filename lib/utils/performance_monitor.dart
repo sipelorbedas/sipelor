@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:developer' as developer;
 import 'dart:ui';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Performance Monitor for tracking app performance metrics
 ///
@@ -314,7 +314,7 @@ class _PerformanceOverlayState extends State<PerformanceOverlay> {
             right: 0,
             child: Container(
               padding: const EdgeInsets.all(8),
-              color: Colors.black.withOpacity(0.7),
+              color: Colors.black.withValues(alpha: 0.7),
               constraints: const BoxConstraints(maxWidth: 200),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

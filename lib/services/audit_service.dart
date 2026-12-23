@@ -79,7 +79,9 @@ class AuditService {
             'Admin';
       } catch (e) {
         if (kDebugMode) {
-          if (kDebugMode) print('Warning: Could not fetch user profile for audit log');
+          if (kDebugMode) {
+            print('Warning: Could not fetch user profile for audit log');
+          }
         }
       }
 
@@ -94,7 +96,9 @@ class AuditService {
       });
 
       if (kDebugMode) {
-        if (kDebugMode) print('✅ [AuditLog] Logged action: $action on $entityType');
+        if (kDebugMode) {
+          print('✅ [AuditLog] Logged action: $action on $entityType');
+        }
       }
     } catch (e) {
       if (kDebugMode) {
@@ -141,7 +145,9 @@ class AuditService {
           .toList();
 
       if (kDebugMode) {
-        if (kDebugMode) print('✅ [AuditService] Fetched ${logs.length} audit logs');
+        if (kDebugMode) {
+          print('✅ [AuditService] Fetched ${logs.length} audit logs');
+        }
       }
 
       return logs;
@@ -183,7 +189,9 @@ class AuditService {
       return response.count;
     } catch (e) {
       if (kDebugMode) {
-        if (kDebugMode) print('❌ [AuditService] Error getting audit logs count: $e');
+        if (kDebugMode) {
+          print('❌ [AuditService] Error getting audit logs count: $e');
+        }
       }
       return 0;
     }

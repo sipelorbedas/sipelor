@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Lazy Loading Manager for Lists and Grids
 ///
@@ -254,10 +254,7 @@ class _LazyLoadingManagerState<T> extends State<LazyLoadingManager<T>> {
 
     // Wrap with RefreshIndicator if enabled
     if (widget.enablePullToRefresh) {
-      listView = RefreshIndicator(
-        onRefresh: _refresh,
-        child: listView,
-      );
+      listView = RefreshIndicator(onRefresh: _refresh, child: listView);
     }
 
     return listView;
@@ -458,10 +455,7 @@ class _LazyLoadingGridState<T> extends State<LazyLoadingGrid<T>> {
     );
 
     if (widget.enablePullToRefresh) {
-      gridView = RefreshIndicator(
-        onRefresh: _refresh,
-        child: gridView,
-      );
+      gridView = RefreshIndicator(onRefresh: _refresh, child: gridView);
     }
 
     return gridView;

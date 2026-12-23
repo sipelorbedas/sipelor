@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:sipelor/services/supabase_service.dart';
+import 'package:sipelorbedas2026/services/supabase_service.dart';
 
 // Generate mocks with: flutter pub run build_runner build
 @GenerateMocks([SupabaseClient, GoTrueClient, SupabaseStorageClient])
@@ -43,10 +43,9 @@ void main() {
           ),
         );
 
-        when(mockAuth.signInWithPassword(
-          email: email,
-          password: password,
-        )).thenAnswer((_) async => mockResponse);
+        when(
+          mockAuth.signInWithPassword(email: email, password: password),
+        ).thenAnswer((_) async => mockResponse);
 
         // Act
         final response = await mockAuth.signInWithPassword(
@@ -57,10 +56,9 @@ void main() {
         // Assert
         expect(response.session, isNotNull);
         expect(response.session!.user.email, equals(email));
-        verify(mockAuth.signInWithPassword(
-          email: email,
-          password: password,
-        )).called(1);
+        verify(
+          mockAuth.signInWithPassword(email: email, password: password),
+        ).called(1);
       });
 
       test('Sign in with invalid credentials should throw error', () async {
@@ -68,10 +66,9 @@ void main() {
         final email = 'wrong@example.com';
         final password = 'wrongpassword';
 
-        when(mockAuth.signInWithPassword(
-          email: email,
-          password: password,
-        )).thenThrow(AuthException('Invalid credentials'));
+        when(
+          mockAuth.signInWithPassword(email: email, password: password),
+        ).thenThrow(AuthException('Invalid credentials'));
 
         // Act & Assert
         expect(
@@ -95,10 +92,9 @@ void main() {
           ),
         );
 
-        when(mockAuth.signUp(
-          email: email,
-          password: password,
-        )).thenAnswer((_) async => mockResponse);
+        when(
+          mockAuth.signUp(email: email, password: password),
+        ).thenAnswer((_) async => mockResponse);
 
         // Act
         final response = await mockAuth.signUp(
@@ -127,23 +123,16 @@ void main() {
       test('Resend verification email should succeed', () async {
         // Arrange
         final email = 'test@example.com';
-        
-        when(mockAuth.resend(
-          type: OtpType.signup,
-          email: email,
-        )).thenAnswer((_) async => ResendResponse());
+
+        when(
+          mockAuth.resend(type: OtpType.signup, email: email),
+        ).thenAnswer((_) async => ResendResponse());
 
         // Act
-        await mockAuth.resend(
-          type: OtpType.signup,
-          email: email,
-        );
+        await mockAuth.resend(type: OtpType.signup, email: email);
 
         // Assert
-        verify(mockAuth.resend(
-          type: OtpType.signup,
-          email: email,
-        )).called(1);
+        verify(mockAuth.resend(type: OtpType.signup, email: email)).called(1);
       });
     });
 
@@ -151,9 +140,8 @@ void main() {
       test('Reset password request should send email', () async {
         // Arrange
         final email = 'test@example.com';
-        
-        when(mockAuth.resetPasswordForEmail(email))
-            .thenAnswer((_) async => {});
+
+        when(mockAuth.resetPasswordForEmail(email)).thenAnswer((_) async => {});
 
         // Act
         await mockAuth.resetPasswordForEmail(email);

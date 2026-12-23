@@ -1,5 +1,5 @@
 /// Data Integrity Verifier — SIPELOR BEDAS
-/// 
+///
 /// Provides HMAC-based integrity verification for sensitive data payloads
 /// (booking records, payment data, user profiles) to detect unauthorized
 /// server-side or man-in-the-middle modification.
@@ -40,7 +40,9 @@ class DataIntegrityVerifier {
     } catch (e) {
       if (kDebugMode) print('⚠️  [DataIntegrity] Key retrieval error: $e');
       // Fall back to a deterministic key based on a constant
-      return sha256.convert(utf8.encode('sipelor-bedas-fallback-key-2026')).toString();
+      return sha256
+          .convert(utf8.encode('sipelor-bedas-fallback-key-2026'))
+          .toString();
     }
   }
 
@@ -85,7 +87,9 @@ class DataIntegrityVerifier {
       if (expected == signature) {
         return const IntegrityResult.valid();
       }
-      return const IntegrityResult.invalid('Signature mismatch — data may have been tampered');
+      return const IntegrityResult.invalid(
+        'Signature mismatch — data may have been tampered',
+      );
     } catch (e) {
       return IntegrityResult.invalid('Verification error: $e');
     }

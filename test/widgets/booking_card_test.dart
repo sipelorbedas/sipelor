@@ -3,7 +3,7 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/models/booking.dart';
+import 'package:sipelorbedas2026/models/booking.dart';
 
 void main() {
   group('Booking Widget Tests', () {
@@ -31,8 +31,9 @@ void main() {
       );
     });
 
-    testWidgets('should display booking information correctly',
-        (WidgetTester tester) async {
+    testWidgets('should display booking information correctly', (
+      WidgetTester tester,
+    ) async {
       // Arrange & Act
       await tester.pumpWidget(
         MaterialApp(
@@ -42,9 +43,7 @@ void main() {
               subtitle: Text(
                 '${testBooking.bookingDate.toString().split(' ')[0]} | ${testBooking.startTime} - ${testBooking.endTime}',
               ),
-              trailing: Chip(
-                label: Text(testBooking.status.displayName),
-              ),
+              trailing: Chip(label: Text(testBooking.status.displayName)),
             ),
           ),
         ),
@@ -56,8 +55,9 @@ void main() {
       expect(find.textContaining('09:00 - 11:00'), findsOneWidget);
     });
 
-    testWidgets('should show correct status color for confirmed booking',
-        (WidgetTester tester) async {
+    testWidgets('should show correct status color for confirmed booking', (
+      WidgetTester tester,
+    ) async {
       // Arrange & Act
       await tester.pumpWidget(
         MaterialApp(
@@ -75,8 +75,9 @@ void main() {
       expect(chip.backgroundColor, Colors.green.shade100);
     });
 
-    testWidgets('should show pending status correctly',
-        (WidgetTester tester) async {
+    testWidgets('should show pending status correctly', (
+      WidgetTester tester,
+    ) async {
       // Arrange
       final pendingBooking = testBooking.copyWith(
         status: BookingStatus.pending,
@@ -100,8 +101,9 @@ void main() {
       expect(chip.backgroundColor, Colors.orange.shade100);
     });
 
-    testWidgets('should show cancelled status correctly',
-        (WidgetTester tester) async {
+    testWidgets('should show cancelled status correctly', (
+      WidgetTester tester,
+    ) async {
       // Arrange
       final cancelledBooking = testBooking.copyWith(
         status: BookingStatus.cancelled,
@@ -125,14 +127,13 @@ void main() {
       expect(chip.backgroundColor, Colors.red.shade100);
     });
 
-    testWidgets('should display payment status correctly',
-        (WidgetTester tester) async {
+    testWidgets('should display payment status correctly', (
+      WidgetTester tester,
+    ) async {
       // Act
       await tester.pumpWidget(
         MaterialApp(
-          home: Scaffold(
-            body: Text(testBooking.paymentStatus.displayName),
-          ),
+          home: Scaffold(body: Text(testBooking.paymentStatus.displayName)),
         ),
       );
 
@@ -140,44 +141,35 @@ void main() {
       expect(find.text('Terverifikasi'), findsOneWidget);
     });
 
-    testWidgets('should format price correctly',
-        (WidgetTester tester) async {
+    testWidgets('should format price correctly', (WidgetTester tester) async {
       // Arrange
       final formattedPrice = 'Rp ${testBooking.totalAmount.toString()}';
 
       // Act
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Text(formattedPrice),
-          ),
-        ),
+        MaterialApp(home: Scaffold(body: Text(formattedPrice))),
       );
 
       // Assert
       expect(find.text('Rp 150000'), findsOneWidget);
     });
 
-    testWidgets('should display booking date in correct format',
-        (WidgetTester tester) async {
+    testWidgets('should display booking date in correct format', (
+      WidgetTester tester,
+    ) async {
       // Arrange
       final dateStr = testBooking.bookingDate.toString().split(' ')[0];
 
       // Act
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Text(dateStr),
-          ),
-        ),
-      );
+      await tester.pumpWidget(MaterialApp(home: Scaffold(body: Text(dateStr))));
 
       // Assert
       expect(find.text('2026-02-10'), findsOneWidget);
     });
 
-    testWidgets('should handle null venue name gracefully',
-        (WidgetTester tester) async {
+    testWidgets('should handle null venue name gracefully', (
+      WidgetTester tester,
+    ) async {
       // Arrange
       final bookingWithoutVenue = testBooking.copyWith(venueName: null);
 

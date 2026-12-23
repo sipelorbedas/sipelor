@@ -67,17 +67,17 @@ async function loadAuditTable(api, page = _aPage) {
     <tbody>
       ${data.map(log => `
       <tr>
-        <td style="font-size:12px;color:var(--text-muted);white-space:nowrap;">${fmtDateTime(log.created_at)}</td>
-        <td>
+        <td data-label="Waktu" style="font-size:12px;color:var(--text-muted);white-space:nowrap;">${fmtDateTime(log.created_at)}</td>
+        <td data-label="Admin">
           <div class="flex items-center gap-2">
             <div class="avatar-sm" style="width:26px;height:26px;font-size:11px;">${(log.profiles?.full_name || 'A')[0]}</div>
             <div style="font-size:13px;font-weight:600;">${log.profiles?.full_name || '—'}</div>
           </div>
         </td>
-        <td>${auditActionBadge(log.action)}</td>
-        <td style="font-size:12px;color:var(--text-muted);">${log.entity_type || '—'}</td>
-        <td style="font-size:12px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${safeJson(log.details)}">${safeJson(log.details)}</td>
-        <td style="font-family:monospace;font-size:12px;color:var(--text-muted);">${log.ip_address || '—'}</td>
+        <td data-label="Aksi">${auditActionBadge(log.action)}</td>
+        <td data-label="Entitas" style="font-size:12px;color:var(--text-muted);">${log.entity_type || '—'}</td>
+        <td data-label="Detail" style="font-size:12px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${safeJson(log.details)}">${safeJson(log.details)}</td>
+        <td data-label="IP Address" style="font-family:monospace;font-size:12px;color:var(--text-muted);">${log.ip_address || '—'}</td>
       </tr>`).join('')}
     </tbody>
   </table>`;

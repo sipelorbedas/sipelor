@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/utils/time_helper.dart';
+import 'package:sipelorbedas2026/utils/time_helper.dart';
 
 void main() {
   final baseUtc = DateTime.utc(2026, 3, 3, 8, 0, 0); // 08:00 UTC
@@ -49,7 +49,9 @@ void main() {
     });
 
     test('yesterday returns "Kemarin"', () {
-      final yesterday = DateTime.now().toUtc().subtract(const Duration(days: 1));
+      final yesterday = DateTime.now().toUtc().subtract(
+        const Duration(days: 1),
+      );
       final result = TimeHelper.formatChatDate(yesterday);
       expect(result, 'Kemarin');
     });
@@ -72,7 +74,9 @@ void main() {
     });
 
     test('yesterday shows "Kemarin"', () {
-      final yesterday = DateTime.now().toUtc().subtract(const Duration(days: 1));
+      final yesterday = DateTime.now().toUtc().subtract(
+        const Duration(days: 1),
+      );
       final result = TimeHelper.formatConversationTime(yesterday);
       expect(result, 'Kemarin');
     });

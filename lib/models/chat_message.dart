@@ -120,11 +120,11 @@ class ChatConversation {
   }) {
     // Get last message
     final lastMsg = messages.isNotEmpty ? messages.first : null;
-    
+
     // Count unread messages (messages sent to current user that are unread)
-    final unread = messages.where((msg) => 
-      msg.receiverId == currentUserId && !msg.isRead
-    ).length;
+    final unread = messages
+        .where((msg) => msg.receiverId == currentUserId && !msg.isRead)
+        .length;
 
     return ChatConversation(
       userId: userId,

@@ -53,9 +53,11 @@ class ConnectivityService {
           _isOnline = newStatus;
           _controller.add(_isOnline);
           if (kDebugMode) {
-            print(_isOnline
-                ? '🌐 [Connectivity] Kembali online'
-                : '📴 [Connectivity] Koneksi terputus');
+            print(
+              _isOnline
+                  ? '🌐 [Connectivity] Kembali online'
+                  : '📴 [Connectivity] Koneksi terputus',
+            );
           }
         }
       });

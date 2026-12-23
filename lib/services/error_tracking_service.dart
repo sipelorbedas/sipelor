@@ -18,6 +18,9 @@ class ErrorTrackingService {
   static bool _initialized = false;
   static ISentrySpan? _activeSpan;
 
+  /// Currently active transaction span (if any)
+  static ISentrySpan? get activeSpan => _activeSpan;
+
   // ─── Initialization ───────────────────────────────────────────────────────
 
   /// Initialize Sentry for error tracking.
@@ -29,7 +32,9 @@ class ErrorTrackingService {
   /// Get DSN from: https://sentry.io/settings/[org]/projects/[project]/keys/
   static Future<void> initialize() async {
     if (_initialized) {
-      if (kDebugMode) print('⚠️  [ErrorTracking] Already initialized, skipping');
+      if (kDebugMode) {
+        print('⚠️  [ErrorTracking] Already initialized, skipping');
+      }
       return;
     }
 
@@ -38,8 +43,12 @@ class ErrorTrackingService {
 
       if (sentryDsn.isEmpty) {
         if (kDebugMode) {
-          print('ℹ️  [ErrorTracking] Sentry DSN not configured, error tracking disabled');
-          print('ℹ️  [ErrorTracking] To enable: Set SENTRY_DSN environment variable');
+          print(
+            'ℹ️  [ErrorTracking] Sentry DSN not configured, error tracking disabled',
+          );
+          print(
+            'ℹ️  [ErrorTracking] To enable: Set SENTRY_DSN environment variable',
+          );
         }
         _initialized = true;
         return;
@@ -61,7 +70,8 @@ class ErrorTrackingService {
           options.attachScreenshot = true;
           options.maxCacheItems = 30;
           options.maxBreadcrumbs = 50;
-          options.release = releaseString; // Dinamis — otomatis update setiap rilis
+          options.release =
+              releaseString; // Dinamis — otomatis update setiap rilis
           options.debug = kDebugMode;
 
           options.beforeSend = (event, hint) {
@@ -69,7 +79,8 @@ class ErrorTrackingService {
             if (kDebugMode) return null;
             final message = event.message?.formatted ?? '';
             final exceptionMsg = event.throwable?.toString() ?? '';
-            if (_containsSensitiveData(message) || _containsSensitiveData(exceptionMsg)) {
+            if (_containsSensitiveData(message) ||
+                _containsSensitiveData(exceptionMsg)) {
               return null;
             }
             return event;
@@ -81,9 +92,13 @@ class ErrorTrackingService {
       );
 
       _initialized = true;
-      if (kDebugMode) print('✅ [ErrorTracking] Sentry initialized successfully');
+      if (kDebugMode) {
+        print('✅ [ErrorTracking] Sentry initialized successfully');
+      }
     } catch (e) {
-      if (kDebugMode) print('❌ [ErrorTracking] Failed to initialize Sentry: $e');
+      if (kDebugMode) {
+        print('❌ [ErrorTracking] Failed to initialize Sentry: $e');
+      }
     }
   }
 
@@ -95,12 +110,18 @@ class ErrorTrackingService {
     StackTrace? stackTrace,
   }) async {
     if (!_initialized) {
-      if (kDebugMode) print('⚠️  [ErrorTracking] captureException called before init: $exception');
+      if (kDebugMode) {
+        print(
+          '⚠️  [ErrorTracking] captureException called before init: $exception',
+        );
+      }
       return;
     }
     try {
       await Sentry.captureException(exception, stackTrace: stackTrace);
-      if (kDebugMode) print('📝 [ErrorTracking] Exception captured: $exception');
+      if (kDebugMode) {
+        print('📝 [ErrorTracking] Exception captured: $exception');
+      }
     } catch (e) {
       if (kDebugMode) print('❌ [ErrorTracking] captureException failed: $e');
     }
@@ -112,7 +133,9 @@ class ErrorTrackingService {
     SentryLevel level = SentryLevel.info,
   }) async {
     if (!_initialized) {
-      if (kDebugMode) print('⚠️  [ErrorTracking] captureMessage before init: $message');
+      if (kDebugMode) {
+        print('⚠️  [ErrorTracking] captureMessage before init: $message');
+      }
       return;
     }
     if (_containsSensitiveData(message)) {
@@ -141,7 +164,11 @@ class ErrorTrackingService {
     Map<String, dynamic>? extra,
   ]) async {
     if (!_initialized) {
-      if (kDebugMode) print('⚠️  [ErrorTracking] Not initialized, logging to console: $error');
+      if (kDebugMode) {
+        print(
+          '⚠️  [ErrorTracking] Not initialized, logging to console: $error',
+        );
+      }
       return;
     }
     try {
@@ -156,7 +183,7 @@ class ErrorTrackingService {
           if (error is String) scope.setTag('context', error);
           if (extra != null) {
             for (var entry in extra.entries) {
-              scope.setExtra(entry.key, entry.value);
+              scope.setContexts(entry.key, entry.value);
             }
           }
         },
@@ -181,7 +208,7 @@ class ErrorTrackingService {
         withScope: (scope) {
           if (extra != null) {
             for (var entry in extra.entries) {
-              scope.setExtra(entry.key, entry.value);
+              scope.setContexts(entry.key, entry.value);
             }
           }
         },
@@ -202,13 +229,15 @@ class ErrorTrackingService {
   }) {
     if (!_initialized) return;
     try {
-      Sentry.addBreadcrumb(Breadcrumb(
-        message: message,
-        category: category,
-        data: data,
-        level: level,
-        timestamp: DateTime.now(),
-      ));
+      Sentry.addBreadcrumb(
+        Breadcrumb(
+          message: message,
+          category: category,
+          data: data,
+          level: level,
+          timestamp: DateTime.now(),
+        ),
+      );
     } catch (e) {
       if (kDebugMode) print('❌ [ErrorTracking] addBreadcrumb failed: $e');
     }
@@ -226,12 +255,9 @@ class ErrorTrackingService {
     if (!_initialized) return;
     try {
       Sentry.configureScope(
-        (scope) => scope.setUser(SentryUser(
-          id: id,
-          email: email,
-          username: username,
-          data: data,
-        )),
+        (scope) => scope.setUser(
+          SentryUser(id: id, email: email, username: username, data: data),
+        ),
       );
     } catch (e) {
       if (kDebugMode) print('❌ [ErrorTracking] setUser failed: $e');
@@ -312,8 +338,17 @@ class ErrorTrackingService {
   static bool _containsSensitiveData(String message) {
     final lower = message.toLowerCase();
     const sensitivePatterns = [
-      'password', 'token', 'secret', 'api_key', 'apikey',
-      'auth', 'authorization', 'bearer', 'credit_card', 'cvv', 'ssn',
+      'password',
+      'token',
+      'secret',
+      'api_key',
+      'apikey',
+      'auth',
+      'authorization',
+      'bearer',
+      'credit_card',
+      'cvv',
+      'ssn',
     ];
     return sensitivePatterns.any(lower.contains);
   }

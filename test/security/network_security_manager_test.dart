@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sipelor/security/network_security_manager.dart';
+import 'package:sipelorbedas2026/security/network_security_manager.dart';
 
 void main() {
   setUpAll(() {
@@ -7,7 +7,10 @@ void main() {
   });
   group('NetworkSecurityManager.isUrlSecure', () {
     test('https URL is secure', () {
-      expect(NetworkSecurityManager.isUrlSecure('https://api.supabase.co'), isTrue);
+      expect(
+        NetworkSecurityManager.isUrlSecure('https://api.supabase.co'),
+        isTrue,
+      );
     });
 
     test('HTTPS (uppercase) is secure', () {
@@ -50,10 +53,22 @@ void main() {
 
   group('NetworkSecurityManager.getRiskLevelName', () {
     test('all risk levels return Indonesian names', () {
-      expect(NetworkSecurityManager.getRiskLevelName(NetworkRiskLevel.low), 'Rendah');
-      expect(NetworkSecurityManager.getRiskLevelName(NetworkRiskLevel.medium), 'Sedang');
-      expect(NetworkSecurityManager.getRiskLevelName(NetworkRiskLevel.high), 'Tinggi');
-      expect(NetworkSecurityManager.getRiskLevelName(NetworkRiskLevel.critical), 'Kritis');
+      expect(
+        NetworkSecurityManager.getRiskLevelName(NetworkRiskLevel.low),
+        'Rendah',
+      );
+      expect(
+        NetworkSecurityManager.getRiskLevelName(NetworkRiskLevel.medium),
+        'Sedang',
+      );
+      expect(
+        NetworkSecurityManager.getRiskLevelName(NetworkRiskLevel.high),
+        'Tinggi',
+      );
+      expect(
+        NetworkSecurityManager.getRiskLevelName(NetworkRiskLevel.critical),
+        'Kritis',
+      );
     });
   });
 

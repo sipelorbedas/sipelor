@@ -28,10 +28,10 @@ async function renderFields(api, container) {
         <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
         <input type="text" placeholder="Cari nama lapangan..." oninput="debounceFieldSearch(this.value)" />
       </div>
-      <select class="form-control form-select" style="width:auto;padding:8px 36px 8px 12px;font-size:13px;" onchange="filterField('status',this.value)">
-        <option value="">Semua Status</option>
-        <option value="available">Tersedia</option>
-        <option value="booked">Terpakai</option>
+      <select class="form-control form-select" style="width:auto;padding:8px 36px 12px 12px;font-size:13px;" onchange="filterField('status',this.value)">
+        <option value="">All Status</option>
+        <option value="available">Available</option>
+        <option value="booked">Booked</option>
         <option value="maintenance">Maintenance</option>
       </select>
     </div>
@@ -109,8 +109,8 @@ async function renderFields(api, container) {
           <div class="form-group">
             <label class="form-label">Status</label>
             <select class="form-control form-select" id="ff-status">
-              <option value="available">Tersedia</option>
-              <option value="booked">Terpakai</option>
+              <option value="available">Available</option>
+              <option value="booked">Booked</option>
               <option value="maintenance">Maintenance</option>
             </select>
           </div>
@@ -177,15 +177,15 @@ async function loadFieldsTable(api, page = _fPage) {
           : `<span style="font-size:11px;color:var(--text-muted);">—</span>`;
         return `
         <tr>
-          <td>
+          <td data-label="Nama Venue">
             <div class="font-bold">${f.venue_name}</div>
             ${f.ukuran_lapangan ? `<div class="text-sm text-muted">${f.ukuran_lapangan}</div>` : ''}
           </td>
-          <td><span class="badge badge-info">${f.venue_type}</span></td>
-          <td>${f.area}</td>
-          <td style="font-weight:700;color:var(--success);">${fmtRp(f.price_per_hour)}<span style="font-weight:400;color:var(--text-muted);font-size:11px;"> / ${f.satuan || 'per jam'}</span></td>
-          <td>${thumb}</td>
-          <td>
+          <td data-label="Jenis"><span class="badge badge-info">${f.venue_type}</span></td>
+          <td data-label="Area">${f.area}</td>
+          <td data-label="Harga" style="font-weight:700;color:var(--success);">${fmtRp(f.price_per_hour)}<span style="font-weight:400;color:var(--text-muted);font-size:11px;"> / ${f.satuan || 'per jam'}</span></td>
+          <td data-label="Foto">${thumb}</td>
+          <td data-label="Fasilitas">
             <div class="flex gap-2" style="flex-wrap:wrap;">
               ${f.tempat_parkir ? '<span title="Parkir" style="font-size:16px;">🚗</span>' : ''}
               ${f.mushola       ? '<span title="Mushola" style="font-size:16px;">🕌</span>' : ''}
@@ -194,8 +194,8 @@ async function loadFieldsTable(api, page = _fPage) {
               ${f.ruang_ganti   ? '<span title="Ruang Ganti" style="font-size:16px;">🚿</span>' : ''}
             </div>
           </td>
-          <td>${fieldStatusBadge(f.status)}</td>
-          <td>
+          <td data-label="Status">${fieldStatusBadge(f.status)}</td>
+          <td data-label="Aksi">
             <div class="flex gap-2">
               <button class="btn btn-outline btn-sm btn-icon" title="Edit" onclick="openFieldModal(${JSON.stringify(f).replace(/"/g,'&quot;')})">✏️</button>
               <button class="btn btn-danger btn-sm btn-icon" title="Hapus" onclick="deleteField('${f.id}','${f.venue_name}')">🗑️</button>
@@ -406,6 +406,6 @@ function facilityCheck(id, name, label) {
 
 function fieldStatusBadge(s) {
   const m = { available:'badge-success', booked:'badge-warning', maintenance:'badge-danger' };
-  const l = { available:'Tersedia', booked:'Terpakai', maintenance:'Maintenance' };
+  const l = { available:'Available', booked:'Booked', maintenance:'Maintenance' };
   return `<span class="badge ${m[s]||'badge-gray'}">${l[s]||s}</span>`;
 }

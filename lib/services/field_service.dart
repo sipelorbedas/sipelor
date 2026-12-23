@@ -1,8 +1,8 @@
 /// Field Service — SIPELOR BEDAS
-/// 
+///
 /// Dedicated service for field & venue management.
 /// Extracted from SupabaseService as part of service architecture refactoring.
-/// 
+///
 /// MIGRATION NOTE: Screens should gradually migrate from SupabaseService.fetchFields()
 /// to FieldService.fetchFields() to allow independent testing and maintenance.
 library;
@@ -47,7 +47,8 @@ class FieldService {
             'description': field['description'],
             'address': 'Jalak Harupat',
             'city': 'Bandung',
-            'image_url': (field['image_urls'] is List &&
+            'image_url':
+                (field['image_urls'] is List &&
                     (field['image_urls'] as List).isNotEmpty)
                 ? (field['image_urls'] as List).first
                 : null,
@@ -89,7 +90,8 @@ class FieldService {
         'description': response['description'],
         'address': 'Jalak Harupat',
         'city': 'Bandung',
-        'image_url': (response['image_urls'] is List &&
+        'image_url':
+            (response['image_urls'] is List &&
                 (response['image_urls'] as List).isNotEmpty)
             ? (response['image_urls'] as List).first
             : null,
@@ -122,7 +124,9 @@ class FieldService {
       }
 
       final response = await query.order('name');
-      return (response as List).map((f) => Field.fromJson(Map<String, dynamic>.from(f as Map))).toList();
+      return (response as List)
+          .map((f) => Field.fromJson(Map<String, dynamic>.from(f as Map)))
+          .toList();
     } catch (e) {
       SecureLogger.error('[FieldService] fetchFields error', e);
       throw Exception('Failed to fetch fields: $e');
@@ -283,7 +287,10 @@ class FieldService {
   }
 
   static bool _timeRangesOverlap(
-    String start1, String end1, String start2, String end2,
+    String start1,
+    String end1,
+    String start2,
+    String end2,
   ) {
     try {
       final s1 = _parseTime(start1);

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -193,7 +193,7 @@ class _TeamRegistrationScreenState extends State<TeamRegistrationScreen> {
               width: 96,
               height: 96,
               decoration: BoxDecoration(
-                color: const Color(0xFF4CAF50).withOpacity(0.12),
+                color: const Color(0xFF4CAF50).withValues(alpha: 0.12),
                 shape: BoxShape.circle,
               ),
               child: const Icon(
@@ -226,9 +226,9 @@ class _TeamRegistrationScreenState extends State<TeamRegistrationScreen> {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: _cupAmber.withOpacity(0.1),
+                color: _cupAmber.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: _cupAmber.withOpacity(0.3)),
+                border: Border.all(color: _cupAmber.withValues(alpha: 0.3)),
               ),
               child: Row(
                 children: [
@@ -296,12 +296,18 @@ class _TeamRegistrationScreenState extends State<TeamRegistrationScreen> {
                     const SizedBox(
                       width: 16,
                       height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: _cupAmber),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: _cupAmber,
+                      ),
                     ),
                     const SizedBox(width: 8),
                     Text(
                       'Memeriksa status pendaftaran...',
-                      style: GoogleFonts.mulish(fontSize: 12, color: AppColors.secondaryDark),
+                      style: GoogleFonts.mulish(
+                        fontSize: 12,
+                        color: AppColors.secondaryDark,
+                      ),
                     ),
                   ],
                 ),
@@ -330,8 +336,12 @@ class _TeamRegistrationScreenState extends State<TeamRegistrationScreen> {
                     hint: 'Contoh: Garuda FC',
                     icon: Icons.shield_outlined,
                     validator: (v) {
-                      if (v == null || v.trim().isEmpty) return 'Nama tim wajib diisi';
-                      if (v.trim().length < 3) return 'Nama tim minimal 3 karakter';
+                      if (v == null || v.trim().isEmpty) {
+                        return 'Nama tim wajib diisi';
+                      }
+                      if (v.trim().length < 3) {
+                        return 'Nama tim minimal 3 karakter';
+                      }
                       return null;
                     },
                   ),
@@ -363,7 +373,10 @@ class _TeamRegistrationScreenState extends State<TeamRegistrationScreen> {
             const SizedBox(height: 20),
 
             // Kapten Info
-            _buildSectionHeader('Informasi Kapten / Penanggung Jawab', Icons.person_outlined),
+            _buildSectionHeader(
+              'Informasi Kapten / Penanggung Jawab',
+              Icons.person_outlined,
+            ),
             const SizedBox(height: 10),
             _buildCard(
               child: Column(
@@ -374,7 +387,9 @@ class _TeamRegistrationScreenState extends State<TeamRegistrationScreen> {
                     hint: 'Nama lengkap kapten tim',
                     icon: Icons.person_outlined,
                     validator: (v) {
-                      if (v == null || v.trim().isEmpty) return 'Nama kapten wajib diisi';
+                      if (v == null || v.trim().isEmpty) {
+                        return 'Nama kapten wajib diisi';
+                      }
                       return null;
                     },
                   ),
@@ -387,7 +402,9 @@ class _TeamRegistrationScreenState extends State<TeamRegistrationScreen> {
                     keyboardType: TextInputType.phone,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     validator: (v) {
-                      if (v == null || v.trim().isEmpty) return 'No. HP wajib diisi';
+                      if (v == null || v.trim().isEmpty) {
+                        return 'No. HP wajib diisi';
+                      }
                       if (v.trim().length < 9) return 'No. HP tidak valid';
                       return null;
                     },
@@ -400,7 +417,9 @@ class _TeamRegistrationScreenState extends State<TeamRegistrationScreen> {
                     icon: Icons.email_outlined,
                     keyboardType: TextInputType.emailAddress,
                     validator: (v) {
-                      if (v == null || v.trim().isEmpty) return 'Email wajib diisi';
+                      if (v == null || v.trim().isEmpty) {
+                        return 'Email wajib diisi';
+                      }
                       if (!v.contains('@')) return 'Format email tidak valid';
                       return null;
                     },
@@ -420,7 +439,10 @@ class _TeamRegistrationScreenState extends State<TeamRegistrationScreen> {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
-                onPressed: (_isSubmitting || _existingRegistration != null || _selectedSport == null)
+                onPressed:
+                    (_isSubmitting ||
+                        _existingRegistration != null ||
+                        _selectedSport == null)
                     ? null
                     : _submit,
                 icon: _isSubmitting
@@ -443,7 +465,7 @@ class _TeamRegistrationScreenState extends State<TeamRegistrationScreen> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: _cupAmber,
                   foregroundColor: Colors.white,
-                  disabledBackgroundColor: _cupAmber.withOpacity(0.4),
+                  disabledBackgroundColor: _cupAmber.withValues(alpha: 0.4),
                   disabledForegroundColor: Colors.white70,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
@@ -478,10 +500,14 @@ class _TeamRegistrationScreenState extends State<TeamRegistrationScreen> {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
+              color: Colors.white.withValues(alpha: 0.2),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.emoji_events_rounded, color: Colors.white, size: 26),
+            child: const Icon(
+              Icons.emoji_events_rounded,
+              color: Colors.white,
+              size: 26,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -501,7 +527,7 @@ class _TeamRegistrationScreenState extends State<TeamRegistrationScreen> {
                   t.organizerName,
                   style: GoogleFonts.mulish(
                     fontSize: 11,
-                    color: Colors.white.withOpacity(0.85),
+                    color: Colors.white.withValues(alpha: 0.85),
                   ),
                 ),
               ],
@@ -537,7 +563,7 @@ class _TeamRegistrationScreenState extends State<TeamRegistrationScreen> {
         borderRadius: BorderRadius.circular(14),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -554,11 +580,15 @@ class _TeamRegistrationScreenState extends State<TeamRegistrationScreen> {
         isExpanded: true,
         decoration: InputDecoration(
           border: InputBorder.none,
-          prefixIcon: const Icon(Icons.sports_outlined, size: 20, color: _cupAmber),
+          prefixIcon: const Icon(
+            Icons.sports_outlined,
+            size: 20,
+            color: _cupAmber,
+          ),
           hintText: 'Pilih cabang olahraga',
           hintStyle: GoogleFonts.mulish(
             fontSize: 14,
-            color: AppColors.secondaryDark.withOpacity(0.5),
+            color: AppColors.secondaryDark.withValues(alpha: 0.5),
           ),
           isDense: true,
           contentPadding: EdgeInsets.zero,
@@ -583,7 +613,8 @@ class _TeamRegistrationScreenState extends State<TeamRegistrationScreen> {
         onChanged: (sport) {
           setState(() => _selectedSport = sport);
         },
-        validator: (_) => _selectedSport == null ? 'Pilih cabang olahraga' : null,
+        validator: (_) =>
+            _selectedSport == null ? 'Pilih cabang olahraga' : null,
       ),
     );
   }
@@ -593,13 +624,13 @@ class _TeamRegistrationScreenState extends State<TeamRegistrationScreen> {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: existing.status == 'rejected'
-            ? const Color(0xFFF44336).withOpacity(0.08)
-            : const Color(0xFF4CAF50).withOpacity(0.08),
+            ? const Color(0xFFF44336).withValues(alpha: 0.08)
+            : const Color(0xFF4CAF50).withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
           color: existing.status == 'rejected'
-              ? const Color(0xFFF44336).withOpacity(0.3)
-              : const Color(0xFF4CAF50).withOpacity(0.3),
+              ? const Color(0xFFF44336).withValues(alpha: 0.3)
+              : const Color(0xFF4CAF50).withValues(alpha: 0.3),
         ),
       ),
       child: Row(
@@ -661,11 +692,11 @@ class _TeamRegistrationScreenState extends State<TeamRegistrationScreen> {
         ),
         hintStyle: GoogleFonts.mulish(
           fontSize: 13,
-          color: AppColors.secondaryDark.withOpacity(0.4),
+          color: AppColors.secondaryDark.withValues(alpha: 0.4),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(color: Colors.grey.withOpacity(0.25)),
+          borderSide: BorderSide(color: Colors.grey.withValues(alpha: 0.25)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
@@ -681,7 +712,10 @@ class _TeamRegistrationScreenState extends State<TeamRegistrationScreen> {
         ),
         filled: true,
         fillColor: AppColors.screenBg,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 14,
+        ),
       ),
       validator: validator,
     );

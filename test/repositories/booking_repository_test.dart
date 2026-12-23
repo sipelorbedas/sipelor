@@ -1,5 +1,5 @@
 /// Unit tests for Booking Repository
-/// 
+///
 /// Tests the Supabase implementation of IBookingRepository
 library;
 
@@ -7,9 +7,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:sipelor/repositories/supabase_booking_repository.dart';
-import 'package:sipelor/repositories/interfaces/i_booking_repository.dart';
-import 'package:sipelor/models/booking.dart';
+import 'package:sipelorbedas2026/repositories/supabase_booking_repository.dart';
+import 'package:sipelorbedas2026/repositories/interfaces/i_booking_repository.dart';
+import 'package:sipelorbedas2026/models/booking.dart';
 
 // Generate mocks
 @GenerateMocks([SupabaseClient, SupabaseQueryBuilder])
@@ -19,12 +19,12 @@ void main() {
   group('SupabaseBookingRepository', () {
     late SupabaseBookingRepository repository;
     late MockSupabaseClient mockClient;
-    
+
     setUp(() {
       mockClient = MockSupabaseClient();
       repository = SupabaseBookingRepository(mockClient);
     });
-    
+
     group('getUserBookings', () {
       test('should return list of bookings when successful', () async {
         // Arrange
@@ -43,38 +43,40 @@ void main() {
             'created_at': '2026-02-05T00:00:00.000Z',
           },
         ];
-        
+
         final mockQueryBuilder = MockSupabaseQueryBuilder();
-        
+
         when(mockClient.from('bookings')).thenReturn(mockQueryBuilder);
         when(mockQueryBuilder.select()).thenReturn(mockQueryBuilder);
         when(mockQueryBuilder.eq(any, any)).thenReturn(mockQueryBuilder);
-        when(mockQueryBuilder.order(any, ascending: anyNamed('ascending')))
-            .thenAnswer((_) async => mockData);
-        
+        when(
+          mockQueryBuilder.order(any, ascending: anyNamed('ascending')),
+        ).thenAnswer((_) async => mockData);
+
         // Act
         final result = await repository.getUserBookings(userId);
-        
+
         // Assert
         expect(result, isA<List<Booking>>());
         expect(result.length, equals(1));
         expect(result[0].userId, equals(userId));
-        
+
         verify(mockClient.from('bookings')).called(1);
         verify(mockQueryBuilder.eq('user_id', userId)).called(1);
       });
-      
+
       test('should throw RepositoryException on error', () async {
         // Arrange
         final userId = 'user123';
         final mockQueryBuilder = MockSupabaseQueryBuilder();
-        
+
         when(mockClient.from('bookings')).thenReturn(mockQueryBuilder);
         when(mockQueryBuilder.select()).thenReturn(mockQueryBuilder);
         when(mockQueryBuilder.eq(any, any)).thenReturn(mockQueryBuilder);
-        when(mockQueryBuilder.order(any, ascending: anyNamed('ascending')))
-            .thenThrow(Exception('Database error'));
-        
+        when(
+          mockQueryBuilder.order(any, ascending: anyNamed('ascending')),
+        ).thenThrow(Exception('Database error'));
+
         // Act & Assert
         expect(
           () => repository.getUserBookings(userId),
@@ -82,7 +84,7 @@ void main() {
         );
       });
     });
-    
+
     group('getBookingById', () {
       test('should return booking when found', () async {
         // Arrange
@@ -99,40 +101,40 @@ void main() {
           'status': 'confirmed',
           'created_at': '2026-02-05T00:00:00.000Z',
         };
-        
+
         final mockQueryBuilder = MockSupabaseQueryBuilder();
-        
+
         when(mockClient.from('bookings')).thenReturn(mockQueryBuilder);
         when(mockQueryBuilder.select()).thenReturn(mockQueryBuilder);
         when(mockQueryBuilder.eq(any, any)).thenReturn(mockQueryBuilder);
         when(mockQueryBuilder.maybeSingle()).thenAnswer((_) async => mockData);
-        
+
         // Act
         final result = await repository.getBookingById(bookingId);
-        
+
         // Assert
         expect(result, isNotNull);
         expect(result!.id, equals(bookingId));
       });
-      
+
       test('should return null when booking not found', () async {
         // Arrange
         final bookingId = 'nonexistent';
         final mockQueryBuilder = MockSupabaseQueryBuilder();
-        
+
         when(mockClient.from('bookings')).thenReturn(mockQueryBuilder);
         when(mockQueryBuilder.select()).thenReturn(mockQueryBuilder);
         when(mockQueryBuilder.eq(any, any)).thenReturn(mockQueryBuilder);
         when(mockQueryBuilder.maybeSingle()).thenAnswer((_) async => null);
-        
+
         // Act
         final result = await repository.getBookingById(bookingId);
-        
+
         // Assert
         expect(result, isNull);
       });
     });
-    
+
     group('createBooking', () {
       test('should create and return new booking', () async {
         // Arrange
@@ -233,8 +235,9 @@ void main() {
         final mockQueryBuilder = MockSupabaseQueryBuilder();
 
         when(mockClient.from('bookings')).thenReturn(mockQueryBuilder);
-        when(mockQueryBuilder.update({'status': 'cancelled'}))
-            .thenReturn(mockQueryBuilder);
+        when(
+          mockQueryBuilder.update({'status': 'cancelled'}),
+        ).thenReturn(mockQueryBuilder);
         when(mockQueryBuilder.eq(any, any)).thenAnswer((_) async => null);
 
         // Act
@@ -294,8 +297,9 @@ void main() {
         when(mockClient.from('bookings')).thenReturn(mockQueryBuilder);
         when(mockQueryBuilder.select()).thenReturn(mockQueryBuilder);
         when(mockQueryBuilder.eq(any, any)).thenReturn(mockQueryBuilder);
-        when(mockQueryBuilder.order(any, ascending: anyNamed('ascending')))
-            .thenAnswer((_) async => mockData);
+        when(
+          mockQueryBuilder.order(any, ascending: anyNamed('ascending')),
+        ).thenAnswer((_) async => mockData);
 
         // Act
         final result = await repository.getBookingsByStatus(userId, status);
@@ -338,8 +342,9 @@ void main() {
         when(mockQueryBuilder.eq(any, any)).thenReturn(mockQueryBuilder);
         when(mockQueryBuilder.gte(any, any)).thenReturn(mockQueryBuilder);
         when(mockQueryBuilder.lte(any, any)).thenReturn(mockQueryBuilder);
-        when(mockQueryBuilder.order(any, ascending: anyNamed('ascending')))
-            .thenAnswer((_) async => mockData);
+        when(
+          mockQueryBuilder.order(any, ascending: anyNamed('ascending')),
+        ).thenAnswer((_) async => mockData);
 
         // Act
         final result = await repository.getBookingsByDateRange(
@@ -356,4 +361,3 @@ void main() {
     });
   });
 }
-

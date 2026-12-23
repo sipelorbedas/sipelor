@@ -1,0 +1,110 @@
+/* ============================================================================
+   SIPELOR BEDAS — GBK-Style Reservation Theme & Smooth 60FPS Animations
+   Palette synced with Admin Panel: Deep Navy #0A2550, Royal Blue #1565D8, Gold #F5C518
+   ============================================================================ */
+
+:root {
+  --navy-deep: #071D42;
+  --navy: #0A2550;
+  --royal: #1565D8;
+  --gold: #F5C518;
+  --emerald: #10B981;
+  --bg-page: #F4F7FC;
+}
+
+* {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-page);
+  color: #0F172A;
+  overflow-x: hidden;
+}
+
+/* GPU-Accelerated Smooth Animations */
+@keyframes heroZoom {
+  0%   { transform: scale(1.0); }
+  50%  { transform: scale(1.05); }
+  100% { transform: scale(1.0); }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translate3d(0, 22px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50%      { transform: translate3d(0, -5px, 0); }
+}
+
+.hero-bg-motion {
+  animation: heroZoom 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+.float-badge {
+  animation: floatSlow 3.6s ease-in-out infinite;
+}
+
+.anim-enter {
+  opacity: 0;
+  animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.d-1 { animation-delay: 0.08s; }
+.d-2 { animation-delay: 0.16s; }
+.d-3 { animation-delay: 0.24s; }
+.d-4 { animation-delay: 0.32s; }
+
+/* Scroll-triggered reveal */
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Smooth Interactive Cards & Buttons */
+.venue-card {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.28s ease,
+              border-color 0.28s ease;
+}
+
+.venue-card:hover {
+  transform: translate3d(0, -5px, 0);
+  box-shadow: 0 18px 34px rgba(10, 37, 80, 0.11);
+  border-color: #93C5FD;
+}
+
+.btn-press {
+  transition: transform 0.18s ease, box-shadow 0.22s ease, background-color 0.2s ease;
+}
+
+.btn-press:active {
+  transform: scale(0.97);
+}
+
+/* Mobile Drawer Transition */
+.mobile-drawer {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-bg-motion, .float-badge, .anim-enter { animation: none !important; opacity: 1 !important; }
+  .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+}

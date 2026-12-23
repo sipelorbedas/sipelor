@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
@@ -20,7 +20,9 @@ class BookingTutorialService {
     // Check if user has already seen the tutorial
     final hasSeen = await OnboardingService.hasSeenBookingTutorial();
     if (hasSeen) {
-      if (kDebugMode) print('📚 User has already seen booking tutorial, skipping');
+      if (kDebugMode) {
+        print('📚 User has already seen booking tutorial, skipping');
+      }
       return;
     }
 

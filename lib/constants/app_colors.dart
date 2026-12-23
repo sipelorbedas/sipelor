@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppColors {
   // Background colors
@@ -6,7 +6,7 @@ class AppColors {
   static const Color whiteBg = Color(0xFFFFFFFF);
   static const Color inputBg = Color(0xFF2A2A2E);
   static const Color lightInputBg = Color(0xFFF5F5F5);
-  
+
   // Home screen colors
   static const Color screenBg = Color(0xFFF5F5F5);
   static const Color headerBg = Color(0xFF000000);
@@ -22,7 +22,7 @@ class AppColors {
   static const Color primaryText = Color(0xFFEFEFEF);
   static const Color secondaryText = Color(0xFFB6B6B6);
   static const Color successText = Color(0xFF9FDBA1);
-  
+
   // Light theme text colors
   static const Color darkLabelText = Color(0xFF666666);
   static const Color darkPrimaryText = Color(0xFF1A1A1A);
@@ -32,25 +32,25 @@ class AppColors {
   static const Color strongPassword = Color(0xFF4CAF50);
   static const Color mediumPassword = Color(0xFF009606);
   static const Color weakPassword = Color(0xFF8F8F8F);
-  
+
   // Gradient colors
   static const Color gradientStart = Color(0xFFD946EF);
   static const Color gradientEnd = Color(0xFFF97316);
-  
+
   // Divider color
   static const Color dividerColor = Color(0xFFC4C4C4);
-  
+
   // Payment confirmation colors
   static const Color primaryYellow = Color(0xFFFDC300);
   static const Color linkBlue = Color(0xFF0068E1);
   static const Color borderGray = Color(0xFFDFDFDF);
   static const Color timerBg = Color(0xFFF5E6B8);
-  
+
   // Social button colors
   static const Color googleBg = Color(0xFF1F1F1F);
   static const Color appleBg = Color(0xFF1F1F1F);
   static const Color facebookBg = Color(0xFF1F1F1F);
-  
+
   // Field status colors
   static const Color statusAvailable = Color(0xFF4CAF50); // Green
   static const Color statusBooked = Color(0xFFFF9800); // Orange
